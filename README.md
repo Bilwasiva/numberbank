@@ -1,5 +1,7 @@
 # NumberBank: Mechanised Integrity Gates for LaTeX Research Papers
 
+[![CI](https://github.com/Bilwasiva/numberbank/actions/workflows/ci.yml/badge.svg)](https://github.com/Bilwasiva/numberbank/actions/workflows/ci.yml)
+[![Live 60s Demo](https://img.shields.io/badge/Live%20Demo-Try%20in%20Browser-0ea5e9)](https://bilwasiva.github.io/numberbank/)
 [![NeurIPS 2026 Workshop](https://img.shields.io/badge/NeurIPS%202026-AI--Native%20Academia-blueviolet)](https://neurips.cc/virtual/2026/166251)
 [![arXiv:2612.08443](https://img.shields.io/badge/arXiv-2612.08443-b31b1b.svg)](https://arxiv.org/abs/2612.08443)
 [![OpenReview](https://img.shields.io/badge/OpenReview-dSQdgdwXWh-8c1b13)](https://openreview.net/forum?id=dSQdgdwXWh)
@@ -9,6 +11,8 @@
 
 > **A build-blocking compiler gate for scientific papers.**
 > Every empirical numeral in your LaTeX/Overleaf manuscript must trace deterministically to a cryptographic experiment ledger under exact IEEE-754 round-half-to-even semantics — or the build fails.
+>
+> **[▶ Try the 60-Second Interactive Live Demo in Your Browser](https://bilwasiva.github.io/numberbank/)** · **[📄 Read the Paper (arXiv:2612.08443)](https://arxiv.org/abs/2612.08443)**
 
 ---
 
