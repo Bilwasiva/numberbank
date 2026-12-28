@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "numberbank"
+version = "1.0.0"
+description = "Mechanised integrity gate and anti-fabrication validator for LaTeX research papers."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Bilwasiva Basu Mallick", email = "basumallick.2@osu.edu"},
+]
+maintainers = [
+  {name = "Bilwasiva Basu Mallick", email = "basumallick.2@osu.edu"},
+]
+keywords = [
+  "latex",
+  "reproducibility",
+  "research-integrity",
+  "anti-fabrication",
+  "ast",
+  "scientific-verification",
+  "ai-science",
+  "overleaf",
+  "github-actions",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Text Processing :: Markup :: LaTeX",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6.0"]
+
+[project.urls]
+Homepage = "https://github.com/Bilwasiva/numberbank"
+Repository = "https://github.com/Bilwasiva/numberbank"
+Issues = "https://github.com/Bilwasiva/numberbank/issues"
+Paper = "https://arxiv.org/abs/2612.08443"
+OpenReview = "https://openreview.net/forum?id=dSQdgdwXWh"
+
+[project.scripts]
+numberbank = "numberbank.cli:main"
+nb = "numberbank.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

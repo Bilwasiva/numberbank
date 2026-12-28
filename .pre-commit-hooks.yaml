@@ -1,0 +1,15 @@
+- id: numberbank-check
+  name: NumberBank LaTeX Integrity Gate
+  description: Block commits containing unbacked empirical numerals, IEEE-754 rounding drift, or structural LaTeX faults.
+  entry: numberbank check
+  language: python
+  types: [tex]
+  pass_filenames: true
+
+- id: numberbank-verify-ledger
+  name: NumberBank Ledger SHA-256 Verification
+  description: Verify cryptographic integrity of experiment ledger JSON/SQLite files.
+  entry: numberbank verify-ledger
+  language: python
+  files: 'ledger\.(json|db|sqlite)$'
+  pass_filenames: true

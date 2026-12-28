@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\begin{document}
+\title{Quickstart Example: Ledger-Backed Scientific Reporting}
+\author{Bilwasiva Basu Mallick}
+\date{2026}
+\maketitle
+
+\begin{abstract}
+Our model achieves \nb[2]{metrics/accuracy} accuracy (\nbpct[2]{metrics/macro_f1} macro-F1)
+across \nb{dataset/n_samples} test examples, delivering an accuracy uplift of
+\nb[2]{metrics/uplift} over the baseline \cite{pineau2021,gundersen2018}.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Prior reproducibility audits demonstrate that unverified hand-typed metrics frequently
+drift from experimental logs \cite{gundersen2018,pineau2021}.
+
+\section{Results}\label{sec:results}
+Table~\ref{tab:main} summarizes exact ledger-bound metrics across all \nb{dataset/n_samples} examples.
+\begin{table}[htbp]
+\centering
+\caption{Main benchmark metrics compiled deterministically by NumberBank.}\label{tab:main}
+\begin{tabular}{p{3.2cm}cc}
+\toprule
+Model & Accuracy & Macro-F1 \\
+\midrule
+Baseline & \nb[2]{baseline/accuracy} & \nbpct[2]{baseline/macro_f1} \\
+Ours     & \nb[2]{metrics/accuracy}  & \nbpct[2]{metrics/macro_f1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

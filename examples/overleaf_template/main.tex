@@ -1,0 +1,35 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\input{numberbank_macros}
+
+\begin{document}
+\title{Overleaf Starter Template: NumberBank Integrity Gate}
+\author{Your Research Team}
+\date{2026}
+\maketitle
+
+\begin{abstract}
+Every empirical number in this Overleaf manuscript is bound to our experiment ledger:
+our method reaches \nb{metrics/accuracy} accuracy (\nbpct{metrics/macro_f1} macro-F1,
+with confidence interval $\nbci{metrics/accuracy}$) on \nb{dataset/n_samples} test examples
+\cite{mallick2026numberbank,pineau2021}.
+\end{abstract}
+
+\section{Results}\label{sec:results}
+See Table~\ref{tab:overleaf_results} for ledger-verified comparisons against the baseline.
+\begin{table}[htbp]
+\centering
+\caption{Results populated directly via Overleaf \texttt{numberbank\_macros.tex}.}\label{tab:overleaf_results}
+\begin{tabular}{p{3.4cm}cc}
+\toprule
+System & Accuracy & Macro-F1 \\
+\midrule
+Baseline & \nb{baseline/accuracy} & \nbpct{baseline/macro_f1} \\
+Ours     & \nb{metrics/accuracy}  & \nbpct{metrics/macro_f1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

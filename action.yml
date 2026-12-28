@@ -1,0 +1,160 @@
+name: "NumberBank Integrity Gate"
+description: "Build-blocking anti-fabrication and IEEE-754 rounding-drift validator for LaTeX/Overleaf research manuscripts."
+author: "Bilwasiva Basu Mallick"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  manuscript:
+    description: "Path to the LaTeX manuscript (.tex) to audit."
+    required: true
+  ledger:
+    description: "Path to the cryptographic experiment ledger (.json or .db)."
+    required: true
+  sourcemap:
+    description: "Optional path to Pass 1 Source-Map Manifest (source_map.json)."
+    required: false
+    default: ""
+  bib:
+    description: "Optional path to BibTeX file (.bib) for citation verification."
+    required: false
+    default: ""
+  d-min:
+    description: "Minimum decimal places required for float/pct literals (Eq. 3)."
+    required: false
+    default: "1"
+  check-structural:
+    description: "Also enforce structural LaTeX & reference checks (true/false)."
+    required: false
+    default: "true"
+  generate-badge:
+    description: "Emit Tier-2 cryptographic Reviewer Audit Badge JSON (true/false)."
+    required: false
+    default: "true"
+  badge-path:
+    description: "Output path for Tier-2 Audit Badge JSON."
+    required: false
+    default: "numberbank_badge.json"
+  sarif-path:
+    description: "Optional output path for SARIF 2.1.0 report."
+    required: false
+    default: "numberbank.sarif"
+  comment-pr:
+    description: "Post or update a pull request comment with the verification summary (true/false)."
+    required: false
+    default: "true"
+  python-version:
+    description: "Python version to run NumberBank on."
+    required: false
+    default: "3.12"
+
+outputs:
+  status:
+    description: "Gate verdict: PASS or BLOCKED."
+    value: ${{ steps.run-gate.outputs.status }}
+  numerals-gated:
+    description: "Total empirical numeric literals audited."
+    value: ${{ steps.run-gate.outputs.numerals_gated }}
+  untraced-count:
+    description: "Count of untraced or drifted numeric literals."
+    value: ${{ steps.run-gate.outputs.untraced_count }}
+  structural-faults:
+    description: "Count of structural LaTeX or reference faults."
+    value: ${{ steps.run-gate.outputs.structural_faults }}
+  badge-path:
+    description: "Path to generated Tier-2 Reviewer Audit Badge JSON."
+    value: ${{ inputs.badge-path }}
+  sarif-path:
+    description: "Path to generated SARIF 2.1.0 report."
+    value: ${{ inputs.sarif-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install NumberBank
+      shell: bash
+      run: |
+        python -m pip install --quiet "${{ github.action_path }}"
+
+    - name: Verify Ledger Integrity (Boundary I)
+      shell: bash
+      run: |
+        numberbank verify-ledger "${{ inputs.ledger }}"
+
+    - name: Run NumberBank Gate (Boundary II)
+      id: run-gate
+      shell: bash
+      run: |
+        set +e
+        ARGS=(
+          check "${{ inputs.manuscript }}"
+          --ledger "${{ inputs.ledger }}"
+          --d-min "${{ inputs.d-min }}"
+          --format github
+          --markdown-out "${{ runner.temp }}/numberbank_summary.md"
+          --sarif-out "${{ inputs.sarif-path }}"
+        )
+        if [[ -n "${{ inputs.sourcemap }}" ]]; then
+          ARGS+=(--sourcemap "${{ inputs.sourcemap }}")
+        fi
+        if [[ -n "${{ inputs.bib }}" ]]; then
+          ARGS+=(--bib "${{ inputs.bib }}")
+        fi
+        if [[ "${{ inputs.check-structural }}" != "true" ]]; then
+          ARGS+=(--no-structural)
+        fi
+        if [[ "${{ inputs.generate-badge }}" == "true" ]]; then
+          ARGS+=(--badge "${{ inputs.badge-path }}")
+        fi
+
+        numberbank "${ARGS[@]}"
+        GATE_EXIT=$?
+
+        # Extract machine outputs for downstream steps
+        JSON_OUT=$(numberbank check "${{ inputs.manuscript }}" \
+          --ledger "${{ inputs.ledger }}" \
+          --d-min "${{ inputs.d-min }}" \
+          ${{ inputs.sourcemap != '' && format('--sourcemap "{0}"', inputs.sourcemap) || '' }} \
+          ${{ inputs.bib != '' && format('--bib "{0}"', inputs.bib) || '' }} \
+          ${{ inputs.check-structural != 'true' && '--no-structural' || '' }} \
+          --format json)
+        echo "status=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["status"])')" >> "$GITHUB_OUTPUT"
+        echo "numerals_gated=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["numerals_gated"])')" >> "$GITHUB_OUTPUT"
+        echo "untraced_count=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["untraced_count"])')" >> "$GITHUB_OUTPUT"
+        echo "structural_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["structural_fault_count"])')" >> "$GITHUB_OUTPUT"
+        echo "gate_exit=$GATE_EXIT" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Comment PR with NumberBank Audit Summary
+      if: ${{ inputs.comment-pr == 'true' && github.event_name == 'pull_request' }}
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const summaryPath = `${process.env.RUNNER_TEMP}/numberbank_summary.md`;
+          if (!fs.existsSync(summaryPath)) return;
+          const marker = '<!-- numberbank-integrity-gate -->';
+          const body = `${marker}\n${fs.readFileSync(summaryPath, 'utf8')}`;
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number });
+          const existing = comments.find(c => c.body && c.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+
+    - name: Enforce Build-Blocking Gate Verdict
+      shell: bash
+      run: |
+        if [[ "${{ steps.run-gate.outputs.gate_exit }}" != "0" ]]; then
+          echo "::error::NumberBank Integrity Gate BLOCKED this manuscript (untraced=${{ steps.run-gate.outputs.untraced_count }}, structural=${{ steps.run-gate.outputs.structural_faults }})."
+          exit 1
+        fi

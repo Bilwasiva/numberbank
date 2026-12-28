@@ -1,0 +1,45 @@
+# Copy this file to `.github/workflows/numberbank.yml` in any LaTeX / Overleaf-synced repository.
+name: NumberBank Paper Integrity Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "paper/**"
+      - "results/ledger.json"
+  pull_request:
+    paths:
+      - "paper/**"
+      - "results/ledger.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  verify-manuscript:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout paper & ledger
+        uses: actions/checkout@v4
+
+      - name: Run NumberBank Anti-Fabrication Gate
+        uses: Bilwasiva/numberbank@v1
+        with:
+          manuscript: paper/main.tex
+          ledger: results/ledger.json
+          bib: paper/references.bib
+          generate-badge: "true"
+          badge-path: results/numberbank_badge.json
+          sarif-path: results/numberbank.sarif
+          comment-pr: "true"
+
+      - name: Upload Tier-2 Reviewer Audit Badge
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: numberbank-audit-certificate
+          path: |
+            results/numberbank_badge.json
+            results/numberbank.sarif

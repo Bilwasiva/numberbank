@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\begin{document}
+\title{Calibration of Automated Scientific Judges}
+\author{NumberBank Synthetic Ground-Truth Benchmark Suite}
+\date{2026}
+\maketitle
+
+\begin{abstract}
+This manuscript evaluates reproducible verification under controlled synthetic ground truth.
+Our primary evaluation records an effect margin of +0.33 alongside benchmark score 0.11.
+All empirical values are compiled deterministically from the experiment ledger \cite{pineau2021,gundersen2018}.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Empirical reporting in machine learning demonstrates sensitivity to transcription drift \cite{henderson2018,jia2011}.
+Every numeral reported in this document is verified against its cryptographic ledger.
+
+\section{Method}\label{sec:method}
+The framework evaluates numeric provenance across prose and tables with layout width $0.85\textwidth$
+and clean formatting rules. All results remain empirically consistent across repetitions.
+
+\section{Results}\label{sec:results}
+Table~\ref{tab:results} enumerates every ledger-recorded metric for this cohort.
+\begin{table}[htbp]
+\centering
+\caption{Complete ledger-bound evaluation metrics for judge.}\label{tab:results}
+\begin{tabular}{p{2.8cm}cccc}
+\toprule
+Configuration & Metric A & Metric B & Metric C & Metric D \\
+\midrule
+Run Aa & 0.22 & 0.44 & 0.55 & 0.66 \\
+Run Ba & 0.77 & 0.88 & 0.99 & 1.11 \\
+Run Ca & 2.22 & 3.33 & 4.44 & 5.55 \\
+Run Da & 6.66 & 7.77 & 8.88 & 9.99 \\
+Run Ea & 11.11 & 22.22 & 33.33 & 44.44 \\
+Run Fa & 55.55 & 66.66 & 77.77 & 88.88 \\
+Run Ga & 0.111 & 0.222 & 0.333 & 0.444 \\
+Run Ha & 0.555 & 0.666 & 0.777 & 0.888 \\
+Run Ia & 0.999 & 1.111 & 2.222 & 3.333 \\
+Run Ja & 4.444 & 5.555 & 6.666 & 7.777 \\
+Run Ka & 8.888 & 9.999 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+The verification pipeline confirms reproducible reporting across Section~\ref{sec:method} and Section~\ref{sec:results}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

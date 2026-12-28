@@ -1,0 +1,478 @@
+"""Unified NumberBank Gate (Eq. 4–5), SARIF/GitHub formatters, and Tier-2 Audit Badge.
+
+Enforces:
+    untraced(D) = sum_{(x_j, [a_j, b_j]) in X_emp(D)} I[not Verified(x_j, [a_j, b_j], L_D, M_D)]
+    blocks(D)   <=> (untraced(D) > 0) or (latex_structural_error(D) == true)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+
+from numberbank.ast_lexer import LatexASTLexer, NumericOccurrence
+from numberbank.compiler import SourceMapManifest
+from numberbank.ledger import Ledger
+from numberbank.matcher import (
+    DriftDiagnosis,
+    diagnose_untraced_token,
+    match_literal_to_entry,
+)
+from numberbank.structural import StructuralFault, StructuralValidator
+
+
+@dataclass(frozen=True)
+class UntracedDiagnostic:
+    """Detailed diagnostic for a single numeric literal failing Eq. (3)."""
+
+    raw: str
+    line: int
+    column: int
+    start: int
+    end: int
+    bound_key: Optional[str]
+    diagnosis: DriftDiagnosis
+    snippet: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "raw": self.raw,
+            "line": self.line,
+            "column": self.column,
+            "span": [self.start, self.end],
+            "bound_key": self.bound_key,
+            "category": self.diagnosis.category,
+            "nearest_key": self.diagnosis.nearest_key,
+            "expected_value": self.diagnosis.expected_value,
+            "detail": self.diagnosis.detail,
+            "snippet": self.snippet,
+        }
+
+
+@dataclass(frozen=True)
+class AuditBadge:
+    """Tier-2 Cryptographic Reviewer Audit Badge (`Ledger-Verified Numerals`)."""
+
+    status: str  # "VERIFIED" | "BLOCKED"
+    manuscript_path: str
+    manuscript_sha256: str
+    ledger_sha256: str
+    numerals_gated: int
+    untraced_count: int
+    structural_fault_count: int
+    issued_at_utc: str
+    certificate_sha256: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "schemaVersion": 1,
+            "label": "NumberBank",
+            "message": (
+                f"Ledger-Verified ({self.numerals_gated}/{self.numerals_gated} numerals)"
+                if self.status == "VERIFIED"
+                else f"BLOCKED ({self.untraced_count} untraced, {self.structural_fault_count} structural)"
+            ),
+            "color": "brightgreen" if self.status == "VERIFIED" else "red",
+            "audit": {
+                "status": self.status,
+                "manuscript_path": self.manuscript_path,
+                "manuscript_sha256": self.manuscript_sha256,
+                "ledger_sha256": self.ledger_sha256,
+                "numerals_gated": self.numerals_gated,
+                "untraced_count": self.untraced_count,
+                "structural_fault_count": self.structural_fault_count,
+                "issued_at_utc": self.issued_at_utc,
+                "certificate_sha256": self.certificate_sha256,
+            },
+        }
+
+    def save(self, path: Union[str, Path]) -> Path:
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(self.to_dict(), indent=2) + "\n", encoding="utf-8")
+        return target
+
+
+@dataclass(frozen=True)
+class GateReport:
+    """Complete result of gating a manuscript D against ledger L_D and manifest M_D."""
+
+    manuscript_path: str
+    manuscript_sha256: str
+    ledger_sha256: str
+    numerals_gated: int
+    untraced_count: int
+    structural_fault_count: int
+    missing_macro_keys: Tuple[str, ...]
+    blocks: bool
+    untraced: Tuple[UntracedDiagnostic, ...]
+    structural_faults: Tuple[StructuralFault, ...]
+    verified_bindings: Tuple[Tuple[str, str], ...]  # (raw_literal, matched_ledger_key)
+
+    @property
+    def passed(self) -> bool:
+        return not self.blocks
+
+    def badge(self) -> AuditBadge:
+        status = "VERIFIED" if self.passed else "BLOCKED"
+        issued = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        cert_payload = json.dumps(
+            {
+                "status": status,
+                "manuscript_sha256": self.manuscript_sha256,
+                "ledger_sha256": self.ledger_sha256,
+                "numerals_gated": self.numerals_gated,
+                "untraced_count": self.untraced_count,
+                "structural_fault_count": self.structural_fault_count,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        cert_hash = hashlib.sha256(cert_payload.encode("utf-8")).hexdigest()
+        return AuditBadge(
+            status=status,
+            manuscript_path=self.manuscript_path,
+            manuscript_sha256=self.manuscript_sha256,
+            ledger_sha256=self.ledger_sha256,
+            numerals_gated=self.numerals_gated,
+            untraced_count=self.untraced_count,
+            structural_fault_count=self.structural_fault_count,
+            issued_at_utc=issued,
+            certificate_sha256=cert_hash,
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "manuscript_path": self.manuscript_path,
+            "manuscript_sha256": self.manuscript_sha256,
+            "ledger_sha256": self.ledger_sha256,
+            "status": "PASS" if self.passed else "BLOCKED",
+            "blocks": self.blocks,
+            "numerals_gated": self.numerals_gated,
+            "untraced_count": self.untraced_count,
+            "structural_fault_count": self.structural_fault_count,
+            "missing_macro_keys": list(self.missing_macro_keys),
+            "untraced": [u.to_dict() for u in self.untraced],
+            "structural_faults": [f.to_dict() for f in self.structural_faults],
+        }
+
+    def format_github_annotations(self) -> str:
+        """Emit native GitHub Actions workflow commands (`::error ...`)."""
+        lines: List[str] = []
+        file_ref = self.manuscript_path
+        for u in self.untraced:
+            msg = f"[{u.diagnosis.category}] {u.diagnosis.detail}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={u.line},col={u.column},title=NumberBank Untraced Numeral::{msg}"
+            )
+        for sf in self.structural_faults:
+            msg = f"[{sf.fault_type}] {sf.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={sf.line},col={sf.column},title=NumberBank Structural Fault::{msg}"
+            )
+        for mk in self.missing_macro_keys:
+            lines.append(
+                f"::error file={file_ref},title=NumberBank Missing Macro Key::Template references unknown ledger key '{mk}'"
+            )
+        return "\n".join(lines)
+
+    def format_markdown_summary(self) -> str:
+        """Format a crisp Markdown table suitable for GitHub Actions Job Summary / PR comments."""
+        icon = "PASS — Ledger-Verified Numerals" if self.passed else "BLOCKED — Integrity Gate Failed"
+        lines = [
+            f"### NumberBank Integrity Gate: **{icon}**",
+            "",
+            "| Metric | Value |",
+            "| :--- | :--- |",
+            f"| Manuscript | `{self.manuscript_path}` |",
+            f"| Gated Empirical Numerals | `{self.numerals_gated}` |",
+            f"| Untraced / Drifted Numerals | `{self.untraced_count}` |",
+            f"| Structural LaTeX Faults | `{self.structural_fault_count}` |",
+            f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
+            f"| Manuscript SHA-256 | `{self.manuscript_sha256[:16]}...` |",
+            "",
+        ]
+        if self.untraced:
+            lines.append("#### Untraced / Drifted Numeric Literals")
+            lines.append("")
+            lines.append("| Line:Col | Literal | Diagnosis | Expected / Nearest Key |")
+            lines.append("| :--- | :--- | :--- | :--- |")
+            for u in self.untraced:
+                exp = (
+                    f"`{u.diagnosis.expected_value}` (`{u.diagnosis.nearest_key}`)"
+                    if u.diagnosis.nearest_key and u.diagnosis.expected_value
+                    else "*(none in ledger)*"
+                )
+                lines.append(
+                    f"| `{u.line}:{u.column}` | `{u.raw}` | `{u.diagnosis.category}` | {exp} |"
+                )
+            lines.append("")
+        if self.structural_faults:
+            lines.append("#### Structural LaTeX & Reference Faults")
+            lines.append("")
+            lines.append("| Line:Col | Fault Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for sf in self.structural_faults:
+                lines.append(f"| `{sf.line}:{sf.column}` | `{sf.fault_type}` | {sf.message} |")
+            lines.append("")
+        return "\n".join(lines)
+
+    def to_sarif(self) -> Dict[str, Any]:
+        """Emit SARIF 2.1.0 report for GitHub Code Scanning / Security tab."""
+        results: List[Dict[str, Any]] = []
+        for u in self.untraced:
+            results.append(
+                {
+                    "ruleId": f"numberbank/{u.diagnosis.category}",
+                    "level": "error",
+                    "message": {"text": u.diagnosis.detail},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": self.manuscript_path},
+                                "region": {
+                                    "startLine": u.line,
+                                    "startColumn": u.column,
+                                },
+                            }
+                        }
+                    ],
+                }
+            )
+        for sf in self.structural_faults:
+            results.append(
+                {
+                    "ruleId": f"numberbank/{sf.fault_type}",
+                    "level": "error",
+                    "message": {"text": sf.message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": self.manuscript_path},
+                                "region": {
+                                    "startLine": sf.line,
+                                    "startColumn": sf.column,
+                                },
+                            }
+                        }
+                    ],
+                }
+            )
+        return {
+            "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+            "version": "2.1.0",
+            "runs": [
+                {
+                    "tool": {
+                        "driver": {
+                            "name": "NumberBank",
+                            "version": "1.0.0",
+                            "informationUri": "https://github.com/Bilwasiva/numberbank",
+                        }
+                    },
+                    "results": results,
+                }
+            ],
+        }
+
+
+class NumberBankGate:
+    """Unified Pass 2 AST + IEEE-754 + Structural LaTeX Verification Gate."""
+
+    def __init__(
+        self,
+        *,
+        d_min: int = 1,
+        check_structural: bool = True,
+        extra_exempt_commands: Optional[Iterable[str]] = None,
+    ) -> None:
+        self.d_min = d_min
+        self.check_structural = check_structural
+        self.lexer = LatexASTLexer(
+            extra_exempt_commands=set(extra_exempt_commands or ())
+        )
+        self.structural = StructuralValidator()
+
+    def check_text(
+        self,
+        source: str,
+        ledger: Ledger,
+        *,
+        manuscript_path: str = "<memory>.tex",
+        manifest: Optional[SourceMapManifest] = None,
+        bib_paths: Optional[Sequence[Union[str, Path]]] = None,
+        source_dir: Optional[Union[str, Path]] = None,
+        known_bib_keys: Optional[Iterable[str]] = None,
+        structural_only: bool = False,
+    ) -> GateReport:
+        """Run full NumberBank verification on manuscript source D."""
+        manuscript_sha256 = hashlib.sha256(source.encode("utf-8")).hexdigest()
+        ledger_sha256 = ledger.digest()
+
+        # 1. Structural LaTeX gate (Table 4 Group B)
+        structural_faults: List[StructuralFault] = []
+        if self.check_structural or structural_only:
+            structural_faults = self.structural.validate(
+                source,
+                bib_paths=bib_paths,
+                source_dir=source_dir,
+                known_bib_keys=known_bib_keys,
+            )
+
+        if structural_only:
+            return GateReport(
+                manuscript_path=manuscript_path,
+                manuscript_sha256=manuscript_sha256,
+                ledger_sha256=ledger_sha256,
+                numerals_gated=0,
+                untraced_count=0,
+                structural_fault_count=len(structural_faults),
+                missing_macro_keys=(),
+                blocks=len(structural_faults) > 0,
+                untraced=(),
+                structural_faults=tuple(structural_faults),
+                verified_bindings=(),
+            )
+
+        # 2. Verify any unexpanded Overleaf \nb{key} references directly against ledger
+        macro_refs = self.lexer.extract_macro_references(source)
+        missing_macros = tuple(
+            ref.key for ref in macro_refs if ref.key not in ledger
+        )
+
+        # 3. Extract X_emp(D) via Pass 2 AST lexer
+        occurrences: List[NumericOccurrence] = self.lexer.extract_empirical_numerals(source)
+        numeric_entries = ledger.numeric_entries()
+
+        # Only trust manifest exact character spans if the manuscript hash hasn't shifted,
+        # OR if the span still maps cleanly to a known binding key.
+        manifest_usable = manifest is not None and manifest.ledger_sha256 == ledger_sha256
+        exact_span_mode = manifest_usable and (manifest.manuscript_sha256 == manuscript_sha256)
+
+        unique_context_bindings: Dict[Tuple[str, str], Any] = {}
+        if manifest_usable and manifest is not None and not exact_span_mode:
+            counts: Dict[Tuple[str, str], int] = {}
+            for cand in manifest.bindings:
+                if cand.context_before and cand.context_after:
+                    ctx_key = (cand.context_before, cand.context_after)
+                    counts[ctx_key] = counts.get(ctx_key, 0) + 1
+            for cand in manifest.bindings:
+                ctx_key = (cand.context_before, cand.context_after)
+                if counts.get(ctx_key) == 1:
+                    unique_context_bindings[ctx_key] = cand
+
+        untraced: List[UntracedDiagnostic] = []
+        verified_bindings: List[Tuple[str, str]] = []
+
+        for occ in occurrences:
+            binding = None
+            if manifest_usable and manifest is not None:
+                if exact_span_mode:
+                    binding = manifest.lookup_span(occ.start, occ.end)
+                else:
+                    for (cb, ca), cand in unique_context_bindings.items():
+                        left = source[max(0, occ.start - len(cb)) : occ.start]
+                        right = source[occ.end : occ.end + len(ca)]
+                        if left == cb and right == ca:
+                            binding = cand
+                            break
+            if binding is not None and binding.key in ledger:
+                # Keyed Pass 1 span binding: MUST match the specific ledger entry v_k
+                entry = ledger[binding.key]
+                res = match_literal_to_entry(occ.parsed, entry, d_min=self.d_min)
+                if res.matched:
+                    verified_bindings.append((occ.raw, entry.key))
+                else:
+                    diag = diagnose_untraced_token(
+                        occ.parsed,
+                        numeric_entries,
+                        bound_key=entry.key,
+                        d_min=self.d_min,
+                    )
+                    untraced.append(
+                        UntracedDiagnostic(
+                            raw=occ.raw,
+                            line=occ.line,
+                            column=occ.column,
+                            start=occ.start,
+                            end=occ.end,
+                            bound_key=entry.key,
+                            diagnosis=diag,
+                            snippet=occ.snippet,
+                        )
+                    )
+            else:
+                # Pass 2 value-set verification against authorized ledger entries L_D
+                matched_key: Optional[str] = None
+                for entry in numeric_entries:
+                    res = match_literal_to_entry(occ.parsed, entry, d_min=self.d_min)
+                    if res.matched:
+                        matched_key = entry.key
+                        break
+                if matched_key is not None:
+                    verified_bindings.append((occ.raw, matched_key))
+                else:
+                    diag = diagnose_untraced_token(
+                        occ.parsed,
+                        numeric_entries,
+                        bound_key=None,
+                        d_min=self.d_min,
+                    )
+                    untraced.append(
+                        UntracedDiagnostic(
+                            raw=occ.raw,
+                            line=occ.line,
+                            column=occ.column,
+                            start=occ.start,
+                            end=occ.end,
+                            bound_key=None,
+                            diagnosis=diag,
+                            snippet=occ.snippet,
+                        )
+                    )
+
+        # Include verified Overleaf \nb{...} macro invocations in total gated count
+        verified_macros = len(macro_refs) - len(missing_macros)
+        total_gated = len(occurrences) + verified_macros
+        untraced_total = len(untraced) + len(missing_macros)
+        blocks = (untraced_total > 0) or (len(structural_faults) > 0)
+
+        return GateReport(
+            manuscript_path=manuscript_path,
+            manuscript_sha256=manuscript_sha256,
+            ledger_sha256=ledger_sha256,
+            numerals_gated=total_gated,
+            untraced_count=untraced_total,
+            structural_fault_count=len(structural_faults),
+            missing_macro_keys=missing_macros,
+            blocks=blocks,
+            untraced=tuple(untraced),
+            structural_faults=tuple(structural_faults),
+            verified_bindings=tuple(verified_bindings),
+        )
+
+    def check_file(
+        self,
+        manuscript_path: Union[str, Path],
+        ledger: Ledger,
+        *,
+        sourcemap_path: Optional[Union[str, Path]] = None,
+        bib_paths: Optional[Sequence[Union[str, Path]]] = None,
+        structural_only: bool = False,
+    ) -> GateReport:
+        path = Path(manuscript_path)
+        source = path.read_text(encoding="utf-8")
+        manifest = SourceMapManifest.load(sourcemap_path) if sourcemap_path is not None else None
+        return self.check_text(
+            source,
+            ledger,
+            manuscript_path=str(path),
+            manifest=manifest,
+            bib_paths=bib_paths,
+            source_dir=path.parent,
+            structural_only=structural_only,
+        )

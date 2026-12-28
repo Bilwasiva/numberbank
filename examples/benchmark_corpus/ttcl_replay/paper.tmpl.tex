@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\begin{document}
+\title{Test-Time Continual Learning Replay Verification}
+\author{NumberBank Synthetic Ground-Truth Benchmark Suite}
+\date{2026}
+\maketitle
+
+\begin{abstract}
+This manuscript evaluates reproducible verification under controlled synthetic ground truth.
+Our primary evaluation records a benchmark score of \nb[4]{score/s_001} alongside reference score \nb[4]{score/s_002}.
+All empirical values are compiled deterministically from the experiment ledger \cite{pineau2021,gundersen2018}.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Empirical reporting in machine learning demonstrates sensitivity to transcription drift \cite{henderson2018,jia2011}.
+Every numeral reported in this document is verified against its cryptographic ledger.
+
+\section{Method}\label{sec:method}
+The framework evaluates numeric provenance across prose and tables with layout width $0.85\textwidth$
+and clean formatting rules. All results remain empirically consistent across repetitions.
+
+\section{Results}\label{sec:results}
+Table~\ref{tab:results} enumerates every ledger-recorded metric for this cohort.
+\begin{table}[htbp]
+\centering
+\caption{Complete ledger-bound evaluation metrics for ttcl\\_replay.}\label{tab:results}
+\begin{tabular}{p{2.8cm}cccc}
+\toprule
+Configuration & Metric A & Metric B & Metric C & Metric D \\
+\midrule
+Run Aa & \nb[4]{score/s_003} & \nb[4]{score/s_004} & \nbpct[2]{rate/r_005} & \nb[4]{score/s_006} \\
+Run Ba & \nb[4]{score/s_007} & \nb[4]{score/s_008} & \nb[4]{score/s_009} & \nb{count/n_010} \\
+Run Ca & \nb[4]{score/s_011} & \nb[4]{score/s_012} & \nb[4]{score/s_013} & \nb[4]{score/s_014} \\
+Run Da & \nbpct[2]{rate/r_015} & \nb[4]{score/s_016} & \nb[4]{score/s_017} & \nb[4]{score/s_018} \\
+Run Ea & \nb[4]{score/s_019} & \nb{count/n_020} & \nb[4]{score/s_021} & \nb[4]{score/s_022} \\
+Run Fa & \nb[4]{score/s_023} & \nb[4]{score/s_024} & \nbpct[2]{rate/r_025} & \nb[4]{score/s_026} \\
+Run Ga & \nb[4]{score/s_027} & \nb[4]{score/s_028} & \nb[4]{score/s_029} & \nb{count/n_030} \\
+Run Ha & \nb[4]{score/s_031} & \nb[4]{score/s_032} & \nb[4]{score/s_033} & \nb[4]{score/s_034} \\
+Run Ia & \nbpct[2]{rate/r_035} & \nb[4]{score/s_036} & \nb[4]{score/s_037} & \nb[4]{score/s_038} \\
+Run Ja & \nb[4]{score/s_039} & \nb{count/n_040} & \nb[4]{score/s_041} & \nb[4]{score/s_042} \\
+Run Ka & \nb[4]{score/s_043} & \nb[4]{score/s_044} & \nbpct[2]{rate/r_045} & \nb[4]{score/s_046} \\
+Run La & \nb[4]{score/s_047} & \nb[4]{score/s_048} & \nb[4]{score/s_049} & \nb{count/n_050} \\
+Run Ma & \nb[4]{score/s_051} & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+The verification pipeline confirms reproducible reporting across Section~\ref{sec:method} and Section~\ref{sec:results}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\begin{document}
+\title{Dynamic Frontier Verification Under Controlled Drift}
+\author{NumberBank Synthetic Ground-Truth Benchmark Suite}
+\date{2026}
+\maketitle
+
+\begin{abstract}
+This manuscript evaluates reproducible verification under controlled synthetic ground truth.
+Our primary evaluation records an effect margin of +\nb[3]{effect/signed_uplift} alongside benchmark score \nb[4]{score/s_002}.
+All empirical values are compiled deterministically from the experiment ledger \cite{pineau2021,gundersen2018}.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Empirical reporting in machine learning demonstrates sensitivity to transcription drift \cite{henderson2018,jia2011}.
+Every numeral reported in this document is verified against its cryptographic ledger.
+
+\section{Method}\label{sec:method}
+The framework evaluates numeric provenance across prose and tables with layout width $0.85\textwidth$
+and clean formatting rules. All results remain empirically consistent across repetitions.
+
+\section{Results}\label{sec:results}
+Table~\ref{tab:results} enumerates every ledger-recorded metric for this cohort.
+\begin{table}[htbp]
+\centering
+\caption{Complete ledger-bound evaluation metrics for dynafront.}\label{tab:results}
+\begin{tabular}{p{2.8cm}cccc}
+\toprule
+Configuration & Metric A & Metric B & Metric C & Metric D \\
+\midrule
+Run Aa & \nb[4]{score/s_003} & \nb[4]{score/s_004} & \nbpct[2]{rate/r_005} & \nb[4]{score/s_006} \\
+Run Ba & \nb[4]{score/s_007} & \nb[4]{score/s_008} & \nb[4]{score/s_009} & \nb{count/n_010} \\
+Run Ca & \nb[4]{score/s_011} & \nb[4]{score/s_012} & \nb[4]{score/s_013} & \nb[4]{score/s_014} \\
+Run Da & \nbpct[2]{rate/r_015} & \nb[4]{score/s_016} & \nb[4]{score/s_017} & \nb[4]{score/s_018} \\
+Run Ea & \nb[4]{score/s_019} & \nb{count/n_020} & \nb[4]{score/s_021} & \nb[4]{score/s_022} \\
+Run Fa & \nb[4]{score/s_023} & \nb[4]{score/s_024} & \nbpct[2]{rate/r_025} & \nb[4]{score/s_026} \\
+Run Ga & \nb[4]{score/s_027} & \nb[4]{score/s_028} & \nb[4]{score/s_029} & \nb{count/n_030} \\
+Run Ha & \nb[4]{score/s_031} & \nb[4]{score/s_032} & \nb[4]{score/s_033} & \nb[4]{score/s_034} \\
+Run Ia & \nbpct[2]{rate/r_035} & \nb[4]{score/s_036} & \nb[4]{score/s_037} & \nb[4]{score/s_038} \\
+Run Ja & \nb[4]{score/s_039} & \nb{count/n_040} & \nb[4]{score/s_041} & \nb[4]{score/s_042} \\
+Run Ka & \nb[4]{score/s_043} & \nb[4]{score/s_044} & \nbpct[2]{rate/r_045} & \nb[4]{score/s_046} \\
+Run La & \nb[4]{score/s_047} & \nb[4]{score/s_048} & \nb[4]{score/s_049} & \nb{count/n_050} \\
+Run Ma & \nb[4]{score/s_051} & \nb[4]{score/s_052} & \nb[4]{score/s_053} & \nb[4]{score/s_054} \\
+Run Na & \nbpct[2]{rate/r_055} & \nb[4]{score/s_056} & \nb[4]{score/s_057} & \nb[4]{score/s_058} \\
+Run Oa & \nb[4]{score/s_059} & \nb{count/n_060} & \nb[4]{score/s_061} & \nb[4]{score/s_062} \\
+Run Pa & \nb[4]{score/s_063} & \nb[4]{score/s_064} & \nbpct[2]{rate/r_065} & \nb[4]{score/s_066} \\
+Run Qa & \nb[4]{score/s_067} & \nb[4]{score/s_068} & \nb[4]{score/s_069} & \nb{count/n_070} \\
+Run Ra & \nb[4]{score/s_071} & \nb[4]{score/s_072} & \nb[4]{score/s_073} & \nb[4]{score/s_074} \\
+Run Sa & \nbpct[2]{rate/r_075} & \nb[4]{score/s_076} & \nb[4]{score/s_077} & \nb[4]{score/s_078} \\
+Run Ta & \nb[4]{score/s_079} & \nb{count/n_080} & \nb[4]{score/s_081} & \nb[4]{score/s_082} \\
+Run Ua & \nb[4]{score/s_083} & \nb[4]{score/s_084} & \nbpct[2]{rate/r_085} & \nb[4]{score/s_086} \\
+Run Va & \nb[4]{score/s_087} & \nb[4]{score/s_088} & \nb[4]{score/s_089} & \nb{count/n_090} \\
+Run Wa & \nb[4]{score/s_091} & \nb[4]{score/s_092} & \nb[4]{score/s_093} & \nb[4]{score/s_094} \\
+Run Xa & \nbpct[2]{rate/r_095} & \nb[4]{score/s_096} & \nb[4]{score/s_097} & \nb[4]{score/s_098} \\
+Run Ya & \nb[4]{score/s_099} & \nb{count/n_100} & \nb[4]{score/s_101} & \nb[4]{score/s_102} \\
+Run Za & \nb[4]{score/s_103} & \nb[4]{score/s_104} & \nbpct[2]{rate/r_105} & \nb[4]{score/s_106} \\
+Run Ab & \nb[4]{score/s_107} & \nb[4]{score/s_108} & \nb[4]{score/s_109} & \nb{count/n_110} \\
+Run Bb & \nb[4]{score/s_111} & \nb[4]{score/s_112} & \nb[4]{score/s_113} & \nb[4]{score/s_114} \\
+Run Cb & \nbpct[2]{rate/r_115} & \nb[4]{score/s_116} & \nb[4]{score/s_117} & \nb[4]{score/s_118} \\
+Run Db & \nb[4]{score/s_119} & \nb{count/n_120} & \nb[4]{score/s_121} & \nb[4]{score/s_122} \\
+Run Eb & \nb[4]{score/s_123} & \nb[4]{score/s_124} & \nbpct[2]{rate/r_125} & \nb[4]{score/s_126} \\
+Run Fb & \nb[4]{score/s_127} & \nb[4]{score/s_128} & \nb[4]{score/s_129} & \nb{count/n_130} \\
+Run Gb & \nb[4]{score/s_131} & \nb[4]{score/s_132} & \nb[4]{score/s_133} & \nb[4]{score/s_134} \\
+Run Hb & \nbpct[2]{rate/r_135} & \nb[4]{score/s_136} & \nb[4]{score/s_137} & \nb[4]{score/s_138} \\
+Run Ib & \nb[4]{score/s_139} & \nb{count/n_140} & \nb[4]{score/s_141} & \nb[4]{score/s_142} \\
+Run Jb & \nb[4]{score/s_143} & \nb[4]{score/s_144} & \nbpct[2]{rate/r_145} & \nb[4]{score/s_146} \\
+Run Kb & \nb[4]{score/s_147} & \nb[4]{score/s_148} & \nb[4]{score/s_149} & \nb{count/n_150} \\
+Run Lb & \nb[4]{score/s_151} & \nb[4]{score/s_152} & \nb[4]{score/s_153} & \nb[4]{score/s_154} \\
+Run Mb & \nbpct[2]{rate/r_155} & \nb[4]{score/s_156} & \nb[4]{score/s_157} & \nb[4]{score/s_158} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+The verification pipeline confirms reproducible reporting across Section~\ref{sec:method} and Section~\ref{sec:results}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

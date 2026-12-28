@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\begin{document}
+\title{Calibration of Automated Scientific Judges}
+\author{NumberBank Synthetic Ground-Truth Benchmark Suite}
+\date{2026}
+\maketitle
+
+\begin{abstract}
+This manuscript evaluates reproducible verification under controlled synthetic ground truth.
+Our primary evaluation records an effect margin of +\nb[2]{effect/signed_margin} alongside benchmark score \nb[2]{metric/m_001}.
+All empirical values are compiled deterministically from the experiment ledger \cite{pineau2021,gundersen2018}.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Empirical reporting in machine learning demonstrates sensitivity to transcription drift \cite{henderson2018,jia2011}.
+Every numeral reported in this document is verified against its cryptographic ledger.
+
+\section{Method}\label{sec:method}
+The framework evaluates numeric provenance across prose and tables with layout width $0.85\textwidth$
+and clean formatting rules. All results remain empirically consistent across repetitions.
+
+\section{Results}\label{sec:results}
+Table~\ref{tab:results} enumerates every ledger-recorded metric for this cohort.
+\begin{table}[htbp]
+\centering
+\caption{Complete ledger-bound evaluation metrics for judge.}\label{tab:results}
+\begin{tabular}{p{2.8cm}cccc}
+\toprule
+Configuration & Metric A & Metric B & Metric C & Metric D \\
+\midrule
+Run Aa & \nb[2]{metric/m_002} & \nb[2]{metric/m_003} & \nb[2]{metric/m_004} & \nb[2]{metric/m_005} \\
+Run Ba & \nb[2]{metric/m_006} & \nb[2]{metric/m_007} & \nb[2]{metric/m_008} & \nb[2]{metric/m_009} \\
+Run Ca & \nb[2]{metric/m_010} & \nb[2]{metric/m_011} & \nb[2]{metric/m_012} & \nb[2]{metric/m_013} \\
+Run Da & \nb[2]{metric/m_014} & \nb[2]{metric/m_015} & \nb[2]{metric/m_016} & \nb[2]{metric/m_017} \\
+Run Ea & \nb[2]{metric/m_018} & \nb[2]{metric/m_019} & \nb[2]{metric/m_020} & \nb[2]{metric/m_021} \\
+Run Fa & \nb[2]{metric/m_022} & \nb[2]{metric/m_023} & \nb[2]{metric/m_024} & \nb[2]{metric/m_025} \\
+Run Ga & \nb[3]{metric/m_026} & \nb[3]{metric/m_027} & \nb[3]{metric/m_028} & \nb[3]{metric/m_029} \\
+Run Ha & \nb[3]{metric/m_030} & \nb[3]{metric/m_031} & \nb[3]{metric/m_032} & \nb[3]{metric/m_033} \\
+Run Ia & \nb[3]{metric/m_034} & \nb[3]{metric/m_035} & \nb[3]{metric/m_036} & \nb[3]{metric/m_037} \\
+Run Ja & \nb[3]{metric/m_038} & \nb[3]{metric/m_039} & \nb[3]{metric/m_040} & \nb[3]{metric/m_041} \\
+Run Ka & \nb[3]{metric/m_042} & \nb[3]{metric/m_043} & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+The verification pipeline confirms reproducible reporting across Section~\ref{sec:method} and Section~\ref{sec:results}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
