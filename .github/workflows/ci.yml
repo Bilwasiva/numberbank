@@ -1,4 +1,4 @@
-name: CI — Tests, Demo & Adversarial Benchmark
+name: CI — Tests, Demo, Performance & Adversarial Benchmark
 
 on:
   push:
@@ -26,6 +26,10 @@ jobs:
         run: numberbank benchmark examples/benchmark_corpus --seeds 3 --output-ledger /tmp/bench_ledger.json
       - name: Verify generated benchmark ledger SHA-256
         run: numberbank verify-ledger /tmp/bench_ledger.json
+      - name: Audit benchmark workspace repository
+        run: numberbank audit-repo examples/benchmark_corpus
+      - name: Run LedgerMatcherIndex performance micro-benchmark
+        run: numberbank perf --keys 1000 --queries 400
 
   dogfood-action:
     runs-on: ubuntu-latest
@@ -50,4 +54,14 @@ jobs:
           bib: examples/overleaf_template/references.bib
           generate-badge: "true"
           badge-path: /tmp/overleaf_badge.json
+          comment-pr: "false"
+      - name: Gate multi-file conference paper recursively with local composite action
+        uses: ./
+        with:
+          manuscript: examples/multifile_paper/main.tex
+          ledger: examples/multifile_paper/ledger.json
+          bib: examples/multifile_paper/references.bib
+          recursive: "true"
+          generate-badge: "true"
+          badge-path: /tmp/multifile_badge.json
           comment-pr: "false"

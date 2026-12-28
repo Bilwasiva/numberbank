@@ -1,0 +1,7 @@
+[numberbank]
+manuscript = "main.tex"
+ledger = "ledger.json"
+bib = ["references.bib"]
+d_min = 1
+recursive = true
+check_structural = true

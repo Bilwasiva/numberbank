@@ -2,7 +2,9 @@
 
 Implements the formal two-pass AST anti-fabrication validator, cryptographic
 measurement ledger, IEEE-754 canonical rounding gate, structural LaTeX gate,
-and adversarial mutation benchmark suite specified in:
+multi-file project resolver, onboarding migrator, Boundary I attestation,
+table/provenance generators, ML workflow importers, and adversarial mutation
+benchmark suite specified in:
 
     Bilwasiva Basu Mallick (2026). "Mechanised Integrity Gates for
     Machine-Generated Papers: An Anti-Fabrication Validator and What It Caught."
@@ -10,6 +12,14 @@ and adversarial mutation benchmark suite specified in:
 """
 
 from numberbank.ast_lexer import ContextKind, LatexASTLexer, NumericOccurrence
+from numberbank.attestation import (
+    AttestationVerification,
+    EntryDiff,
+    LedgerDiff,
+    create_attestation,
+    diff_ledgers,
+    verify_attestation,
+)
 from numberbank.benchmark import (
     BENIGN_OPERATORS,
     FAULT_OPERATORS,
@@ -23,7 +33,9 @@ from numberbank.compiler import (
     NumberBankCompiler,
     SourceMapManifest,
 )
+from numberbank.config import NumberBankConfig, load_config
 from numberbank.gate import AuditBadge, GateReport, NumberBankGate, UntracedDiagnostic
+from numberbank.importers import import_csv_metrics, import_json_metrics, record_dict
 from numberbank.ledger import (
     DType,
     DuplicateKeyError,
@@ -36,12 +48,28 @@ from numberbank.ledger import (
     ProvenanceViolationError,
 )
 from numberbank.matcher import (
+    LedgerMatcherIndex,
     MatchResult,
     ParsedNumericToken,
     diagnose_untraced_token,
     match_literal_to_entry,
     parse_numeric_token,
     round_half_to_even,
+)
+from numberbank.migrate import (
+    MigrationIssue,
+    MigrationReplacement,
+    MigrationResult,
+    RepoAuditReport,
+    RepoPaperAudit,
+    audit_repository,
+    migrate_manuscript,
+)
+from numberbank.project import (
+    MultiFileGateReport,
+    ProjectGraph,
+    discover_project_files,
+    gate_project,
 )
 from numberbank.stats import (
     BinomialCI,
@@ -52,8 +80,9 @@ from numberbank.stats import (
     seed_ci_half_width,
 )
 from numberbank.structural import StructuralFault, StructuralValidator
+from numberbank.tables import generate_booktabs_table, generate_provenance_table
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "__version__",
@@ -68,6 +97,7 @@ __all__ = [
     "EnvironmentIsolationError",
     "ParsedNumericToken",
     "MatchResult",
+    "LedgerMatcherIndex",
     "parse_numeric_token",
     "round_half_to_even",
     "match_literal_to_entry",
@@ -86,6 +116,30 @@ __all__ = [
     "AuditBadge",
     "GateReport",
     "NumberBankGate",
+    "ProjectGraph",
+    "MultiFileGateReport",
+    "discover_project_files",
+    "gate_project",
+    "NumberBankConfig",
+    "load_config",
+    "MigrationReplacement",
+    "MigrationIssue",
+    "MigrationResult",
+    "RepoPaperAudit",
+    "RepoAuditReport",
+    "migrate_manuscript",
+    "audit_repository",
+    "generate_booktabs_table",
+    "generate_provenance_table",
+    "record_dict",
+    "import_json_metrics",
+    "import_csv_metrics",
+    "AttestationVerification",
+    "EntryDiff",
+    "LedgerDiff",
+    "create_attestation",
+    "verify_attestation",
+    "diff_ledgers",
     "BinomialCI",
     "clopper_pearson_ci",
     "fishers_exact_two_sided",

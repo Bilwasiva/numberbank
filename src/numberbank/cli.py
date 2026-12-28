@@ -1,15 +1,25 @@
-"""Frictionless CLI for NumberBank (`numberbank` / `nb`).
+"""Frictionless CLI for NumberBank (`numberbank` / `nb`) v1.1.0.
 
 Commands:
-  numberbank init          Scaffold ledger.json, Overleaf macros, and GitHub Action workflow
-  numberbank record        Record a provenance-checked scalar measurement into a ledger
-  numberbank compile       Pass 1: expand \\nb{k} macros and emit Source-Map Manifest M_D
-  numberbank export-macros Generate pure-LaTeX numberbank_macros.tex for Overleaf
-  numberbank check         Pass 2: gate a LaTeX manuscript (text / json / github / sarif)
-  numberbank verify-ledger Verify SHA-256 cryptographic integrity of a ledger (Boundary I)
-  numberbank demo          Run the 60-second live anti-fabrication & rounding-drift demo
-  numberbank benchmark     Run the 13-fault + 7-benign adversarial mutation benchmark suite
-  numberbank version       Print package version and citation metadata
+  numberbank init                Scaffold ledger.json, numberbank.toml, Overleaf macros & GitHub Action
+  numberbank record              Record a provenance-checked scalar measurement into a ledger
+  numberbank import              Import metrics from CSV/TSV/JSON/JSONL/HuggingFace logs
+  numberbank compile             Pass 1: expand \\nb{k} macros and emit Source-Map Manifest M_D
+  numberbank export-macros       Generate pure-LaTeX numberbank_macros.tex for Overleaf
+  numberbank check               Pass 2: gate single- or multi-file LaTeX manuscript (auto-loads numberbank.toml)
+  numberbank watch               Live file watcher re-gating your paper on every save
+  numberbank migrate             Rewrite hand-typed numerals in a draft into \\nb{k} macros + diff
+  numberbank audit-repo          Stage I + II hygiene & equilibrium audit across a workspace of papers
+  numberbank table               Generate publication-ready booktabs LaTeX table from ledger keys
+  numberbank provenance-table    Generate Appendix A provenance audit LaTeX table
+  numberbank attest              Create Boundary I cryptographic attestation (ledger + scripts + datasets + git)
+  numberbank verify-attestation  Verify a Boundary I cryptographic attestation bundle
+  numberbank diff-ledger         Compare two experiment ledgers with exact numeric deltas
+  numberbank verify-ledger       Verify SHA-256 cryptographic integrity of a ledger (Boundary I)
+  numberbank demo                Run the 60-second live anti-fabrication & rounding-drift demo
+  numberbank benchmark           Run the 13-fault + 7-benign adversarial mutation benchmark suite
+  numberbank perf                Run throughput micro-benchmark (AST + LedgerMatcherIndex speedup)
+  numberbank version             Print package version and citation metadata
 """
 
 from __future__ import annotations
@@ -18,13 +28,17 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
+from numberbank.attestation import create_attestation, diff_ledgers, verify_attestation
 from numberbank.benchmark import BenchmarkHarness
 from numberbank.compiler import CompilationError, NumberBankCompiler
+from numberbank.config import DEFAULT_CONFIG_TEMPLATE, load_config
 from numberbank.demo import run_demo
 from numberbank.gate import NumberBankGate
+from numberbank.importers import import_csv_metrics, import_json_metrics
 from numberbank.ledger import (
     DType,
     Ledger,
@@ -32,6 +46,10 @@ from numberbank.ledger import (
     Provenance,
     ProvenanceViolationError,
 )
+from numberbank.matcher import LedgerMatcherIndex, match_literal_to_entry, parse_numeric_token
+from numberbank.migrate import audit_repository, migrate_manuscript
+from numberbank.project import discover_project_files, gate_project
+from numberbank.tables import generate_booktabs_table, generate_provenance_table
 
 
 def _parse_cli_value(raw: str, dtype: DType):
@@ -75,6 +93,10 @@ def cmd_init(args: argparse.Namespace) -> int:
     else:
         ledger = Ledger.load(ledger_path)
 
+    cfg_path = root / "numberbank.toml"
+    if not cfg_path.exists() or args.force:
+        cfg_path.write_text(DEFAULT_CONFIG_TEMPLATE, encoding="utf-8")
+
     compiler = NumberBankCompiler()
     macros_path = root / "numberbank_macros.tex"
     compiler.export_overleaf_macros(ledger, macros_path)
@@ -100,12 +122,14 @@ jobs:
         with:
           manuscript: paper.tex
           ledger: ledger.json
+          recursive: "true"
           generate-badge: "true"
 """,
             encoding="utf-8",
         )
 
     print(f"Initialized NumberBank project in {root}:")
+    print(f"  - Config:          {cfg_path}")
     print(f"  - Ledger:          {ledger_path}")
     print(f"  - Overleaf macros: {macros_path}")
     print(f"  - GitHub Action:   {wf_path}")
@@ -139,6 +163,49 @@ def cmd_record(args: argparse.Namespace) -> int:
     print(
         f"Recorded {entry.key} = {entry.value!r} ({entry.dtype.value}, {entry.provenance.value}) "
         f"[sha256={entry.entry_hash[:12]}...]"
+    )
+    return 0
+
+
+def cmd_import(args: argparse.Namespace) -> int:
+    src = Path(args.source)
+    ledger_path = Path(args.ledger)
+    if ledger_path.exists():
+        ledger = Ledger.load(ledger_path, verify=True, strict_write_once=not args.overwrite)
+    else:
+        ledger = Ledger(strict_write_once=not args.overwrite)
+
+    pct_keys = [k.strip() for k in (args.pct_keys or "").split(",") if k.strip()]
+    try:
+        if src.suffix.lower() in (".csv", ".tsv"):
+            entries = import_csv_metrics(
+                src,
+                ledger,
+                args.provenance,
+                prefix=args.prefix,
+                row_col=args.row_col,
+                pct_keys=pct_keys,
+                aggregate_seeds=args.aggregate_seeds,
+                allow_overwrite=args.overwrite,
+            )
+        else:
+            entries = import_json_metrics(
+                src,
+                ledger,
+                args.provenance,
+                prefix=args.prefix,
+                pct_keys=pct_keys,
+                aggregate_jsonl=args.aggregate_seeds,
+                allow_overwrite=args.overwrite,
+            )
+    except (FileNotFoundError, ProvenanceViolationError, ValueError, KeyError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    ledger.save(ledger_path, sqlite_path=args.sqlite)
+    print(
+        f"Imported {len(entries)} entries from {src} -> {ledger_path} "
+        f"(total={len(ledger)}, sha256={ledger.digest()[:12]}...)"
     )
     return 0
 
@@ -187,75 +254,340 @@ def cmd_export_macros(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_check_settings(args: argparse.Namespace):
+    cfg = load_config(args.config) if (args.config or not args.no_config) else load_config(None)
+    if args.no_config and not args.config:
+        from numberbank.config import NumberBankConfig
+        cfg = NumberBankConfig()
+    manuscript = args.manuscript or cfg.manuscript
+    ledger_path = args.ledger or cfg.ledger
+    sourcemap = args.sourcemap or cfg.sourcemap
+    bib = args.bib if args.bib is not None else (list(cfg.bib) if cfg.bib else None)
+    d_min = args.d_min if args.d_min is not None else cfg.d_min
+    recursive = (
+        False
+        if args.no_recursive
+        else (True if args.recursive else cfg.recursive)
+    )
+    check_structural = False if args.no_structural else cfg.check_structural
+    badge = args.badge or cfg.badge
+    sarif_out = args.sarif_out or cfg.sarif
+    extra_exempt = cfg.extra_exempt_commands
+    return manuscript, ledger_path, sourcemap, bib, d_min, recursive, check_structural, badge, sarif_out, extra_exempt
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     try:
-        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        (
+            manuscript,
+            ledger_path,
+            sourcemap,
+            bib,
+            d_min,
+            recursive,
+            check_structural,
+            badge_path,
+            sarif_out,
+            extra_exempt,
+        ) = _resolve_check_settings(args)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if not manuscript or not ledger_path:
+        print(
+            "ERROR: Both manuscript path and --ledger are required (or configure them in numberbank.toml).",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        ledger = Ledger.load(ledger_path, verify=not args.no_verify_ledger)
     except (LedgerIntegrityError, FileNotFoundError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
     gate = NumberBankGate(
-        d_min=args.d_min,
-        check_structural=not args.no_structural,
+        d_min=d_min,
+        check_structural=check_structural,
+        extra_exempt_commands=extra_exempt,
     )
-    report = gate.check_file(
-        args.manuscript,
+    multi = gate_project(
+        manuscript,
         ledger,
-        sourcemap_path=args.sourcemap,
-        bib_paths=args.bib,
+        gate=gate,
+        sourcemap_path=sourcemap,
+        bib_paths=bib,
+        recursive=recursive,
         structural_only=args.structural_only,
     )
 
-    if args.badge:
-        badge = report.badge()
-        badge.save(args.badge)
-
-    if args.sarif_out:
-        Path(args.sarif_out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.sarif_out).write_text(
-            json.dumps(report.to_sarif(), indent=2) + "\n", encoding="utf-8"
-        )
-
+    if badge_path:
+        multi.badge().save(badge_path)
+    if sarif_out:
+        Path(sarif_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(sarif_out).write_text(json.dumps(multi.to_sarif(), indent=2) + "\n", encoding="utf-8")
     if args.markdown_out:
         Path(args.markdown_out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.markdown_out).write_text(report.format_markdown_summary(), encoding="utf-8")
+        Path(args.markdown_out).write_text(multi.format_markdown_summary(), encoding="utf-8")
+
+    # Preserve single-file JSON schema cleanly when gating 1 file with no missing includes
+    single_rep = multi.files[0] if (len(multi.files) == 1 and not multi.missing_includes) else None
 
     if args.format == "json":
-        print(json.dumps(report.to_dict(), indent=2))
+        payload = single_rep.to_dict() if single_rep is not None else multi.to_dict()
+        print(json.dumps(payload, indent=2))
     elif args.format == "sarif":
-        print(json.dumps(report.to_sarif(), indent=2))
+        print(json.dumps(multi.to_sarif(), indent=2))
     elif args.format == "github":
-        ann = report.format_github_annotations()
+        ann = multi.format_github_annotations()
         if ann:
             print(ann)
-        md = report.format_markdown_summary()
+        md = multi.format_markdown_summary()
         summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary_file:
             with open(summary_file, "a", encoding="utf-8") as fh:
                 fh.write(md + "\n")
         print(md)
     else:
-        status = "PASS (Ledger-Verified)" if report.passed else "BLOCKED (Integrity Gate Failed)"
+        status = "PASS (Ledger-Verified)" if multi.passed else "BLOCKED (Integrity Gate Failed)"
         print(f"NumberBank Gate: {status}")
-        print(f"  Manuscript:         {report.manuscript_path}")
-        print(f"  Numerals gated:     {report.numerals_gated}")
-        print(f"  Untraced numerals:  {report.untraced_count}")
-        print(f"  Structural faults:  {report.structural_fault_count}")
-        print(f"  Ledger SHA-256:     {report.ledger_sha256[:16]}...")
-        for u in report.untraced:
-            print(
-                f"  [UNTRACED] {report.manuscript_path}:{u.line}:{u.column} "
-                f"literal={u.raw!r} ({u.diagnosis.category}) — {u.diagnosis.detail}"
-            )
-        for sf in report.structural_faults:
-            print(
-                f"  [STRUCT]   {report.manuscript_path}:{sf.line}:{sf.column} "
-                f"({sf.fault_type}) — {sf.message}"
-            )
-        for mk in report.missing_macro_keys:
-            print(f"  [MACRO]    Missing ledger key referenced by \\nb{{{mk}}}")
+        print(f"  Manuscript:         {multi.root_manuscript} ({len(multi.files)} file(s))")
+        print(f"  Numerals gated:     {multi.numerals_gated}")
+        print(f"  Untraced numerals:  {multi.untraced_count}")
+        print(f"  Structural faults:  {multi.structural_fault_count}")
+        print(f"  Ledger SHA-256:     {multi.ledger_sha256[:16]}...")
+        for src, tgt in multi.missing_includes:
+            print(f"  [INCLUDE]  {src}: included LaTeX file '{tgt}' not found.")
+        for rep in multi.files:
+            for u in rep.untraced:
+                print(
+                    f"  [UNTRACED] {rep.manuscript_path}:{u.line}:{u.column} "
+                    f"literal={u.raw!r} ({u.diagnosis.category}) — {u.diagnosis.detail}"
+                )
+            for sf in rep.structural_faults:
+                print(
+                    f"  [STRUCT]   {rep.manuscript_path}:{sf.line}:{sf.column} "
+                    f"({sf.fault_type}) — {sf.message}"
+                )
+            for mk in rep.missing_macro_keys:
+                print(f"  [MACRO]    {rep.manuscript_path}: Missing ledger key \\nb{{{mk}}}")
 
-    return 0 if report.passed else 1
+    return 0 if multi.passed else 1
+
+
+def cmd_watch(args: argparse.Namespace) -> int:
+    ledger_path = Path(args.ledger)
+    root_tex = Path(args.manuscript)
+    gate = NumberBankGate(d_min=args.d_min, check_structural=not args.no_structural)
+
+    def _snapshot_mtimes() -> Dict[Path, float]:
+        files: List[Path] = [ledger_path]
+        if root_tex.exists():
+            graph = discover_project_files(root_tex, extra_bib_paths=args.bib, recursive=not args.no_recursive)
+            files.extend(graph.tex_files)
+            files.extend(graph.bib_files)
+        mtimes: Dict[Path, float] = {}
+        for p in files:
+            try:
+                mtimes[p] = p.stat().st_mtime
+            except OSError:
+                pass
+        return mtimes
+
+    def _run_once() -> int:
+        t0 = time.perf_counter()
+        ledger = Ledger.load(ledger_path, verify=True)
+        multi = gate_project(
+            root_tex,
+            ledger,
+            gate=gate,
+            sourcemap_path=args.sourcemap,
+            bib_paths=args.bib,
+            recursive=not args.no_recursive,
+        )
+        ms = (time.perf_counter() - t0) * 1000.0
+        tag = "PASS" if multi.passed else "BLOCKED"
+        print(
+            f"[watch] {tag} | files={len(multi.files)} | gated={multi.numerals_gated} | "
+            f"untraced={multi.untraced_count} | structural={multi.structural_fault_count} ({ms:.1f} ms)",
+            flush=True,
+        )
+        for rep in multi.files:
+            for u in rep.untraced:
+                print(f"  -> {rep.manuscript_path}:{u.line}:{u.column} {u.raw!r} [{u.diagnosis.category}]", flush=True)
+            for sf in rep.structural_faults:
+                print(f"  -> {rep.manuscript_path}:{sf.line}:{sf.column} [{sf.fault_type}] {sf.message}", flush=True)
+        return 0 if multi.passed else 1
+
+    last_snap = _snapshot_mtimes()
+    code = _run_once()
+    if args.once:
+        return code
+
+    print(f"Watching {len(last_snap)} file(s) every {args.interval:.1f}s (Ctrl+C to stop)...", flush=True)
+    try:
+        while True:
+            time.sleep(args.interval)
+            cur = _snapshot_mtimes()
+            if cur != last_snap:
+                last_snap = cur
+                _run_once()
+    except KeyboardInterrupt:
+        print("\nStopped NumberBank watch mode.")
+        return 0
+
+
+def cmd_migrate(args: argparse.Namespace) -> int:
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        src_path = Path(args.manuscript)
+        source = src_path.read_text(encoding="utf-8")
+    except (LedgerIntegrityError, FileNotFoundError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    res = migrate_manuscript(
+        source,
+        ledger,
+        d_min=args.d_min,
+        filename=src_path.name,
+        skip_ambiguous=args.skip_ambiguous,
+    )
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(res.migrated_source, encoding="utf-8")
+        print(f"Wrote migrated template -> {out}")
+    print(res.format_summary())
+    if args.diff and res.unified_diff:
+        print("\n" + res.unified_diff)
+    return 0 if not res.issues else 1
+
+
+def cmd_audit_repo(args: argparse.Namespace) -> int:
+    try:
+        report = audit_repository(args.directory, d_min=args.d_min)
+    except (FileNotFoundError, LedgerIntegrityError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(report.format_report())
+    return 0 if report.n_wired_blocked == 0 else 1
+
+
+def cmd_table(args: argparse.Namespace) -> int:
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        tex = generate_booktabs_table(
+            ledger,
+            prefix=args.prefix,
+            caption=args.caption,
+            label=args.label,
+            decimals=args.decimals,
+            pct_decimals=args.pct_decimals,
+            bold_best=not args.no_bold_best,
+            include_ci=args.ci,
+            use_macros=args.macros,
+        )
+    except (FileNotFoundError, LedgerIntegrityError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(tex, encoding="utf-8")
+        print(f"Wrote booktabs LaTeX table -> {out}")
+    else:
+        print(tex)
+    return 0
+
+
+def cmd_provenance_table(args: argparse.Namespace) -> int:
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        tex = generate_provenance_table(
+            ledger,
+            caption=args.caption,
+            label=args.label,
+            include_hash=not args.no_hash,
+            decimals=args.decimals,
+        )
+    except (FileNotFoundError, LedgerIntegrityError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    if args.output:
+        out = Path(args.output)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(tex, encoding="utf-8")
+        print(f"Wrote Appendix A provenance table -> {out}")
+    else:
+        print(tex)
+    return 0
+
+
+def cmd_attest(args: argparse.Namespace) -> int:
+    try:
+        bundle = create_attestation(
+            args.ledger,
+            scripts=args.script or (),
+            datasets=args.data or (),
+            output_path=args.output,
+            command=args.command_str or "",
+        )
+    except (FileNotFoundError, LedgerIntegrityError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    print(
+        f"Created Boundary I attestation -> {args.output} "
+        f"(sha256={bundle['attestation_sha256'][:16]}..., "
+        f"scripts={len(bundle['scripts'])}, datasets={len(bundle['datasets'])})"
+    )
+    return 0
+
+
+def cmd_verify_attestation(args: argparse.Namespace) -> int:
+    try:
+        res = verify_attestation(args.attestation, check_files=not args.bundle_only)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "valid": res.valid,
+                    "attestation_sha256": res.attestation_sha256,
+                    "ledger_valid": res.ledger_valid,
+                    "mismatched_files": list(res.mismatched_files),
+                    "missing_files": list(res.missing_files),
+                    "message": res.message,
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(res.message)
+    return 0 if res.valid else 1
+
+
+def cmd_diff_ledger(args: argparse.Namespace) -> int:
+    try:
+        old_l = Ledger.load(args.old_ledger, verify=not args.no_verify_ledger)
+        new_l = Ledger.load(args.new_ledger, verify=not args.no_verify_ledger)
+    except (FileNotFoundError, LedgerIntegrityError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    diff = diff_ledgers(old_l, new_l)
+    if args.format == "json":
+        print(json.dumps(diff.to_dict(), indent=2))
+    elif args.format == "markdown":
+        print(diff.format_markdown())
+    else:
+        print(diff.format_text())
+    return 0
 
 
 def cmd_verify_ledger(args: argparse.Namespace) -> int:
@@ -334,12 +666,57 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_perf(args: argparse.Namespace) -> int:
+    """Micro-benchmark AST + LedgerMatcherIndex throughput vs. linear scan."""
+    n_keys = args.keys
+    n_queries = args.queries
+    ledger = Ledger(name="perf_synth")
+    tokens = []
+    for i in range(n_keys):
+        if i % 3 == 0:
+            ledger.record(f"int/k_{i}", 1000 + i, Provenance.SYNTH_GT, dtype=DType.INT)
+            if len(tokens) < n_queries:
+                tokens.append(parse_numeric_token(str(1000 + i)))
+        else:
+            val = round(0.1001 + (i * 0.0017), 4)
+            ledger.record(f"flt/k_{i}", val, Provenance.SYNTH_GT, dtype=DType.FLOAT)
+            if len(tokens) < n_queries:
+                tokens.append(parse_numeric_token(f"{val:.4f}"))
+
+    entries = ledger.numeric_entries()
+    t0 = time.perf_counter()
+    idx = LedgerMatcherIndex(entries, d_min=1)
+    build_ms = (time.perf_counter() - t0) * 1000.0
+
+    t1 = time.perf_counter()
+    indexed_hits = sum(1 for tok in tokens if idx.find_match(tok) is not None)
+    idx_ms = (time.perf_counter() - t1) * 1000.0
+
+    t2 = time.perf_counter()
+    linear_hits = 0
+    for tok in tokens:
+        for e in entries:
+            if match_literal_to_entry(tok, e, d_min=1).matched:
+                linear_hits += 1
+                break
+    lin_ms = (time.perf_counter() - t2) * 1000.0
+
+    speedup = (lin_ms / idx_ms) if idx_ms > 0 else 1.0
+    print(f"NumberBank Matcher Throughput ({n_keys} ledger keys, {len(tokens)} literal lookups):")
+    print(f"  Index build time:     {build_ms:.2f} ms")
+    print(f"  Indexed lookup:       {idx_ms:.2f} ms ({indexed_hits}/{len(tokens)} hits)")
+    print(f"  Linear scan baseline: {lin_ms:.2f} ms ({linear_hits}/{len(tokens)} hits)")
+    print(f"  Speedup:              {speedup:.1f}x")
+    return 0 if indexed_hits == linear_hits else 1
+
+
 def cmd_version(_args: argparse.Namespace) -> int:
     from numberbank import __version__
 
     print(f"numberbank {__version__}")
     print("Paper: Mechanised Integrity Gates for Machine-Generated Papers (arXiv:2612.08443)")
     print("Venue: NeurIPS 2026 Workshop on AI-Native Academia")
+    print("Demo:  https://bilwasiva.github.io/numberbank/")
     return 0
 
 
@@ -350,7 +727,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_init = sub.add_parser("init", help="Scaffold ledger, Overleaf macros, and GitHub Action workflow.")
+    p_init = sub.add_parser("init", help="Scaffold ledger, numberbank.toml, Overleaf macros & GitHub Action.")
     p_init.add_argument("--dir", default=".", help="Target project directory (default: current dir).")
     p_init.add_argument("--force", action="store_true", help="Overwrite existing scaffold files.")
     p_init.set_defaults(func=cmd_init)
@@ -359,81 +736,161 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
     p_rec.add_argument("--key", required=True, help="Hierarchical namespace key (e.g. metrics/accuracy).")
     p_rec.add_argument("--value", required=True, help="Recorded value.")
-    p_rec.add_argument(
-        "--dtype",
-        default="float",
-        choices=["int", "float", "pct", "bool", "str"],
-        help="Scalar type tau_m (default: float).",
-    )
-    p_rec.add_argument(
-        "--provenance",
-        required=True,
-        help="Mandatory provenance class: REAL_DATA, SYNTH_GT, or SIMULATED.",
-    )
+    p_rec.add_argument("--dtype", default="float", choices=["int", "float", "pct", "bool", "str"])
+    p_rec.add_argument("--provenance", required=True, help="REAL_DATA, SYNTH_GT, or SIMULATED.")
     p_rec.add_argument("--ci", type=float, default=None, help="Optional 95% CI half-width sigma_m.")
     p_rec.add_argument("--description", default="", help="Measurement description.")
     p_rec.add_argument("--sqlite", default=None, help="Optional companion SQLite path.")
     p_rec.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing key.")
     p_rec.set_defaults(func=cmd_record)
 
+    p_imp = sub.add_parser("import", help="Import metrics from CSV/TSV/JSON/JSONL/HuggingFace logs.")
+    p_imp.add_argument("source", help="Input .csv, .tsv, .json, or .jsonl metrics file.")
+    p_imp.add_argument("--ledger", required=True, help="Target ledger.json or ledger.db.")
+    p_imp.add_argument("--provenance", required=True, help="REAL_DATA, SYNTH_GT, or SIMULATED.")
+    p_imp.add_argument("--prefix", default="", help="Optional namespace prefix (e.g. eval or models).")
+    p_imp.add_argument("--row-col", default=None, help="Identifier column name for wide CSV tables.")
+    p_imp.add_argument("--pct-keys", default="", help="Comma-separated column/key names to tag as pct.")
+    p_imp.add_argument("--aggregate-seeds", action="store_true", help="Aggregate repeated rows into mean +/- 95% CI.")
+    p_imp.add_argument("--sqlite", default=None, help="Optional companion SQLite path.")
+    p_imp.add_argument("--overwrite", action="store_true")
+    p_imp.set_defaults(func=cmd_import)
+
     p_comp = sub.add_parser("compile", help="Pass 1: expand \\nb{k} macros and emit Source-Map Manifest.")
     p_comp.add_argument("template", help="Input LaTeX template (.tmpl.tex).")
     p_comp.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
     p_comp.add_argument("-o", "--output", required=True, help="Output compiled .tex path.")
     p_comp.add_argument("--sourcemap", default=None, help="Optional output source_map.json path.")
-    p_comp.add_argument("--decimals", type=int, default=3, help="Default decimal digits for floats.")
-    p_comp.add_argument("--pct-decimals", type=int, default=2, help="Default decimal digits for percentages.")
-    p_comp.add_argument("--no-verify-ledger", action="store_true", help="Skip SHA-256 ledger check.")
+    p_comp.add_argument("--decimals", type=int, default=3)
+    p_comp.add_argument("--pct-decimals", type=int, default=2)
+    p_comp.add_argument("--no-verify-ledger", action="store_true")
     p_comp.set_defaults(func=cmd_compile)
 
     p_ovl = sub.add_parser("export-macros", help="Export pure-LaTeX Overleaf macros (numberbank_macros.tex).")
-    p_ovl.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
-    p_ovl.add_argument("-o", "--output", default="numberbank_macros.tex", help="Output .tex macro file.")
+    p_ovl.add_argument("--ledger", required=True)
+    p_ovl.add_argument("-o", "--output", default="numberbank_macros.tex")
     p_ovl.add_argument("--decimals", type=int, default=3)
     p_ovl.add_argument("--pct-decimals", type=int, default=2)
     p_ovl.add_argument("--no-verify-ledger", action="store_true")
     p_ovl.set_defaults(func=cmd_export_macros)
 
     p_chk = sub.add_parser("check", help="Pass 2: verify every empirical numeral & structural integrity.")
-    p_chk.add_argument("manuscript", help="Path to LaTeX manuscript (.tex).")
-    p_chk.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
-    p_chk.add_argument("--sourcemap", default=None, help="Optional Pass 1 source_map.json.")
-    p_chk.add_argument("--bib", action="append", default=None, help="Optional .bib file(s) for citation checks.")
-    p_chk.add_argument("--d-min", type=int, default=1, help="Minimum decimal digits for float/pct (Eq. 3).")
-    p_chk.add_argument("--no-structural", action="store_true", help="Disable structural LaTeX checks.")
-    p_chk.add_argument("--structural-only", action="store_true", help="Run structural baseline only.")
-    p_chk.add_argument("--no-verify-ledger", action="store_true", help="Skip SHA-256 ledger check.")
-    p_chk.add_argument(
-        "--format",
-        default="text",
-        choices=["text", "json", "github", "sarif"],
-        help="Output format (default: text).",
-    )
-    p_chk.add_argument("--badge", default=None, help="Write Tier-2 Reviewer Audit Badge JSON to path.")
-    p_chk.add_argument("--sarif-out", default=None, help="Write SARIF 2.1.0 report to path.")
-    p_chk.add_argument("--markdown-out", default=None, help="Write Markdown PR summary to path.")
+    p_chk.add_argument("manuscript", nargs="?", default=None, help="Root LaTeX file (.tex); optional if set in numberbank.toml.")
+    p_chk.add_argument("--ledger", default=None, help="Path to ledger.json or ledger.db.")
+    p_chk.add_argument("--config", default=None, help="Explicit path to numberbank.toml.")
+    p_chk.add_argument("--no-config", action="store_true", help="Ignore auto-discovered numberbank.toml.")
+    p_chk.add_argument("--sourcemap", default=None)
+    p_chk.add_argument("--bib", action="append", default=None)
+    p_chk.add_argument("--d-min", type=int, default=None)
+    p_chk.add_argument("--recursive", action="store_true", help="Recursively gate \\input/\\include files (default).")
+    p_chk.add_argument("--no-recursive", action="store_true", help="Check only the single root file.")
+    p_chk.add_argument("--no-structural", action="store_true")
+    p_chk.add_argument("--structural-only", action="store_true")
+    p_chk.add_argument("--no-verify-ledger", action="store_true")
+    p_chk.add_argument("--format", default="text", choices=["text", "json", "github", "sarif"])
+    p_chk.add_argument("--badge", default=None)
+    p_chk.add_argument("--sarif-out", default=None)
+    p_chk.add_argument("--markdown-out", default=None)
     p_chk.set_defaults(func=cmd_check)
 
+    p_watch = sub.add_parser("watch", help="Live-watch a LaTeX project & ledger, re-gating on every save.")
+    p_watch.add_argument("manuscript", help="Root LaTeX file (.tex).")
+    p_watch.add_argument("--ledger", required=True)
+    p_watch.add_argument("--sourcemap", default=None)
+    p_watch.add_argument("--bib", action="append", default=None)
+    p_watch.add_argument("--d-min", type=int, default=1)
+    p_watch.add_argument("--no-recursive", action="store_true")
+    p_watch.add_argument("--no-structural", action="store_true")
+    p_watch.add_argument("--interval", type=float, default=1.0, help="Poll interval in seconds (default: 1.0).")
+    p_watch.add_argument("--once", action="store_true", help="Run one check and exit immediately.")
+    p_watch.set_defaults(func=cmd_watch)
+
+    p_mig = sub.add_parser("migrate", help="Rewrite hand-typed numerals in a draft into \\nb{k} macros.")
+    p_mig.add_argument("manuscript", help="Existing hand-typed LaTeX draft (.tex).")
+    p_mig.add_argument("--ledger", required=True)
+    p_mig.add_argument("-o", "--output", default=None, help="Output migrated .tmpl.tex path.")
+    p_mig.add_argument("--d-min", type=int, default=1)
+    p_mig.add_argument("--skip-ambiguous", action="store_true", help="Leave ambiguous value collisions untouched.")
+    p_mig.add_argument("--diff", action="store_true", help="Print unified diff.")
+    p_mig.add_argument("--no-verify-ledger", action="store_true")
+    p_mig.set_defaults(func=cmd_migrate)
+
+    p_aud = sub.add_parser("audit-repo", help="Audit an entire multi-paper workspace directory (Stage I + II).")
+    p_aud.add_argument("directory", help="Workspace directory containing paper subdirectories.")
+    p_aud.add_argument("--d-min", type=int, default=1)
+    p_aud.add_argument("--json", action="store_true")
+    p_aud.set_defaults(func=cmd_audit_repo)
+
+    p_tab = sub.add_parser("table", help="Generate a publication-ready booktabs LaTeX table from ledger keys.")
+    p_tab.add_argument("--ledger", required=True)
+    p_tab.add_argument("--prefix", default="", help="Namespace prefix for <prefix>/<row>/<col> keys.")
+    p_tab.add_argument("--caption", default="Ledger-verified benchmark results.")
+    p_tab.add_argument("--label", default="tab:results")
+    p_tab.add_argument("--decimals", type=int, default=2)
+    p_tab.add_argument("--pct-decimals", type=int, default=2)
+    p_tab.add_argument("--no-bold-best", action="store_true")
+    p_tab.add_argument("--ci", action="store_true", help="Include +/- 95% CI half-widths when present.")
+    p_tab.add_argument("--macros", action="store_true", help="Emit \\nb{key} macros instead of expanded values.")
+    p_tab.add_argument("-o", "--output", default=None)
+    p_tab.add_argument("--no-verify-ledger", action="store_true")
+    p_tab.set_defaults(func=cmd_table)
+
+    p_ptab = sub.add_parser("provenance-table", help="Generate Appendix A provenance audit LaTeX table.")
+    p_ptab.add_argument("--ledger", required=True)
+    p_ptab.add_argument("--caption", default="Provenance of every reported number.")
+    p_ptab.add_argument("--label", default="tab:provenance")
+    p_ptab.add_argument("--decimals", type=int, default=4)
+    p_ptab.add_argument("--no-hash", action="store_true")
+    p_ptab.add_argument("-o", "--output", default=None)
+    p_ptab.add_argument("--no-verify-ledger", action="store_true")
+    p_ptab.set_defaults(func=cmd_provenance_table)
+
+    p_att = sub.add_parser("attest", help="Create Boundary I cryptographic attestation bundle.")
+    p_att.add_argument("--ledger", required=True)
+    p_att.add_argument("--script", action="append", default=None, help="Experiment script(s) to hash.")
+    p_att.add_argument("--data", action="append", default=None, help="Dataset/config file(s) to hash.")
+    p_att.add_argument("--command-str", default="", help="Optional command line used to run the experiment.")
+    p_att.add_argument("-o", "--output", default="attestation.json")
+    p_att.set_defaults(func=cmd_attest)
+
+    p_vatt = sub.add_parser("verify-attestation", help="Verify a Boundary I cryptographic attestation bundle.")
+    p_vatt.add_argument("attestation", help="Path to attestation.json.")
+    p_vatt.add_argument("--bundle-only", action="store_true", help="Verify bundle SHA-256 without reading local files.")
+    p_vatt.add_argument("--json", action="store_true")
+    p_vatt.set_defaults(func=cmd_verify_attestation)
+
+    p_diff = sub.add_parser("diff-ledger", help="Compare two experiment ledgers with exact numeric deltas.")
+    p_diff.add_argument("old_ledger")
+    p_diff.add_argument("new_ledger")
+    p_diff.add_argument("--format", default="text", choices=["text", "markdown", "json"])
+    p_diff.add_argument("--no-verify-ledger", action="store_true")
+    p_diff.set_defaults(func=cmd_diff_ledger)
+
     p_ver = sub.add_parser("verify-ledger", help="Verify cryptographic SHA-256 integrity of a ledger.")
-    p_ver.add_argument("ledger", help="Path to ledger.json or ledger.db.")
-    p_ver.add_argument("--json", action="store_true", help="Emit JSON output.")
+    p_ver.add_argument("ledger")
+    p_ver.add_argument("--json", action="store_true")
     p_ver.set_defaults(func=cmd_verify_ledger)
 
     p_demo = sub.add_parser("demo", help="Run the 60-second live anti-fabrication & rounding-drift demo.")
-    p_demo.add_argument("--fast", action="store_true", help="Run immediately with no dramatic pauses.")
-    p_demo.add_argument("--pace", type=float, default=1.2, help="Pause seconds per scene (default: 1.2).")
-    p_demo.add_argument("--no-color", action="store_true", help="Disable ANSI colors.")
+    p_demo.add_argument("--fast", action="store_true")
+    p_demo.add_argument("--pace", type=float, default=1.2)
+    p_demo.add_argument("--no-color", action="store_true")
     p_demo.set_defaults(func=cmd_demo)
 
     p_bench = sub.add_parser("benchmark", help="Run the 13-fault + 7-benign adversarial benchmark suite.")
-    p_bench.add_argument("corpus", help="Directory containing wired paper subdirectories.")
-    p_bench.add_argument("--seeds", type=int, default=3, help="Independent repetitions n_seeds (default: 3).")
-    p_bench.add_argument("--mode", default="reduced", help="Compute regime label (default: reduced).")
+    p_bench.add_argument("corpus")
+    p_bench.add_argument("--seeds", type=int, default=3)
+    p_bench.add_argument("--mode", default="reduced")
     p_bench.add_argument("--d-min", type=int, default=1)
-    p_bench.add_argument("--provenance", default="SYNTH_GT", help="Provenance class for benchmark ledger.")
-    p_bench.add_argument("--output-ledger", default=None, help="Save complete benchmark ledger JSON.")
-    p_bench.add_argument("--json", action="store_true", help="Emit JSON summary.")
+    p_bench.add_argument("--provenance", default="SYNTH_GT")
+    p_bench.add_argument("--output-ledger", default=None)
+    p_bench.add_argument("--json", action="store_true")
     p_bench.set_defaults(func=cmd_benchmark)
+
+    p_perf = sub.add_parser("perf", help="Run LedgerMatcherIndex throughput micro-benchmark.")
+    p_perf.add_argument("--keys", type=int, default=1000)
+    p_perf.add_argument("--queries", type=int, default=400)
+    p_perf.set_defaults(func=cmd_perf)
 
     p_v = sub.add_parser("version", help="Display NumberBank version and paper citation.")
     p_v.set_defaults(func=cmd_version)

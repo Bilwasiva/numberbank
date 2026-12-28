@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
-from typing import Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from numberbank.ledger import DType, LedgerEntry
 
@@ -210,6 +210,36 @@ def match_literal_to_entry(
     )
 
 
+def match_ci_to_entry(
+    token: ParsedNumericToken,
+    entry: LedgerEntry,
+    *,
+    d_min: int = 1,
+) -> MatchResult:
+    """Verify a `\\pm <sigma>` confidence-interval half-width literal against entry.ci_half_width."""
+    if entry.ci_half_width is None or not entry.is_numeric:
+        return MatchResult(False, entry.key, reason="Ledger entry has no recorded ci_half_width sigma_m.")
+    if token.decimals < d_min and not token.is_scientific:
+        return MatchResult(False, entry.key, reason=f"CI half-width decimals d={token.decimals} < d_min={d_min}.")
+
+    scale = Decimal(100) if (token.is_percent or entry.dtype == DType.PCT) else Decimal(1)
+    scaled_ci = Decimal(str(entry.ci_half_width)) * scale
+    rounded = round_half_to_even(scaled_ci, token.decimals)
+    tol = Decimal(10) ** (-(token.decimals + 2))
+    expected_disp = _format_decimal(scaled_ci, token.decimals, is_percent=token.is_percent)
+    if abs(token.value - rounded) <= tol:
+        return MatchResult(True, f"{entry.key}#ci", expected_display=expected_disp)
+    return MatchResult(
+        False,
+        f"{entry.key}#ci",
+        expected_display=expected_disp,
+        reason=(
+            f"CI half-width mismatch on '{entry.key}': got {token.raw!r}, "
+            f"expected round_even({scaled_ci}, {token.decimals}) = {expected_disp}."
+        ),
+    )
+
+
 def _are_adjacent_transposition(a: str, b: str) -> bool:
     """Return True if strings a and b differ by swapping one adjacent pair of distinct digits."""
     if len(a) != len(b) or a == b or len(a) < 2:
@@ -332,3 +362,85 @@ def diagnose_untraced_token(
             f"Unbacked empirical literal {token.raw!r}: does not match any recorded measurement in ledger."
         ),
     )
+
+
+class LedgerMatcherIndex:
+    """Pre-indexed, Decimal-cached matcher accelerating Pass 2 from O(N*M) to ~O(N).
+
+    Maintains:
+      - O(1) exact integer hash map `int -> LedgerEntry`
+      - Pre-parsed `(LedgerEntry, Decimal, Decimal_x100)` tuples for float/pct entries
+      - Tenths-bucket inverted index (`int(floor(scaled * 10))`) for non-scientific tokens
+        so large 1,000+ key ledgers only test nearby buckets instead of scanning every key.
+    """
+
+    def __init__(self, entries: Iterable[LedgerEntry], *, d_min: int = 1) -> None:
+        self.d_min = d_min
+        self._int_map: Dict[int, LedgerEntry] = {}
+        self._float_entries: List[Tuple[LedgerEntry, Decimal, Decimal]] = []
+        self._raw_buckets: Dict[int, List[Tuple[LedgerEntry, Decimal]]] = {}
+        self._pct_buckets: Dict[int, List[Tuple[LedgerEntry, Decimal]]] = {}
+        self._scientific_pool: List[LedgerEntry] = []
+
+        for e in entries:
+            if not e.is_numeric:
+                continue
+            if e.dtype == DType.INT:
+                ival = int(e.value)
+                self._int_map.setdefault(ival, e)
+            else:
+                dec = Decimal(str(e.value))
+                dec100 = dec * Decimal(100)
+                self._float_entries.append((e, dec, dec100))
+                self._scientific_pool.append(e)
+                # Index raw value into its tenths bucket (for float without % suffix)
+                if e.dtype == DType.FLOAT:
+                    b_raw = int((dec * Decimal(10)).to_integral_value(rounding=ROUND_HALF_EVEN))
+                    self._raw_buckets.setdefault(b_raw, []).append((e, dec))
+                # Index scaled x100 value into pct bucket (for % suffix or dtype == PCT)
+                b_pct = int((dec100 * Decimal(10)).to_integral_value(rounding=ROUND_HALF_EVEN))
+                self._pct_buckets.setdefault(b_pct, []).append((e, dec100))
+
+    def find_match(self, token: ParsedNumericToken) -> Optional[LedgerEntry]:
+        """Return the first LedgerEntry matching `token` under Eq. (3), or None."""
+        # Fast O(1) path for integer literals (d == 0, non-scientific, non-percent)
+        if token.decimals == 0 and not token.is_scientific and not token.is_percent:
+            hit = self._int_map.get(int(token.value))
+            if hit is not None:
+                return hit
+            # If d_min == 0, floats could also match integer tokens
+            if self.d_min > 0:
+                return None
+
+        # Scientific notation path (rare; check pre-filtered scientific pool)
+        if token.is_scientific:
+            for entry in self._scientific_pool:
+                if match_literal_to_entry(token, entry, d_min=self.d_min).matched:
+                    return entry
+            return None
+
+        if token.decimals < self.d_min:
+            return None
+
+        tol = Decimal(10) ** (-(token.decimals + 2))
+        center = int((token.value * Decimal(10)).to_integral_value(rounding=ROUND_HALF_EVEN))
+
+        # Check matching scale buckets (neighboring +/-1 tenths buckets cover rounding boundaries)
+        if token.is_percent:
+            for b in (center - 1, center, center + 1):
+                for entry, scaled in self._pct_buckets.get(b, ()):
+                    if abs(token.value - round_half_to_even(scaled, token.decimals)) <= tol:
+                        return entry
+            return None
+
+        # Non-percent decimal: matches FLOAT at scale=1 OR PCT at scale=100 (per Eq. 3)
+        for b in (center - 1, center, center + 1):
+            for entry, scaled in self._raw_buckets.get(b, ()):
+                if abs(token.value - round_half_to_even(scaled, token.decimals)) <= tol:
+                    return entry
+            for entry, scaled in self._pct_buckets.get(b, ()):
+                if entry.dtype == DType.PCT:
+                    if abs(token.value - round_half_to_even(scaled, token.decimals)) <= tol:
+                        return entry
+        return None
+

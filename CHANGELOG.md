@@ -3,6 +3,22 @@
 All notable changes to **NumberBank** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-12-28
+
+### Added
+- **Multi-File LaTeX Project Resolver (`numberbank.project`)**: Recursively resolves `\input`, `\include`, and `\subfile` graphs with cycle protection, cross-file `\label`/`\ref` and `.bib` resolution, and exact per-file `path:line:col` diagnostics in text, JSON, SARIF 2.1.0, and GitHub Actions PR comments.
+- **`numberbank.toml` Project Configuration (`numberbank.config`)**: Zero-dependency configuration auto-discovery (`tomllib` on Python 3.11+ with Python 3.10 fallback) so `numberbank check` works with zero CLI flags.
+- **Stage I Onboarding Migrator & Workspace Repo Auditor (`numberbank.migrate`)**: `numberbank migrate` rewrites hand-typed numerals in existing drafts into keyed `\nb{key}`/`\nbpct{key}` macros with unified diffs and drift diagnostics; `numberbank audit-repo` scans multi-paper lab workspaces (wired + unwired).
+- **LaTeX Table & Appendix A Provenance Generators (`numberbank.tables`)**: `numberbank table` emits publication-ready `booktabs` tables with automatic best-in-column bolding (aware of lower-is-better metrics like latency/loss) and optional `±` 95% CIs; `numberbank provenance-table` generates Appendix A provenance tables directly from `ledger.json`.
+- **ML Workflow Importers (`numberbank.importers`)**: `numberbank import` and `record_dict()` ingest CSV, TSV, JSON, JSONL, and Hugging Face `trainer_state.json`, with `--aggregate-seeds` computing mean ± exact 95% CI across repeated seed rows.
+- **Boundary I Cryptographic Attestation & Ledger Diffing (`numberbank.attestation`)**: `numberbank attest` / `verify-attestation` seal ledger, experiment script, dataset, and git HEAD SHA-256 digests; `numberbank diff-ledger` computes exact numeric deltas and relative `%` shifts across rebuttal re-runs.
+- **`\pm` 95% Confidence Interval Verification (`match_ci_to_entry`)**: Verifies `± sigma_m` half-width literals emitted by `\nbci{...}` or `numberbank table --ci` under exact IEEE-754 rounding while blocking fabricated error bars.
+- **Live Watch Mode & Throughput Benchmark**: `numberbank watch` re-gates multi-file papers on save; `numberbank perf` benchmarks matcher throughput.
+- **4-Tab Interactive Browser Workbench (`docs/index.html`)**: Upgraded GitHub Pages live demo with Live 60s Gate, Auto-Migrator, Booktabs/Ledger Diff Studio, and Interactive Exact Clopper-Pearson Calculator.
+
+### Performance
+- **~54× Matcher Speedup (`LedgerMatcherIndex`)**: Pre-indexed O(1) integer map + tenths-bucketed cached `Decimal` index + C-level `bisect_right` line/column lookup + per-ledger index caching in `NumberBankGate`.
+
 ## [1.0.0] — 2026-12-28
 
 ### Added

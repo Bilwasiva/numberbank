@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "numberbank"
-version = "1.0.0"
+version = "1.1.0"
 description = "Mechanised integrity gate and anti-fabrication validator for LaTeX research papers."
 readme = "README.md"
 license = {text = "MIT"}

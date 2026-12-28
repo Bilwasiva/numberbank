@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,10 +20,14 @@ from numberbank.compiler import SourceMapManifest
 from numberbank.ledger import Ledger
 from numberbank.matcher import (
     DriftDiagnosis,
+    LedgerMatcherIndex,
     diagnose_untraced_token,
+    match_ci_to_entry,
     match_literal_to_entry,
 )
 from numberbank.structural import StructuralFault, StructuralValidator
+
+_PM_PREFIX_RE = re.compile(r"(?:\\pm|\u00b1)\s*$")
 
 
 @dataclass(frozen=True)
@@ -296,6 +301,17 @@ class NumberBankGate:
             extra_exempt_commands=set(extra_exempt_commands or ())
         )
         self.structural = StructuralValidator()
+        self._index_cache: Dict[Tuple[str, int], LedgerMatcherIndex] = {}
+
+    def _get_matcher_index(self, ledger: Ledger, ledger_sha256: str) -> LedgerMatcherIndex:
+        cache_key = (ledger_sha256, self.d_min)
+        idx = self._index_cache.get(cache_key)
+        if idx is None:
+            idx = LedgerMatcherIndex(ledger.numeric_entries(), d_min=self.d_min)
+            if len(self._index_cache) >= 32:
+                self._index_cache.clear()
+            self._index_cache[cache_key] = idx
+        return idx
 
     def check_text(
         self,
@@ -307,6 +323,7 @@ class NumberBankGate:
         bib_paths: Optional[Sequence[Union[str, Path]]] = None,
         source_dir: Optional[Union[str, Path]] = None,
         known_bib_keys: Optional[Iterable[str]] = None,
+        extra_defined_labels: Optional[Iterable[str]] = None,
         structural_only: bool = False,
     ) -> GateReport:
         """Run full NumberBank verification on manuscript source D."""
@@ -321,6 +338,7 @@ class NumberBankGate:
                 bib_paths=bib_paths,
                 source_dir=source_dir,
                 known_bib_keys=known_bib_keys,
+                extra_defined_labels=extra_defined_labels,
             )
 
         if structural_only:
@@ -347,6 +365,7 @@ class NumberBankGate:
         # 3. Extract X_emp(D) via Pass 2 AST lexer
         occurrences: List[NumericOccurrence] = self.lexer.extract_empirical_numerals(source)
         numeric_entries = ledger.numeric_entries()
+        matcher_index = self._get_matcher_index(ledger, ledger_sha256)
 
         # Only trust manifest exact character spans if the manuscript hash hasn't shifted,
         # OR if the span still maps cleanly to a known binding key.
@@ -354,6 +373,7 @@ class NumberBankGate:
         exact_span_mode = manifest_usable and (manifest.manuscript_sha256 == manuscript_sha256)
 
         unique_context_bindings: Dict[Tuple[str, str], Any] = {}
+        context_lengths: Tuple[int, int] = (10, 10)
         if manifest_usable and manifest is not None and not exact_span_mode:
             counts: Dict[Tuple[str, str], int] = {}
             for cand in manifest.bindings:
@@ -367,25 +387,41 @@ class NumberBankGate:
 
         untraced: List[UntracedDiagnostic] = []
         verified_bindings: List[Tuple[str, str]] = []
+        last_verified_key: Optional[str] = None
 
         for occ in occurrences:
+            is_pm_ci = bool(_PM_PREFIX_RE.search(source[max(0, occ.start - 14) : occ.start]))
             binding = None
             if manifest_usable and manifest is not None:
                 if exact_span_mode:
                     binding = manifest.lookup_span(occ.start, occ.end)
-                else:
-                    for (cb, ca), cand in unique_context_bindings.items():
-                        left = source[max(0, occ.start - len(cb)) : occ.start]
-                        right = source[occ.end : occ.end + len(ca)]
-                        if left == cb and right == ca:
-                            binding = cand
-                            break
+                elif unique_context_bindings:
+                    # Fast O(1) lookup for standard 10-char context anchors, with fallback for edges
+                    lb, la = context_lengths
+                    quick_key = (
+                        source[max(0, occ.start - lb) : occ.start],
+                        source[occ.end : occ.end + la],
+                    )
+                    binding = unique_context_bindings.get(quick_key)
+                    if binding is None and (occ.start < lb or len(source) - occ.end < la):
+                        for (cb, ca), cand in unique_context_bindings.items():
+                            left = source[max(0, occ.start - len(cb)) : occ.start]
+                            right = source[occ.end : occ.end + len(ca)]
+                            if left == cb and right == ca:
+                                binding = cand
+                                break
             if binding is not None and binding.key in ledger:
-                # Keyed Pass 1 span binding: MUST match the specific ledger entry v_k
+                # Keyed Pass 1 span binding: MUST match the specific ledger entry v_k (or sigma_k after \pm)
                 entry = ledger[binding.key]
-                res = match_literal_to_entry(occ.parsed, entry, d_min=self.d_min)
+                res = (
+                    match_ci_to_entry(occ.parsed, entry, d_min=self.d_min)
+                    if is_pm_ci
+                    else match_literal_to_entry(occ.parsed, entry, d_min=self.d_min)
+                )
                 if res.matched:
-                    verified_bindings.append((occ.raw, entry.key))
+                    verified_bindings.append((occ.raw, res.entry_key))
+                    if not is_pm_ci:
+                        last_verified_key = entry.key
                 else:
                     diag = diagnose_untraced_token(
                         occ.parsed,
@@ -406,13 +442,25 @@ class NumberBankGate:
                         )
                     )
             else:
-                # Pass 2 value-set verification against authorized ledger entries L_D
+                # Pass 2 value-set verification via O(1)-bucketed LedgerMatcherIndex
                 matched_key: Optional[str] = None
-                for entry in numeric_entries:
-                    res = match_literal_to_entry(occ.parsed, entry, d_min=self.d_min)
-                    if res.matched:
-                        matched_key = entry.key
-                        break
+                if is_pm_ci and last_verified_key and last_verified_key in ledger:
+                    ci_res = match_ci_to_entry(occ.parsed, ledger[last_verified_key], d_min=self.d_min)
+                    if ci_res.matched:
+                        matched_key = ci_res.entry_key
+                if matched_key is None:
+                    matched_entry = matcher_index.find_match(occ.parsed)
+                    if matched_entry is not None:
+                        matched_key = matched_entry.key
+                        last_verified_key = matched_entry.key
+                if matched_key is None and is_pm_ci:
+                    for cand_entry in numeric_entries:
+                        if cand_entry.ci_half_width is not None:
+                            ci_res = match_ci_to_entry(occ.parsed, cand_entry, d_min=self.d_min)
+                            if ci_res.matched:
+                                matched_key = ci_res.entry_key
+                                break
+
                 if matched_key is not None:
                     verified_bindings.append((occ.raw, matched_key))
                 else:

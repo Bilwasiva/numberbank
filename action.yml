@@ -1,5 +1,5 @@
 name: "NumberBank Integrity Gate"
-description: "Build-blocking anti-fabrication and IEEE-754 rounding-drift validator for LaTeX/Overleaf research manuscripts."
+description: "Build-blocking anti-fabrication and IEEE-754 rounding-drift validator for single- and multi-file LaTeX/Overleaf manuscripts."
 author: "Bilwasiva Basu Mallick"
 branding:
   icon: "shield"
@@ -7,11 +7,17 @@ branding:
 
 inputs:
   manuscript:
-    description: "Path to the LaTeX manuscript (.tex) to audit."
-    required: true
+    description: "Path to the root LaTeX manuscript (.tex) to audit (optional if set in numberbank.toml)."
+    required: false
+    default: ""
   ledger:
-    description: "Path to the cryptographic experiment ledger (.json or .db)."
-    required: true
+    description: "Path to the cryptographic experiment ledger (.json or .db; optional if set in numberbank.toml)."
+    required: false
+    default: ""
+  config:
+    description: "Optional explicit path to numberbank.toml."
+    required: false
+    default: ""
   sourcemap:
     description: "Optional path to Pass 1 Source-Map Manifest (source_map.json)."
     required: false
@@ -20,6 +26,14 @@ inputs:
     description: "Optional path to BibTeX file (.bib) for citation verification."
     required: false
     default: ""
+  attestation:
+    description: "Optional path to Boundary I attestation.json to verify before gating."
+    required: false
+    default: ""
+  recursive:
+    description: "Recursively resolve and gate \\input / \\include / \\subfile files (true/false)."
+    required: false
+    default: "true"
   d-min:
     description: "Minimum decimal places required for float/pct literals (Eq. 3)."
     required: false
@@ -82,33 +96,53 @@ runs:
       run: |
         python -m pip install --quiet "${{ github.action_path }}"
 
-    - name: Verify Ledger Integrity (Boundary I)
+    - name: Verify Boundary I Ledger & Attestation
       shell: bash
       run: |
-        numberbank verify-ledger "${{ inputs.ledger }}"
+        if [[ -n "${{ inputs.ledger }}" ]]; then
+          numberbank verify-ledger "${{ inputs.ledger }}"
+        fi
+        if [[ -n "${{ inputs.attestation }}" ]]; then
+          numberbank verify-attestation "${{ inputs.attestation }}"
+        fi
 
     - name: Run NumberBank Gate (Boundary II)
       id: run-gate
       shell: bash
       run: |
         set +e
+        COMMON_ARGS=()
+        if [[ -n "${{ inputs.manuscript }}" ]]; then
+          COMMON_ARGS+=("${{ inputs.manuscript }}")
+        fi
+        if [[ -n "${{ inputs.ledger }}" ]]; then
+          COMMON_ARGS+=(--ledger "${{ inputs.ledger }}")
+        fi
+        if [[ -n "${{ inputs.config }}" ]]; then
+          COMMON_ARGS+=(--config "${{ inputs.config }}")
+        fi
+        if [[ -n "${{ inputs.sourcemap }}" ]]; then
+          COMMON_ARGS+=(--sourcemap "${{ inputs.sourcemap }}")
+        fi
+        if [[ -n "${{ inputs.bib }}" ]]; then
+          COMMON_ARGS+=(--bib "${{ inputs.bib }}")
+        fi
+        COMMON_ARGS+=(--d-min "${{ inputs.d-min }}")
+        if [[ "${{ inputs.recursive }}" == "true" ]]; then
+          COMMON_ARGS+=(--recursive)
+        else
+          COMMON_ARGS+=(--no-recursive)
+        fi
+        if [[ "${{ inputs.check-structural }}" != "true" ]]; then
+          COMMON_ARGS+=(--no-structural)
+        fi
+
         ARGS=(
-          check "${{ inputs.manuscript }}"
-          --ledger "${{ inputs.ledger }}"
-          --d-min "${{ inputs.d-min }}"
+          check "${COMMON_ARGS[@]}"
           --format github
           --markdown-out "${{ runner.temp }}/numberbank_summary.md"
           --sarif-out "${{ inputs.sarif-path }}"
         )
-        if [[ -n "${{ inputs.sourcemap }}" ]]; then
-          ARGS+=(--sourcemap "${{ inputs.sourcemap }}")
-        fi
-        if [[ -n "${{ inputs.bib }}" ]]; then
-          ARGS+=(--bib "${{ inputs.bib }}")
-        fi
-        if [[ "${{ inputs.check-structural }}" != "true" ]]; then
-          ARGS+=(--no-structural)
-        fi
         if [[ "${{ inputs.generate-badge }}" == "true" ]]; then
           ARGS+=(--badge "${{ inputs.badge-path }}")
         fi
@@ -116,14 +150,7 @@ runs:
         numberbank "${ARGS[@]}"
         GATE_EXIT=$?
 
-        # Extract machine outputs for downstream steps
-        JSON_OUT=$(numberbank check "${{ inputs.manuscript }}" \
-          --ledger "${{ inputs.ledger }}" \
-          --d-min "${{ inputs.d-min }}" \
-          ${{ inputs.sourcemap != '' && format('--sourcemap "{0}"', inputs.sourcemap) || '' }} \
-          ${{ inputs.bib != '' && format('--bib "{0}"', inputs.bib) || '' }} \
-          ${{ inputs.check-structural != 'true' && '--no-structural' || '' }} \
-          --format json)
+        JSON_OUT=$(numberbank check "${COMMON_ARGS[@]}" --format json)
         echo "status=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["status"])')" >> "$GITHUB_OUTPUT"
         echo "numerals_gated=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["numerals_gated"])')" >> "$GITHUB_OUTPUT"
         echo "untraced_count=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["untraced_count"])')" >> "$GITHUB_OUTPUT"

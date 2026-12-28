@@ -115,6 +115,7 @@ class StructuralValidator:
         bib_paths: Optional[Sequence[Union[str, Path]]] = None,
         source_dir: Optional[Union[str, Path]] = None,
         known_bib_keys: Optional[Iterable[str]] = None,
+        extra_defined_labels: Optional[Iterable[str]] = None,
     ) -> List[StructuralFault]:
         cleaned = _strip_comments_and_verbatim(source)
         line_starts = _line_col_table(source)
@@ -123,7 +124,7 @@ class StructuralValidator:
         faults.extend(self._check_braces(cleaned, line_starts))
         faults.extend(self._check_inline_math(cleaned, line_starts))
         faults.extend(self._check_environments(cleaned, line_starts))
-        faults.extend(self._check_refs(cleaned, line_starts))
+        faults.extend(self._check_refs(cleaned, line_starts, extra_defined_labels=extra_defined_labels))
         faults.extend(
             self._check_citations(
                 cleaned,
@@ -341,9 +342,17 @@ class StructuralValidator:
             )
         return faults
 
-    def _check_refs(self, cleaned: str, line_starts: List[int]) -> List[StructuralFault]:
+    def _check_refs(
+        self,
+        cleaned: str,
+        line_starts: List[int],
+        *,
+        extra_defined_labels: Optional[Iterable[str]] = None,
+    ) -> List[StructuralFault]:
         faults: List[StructuralFault] = []
         defined_labels = {m.group(1).strip() for m in LABEL_CMD_RE.finditer(cleaned)}
+        if extra_defined_labels:
+            defined_labels.update(extra_defined_labels)
         for m in REF_CMD_RE.finditer(cleaned):
             raw_refs = m.group(1)
             for ref_key in (r.strip() for r in raw_refs.split(",") if r.strip()):

@@ -239,6 +239,9 @@ NB_MACRO_RE = re.compile(
 )
 
 
+from bisect import bisect_right
+
+
 def _line_col_table(text: str) -> List[int]:
     """Return sorted character offsets of every line start (0-indexed)."""
     starts = [0]
@@ -253,15 +256,8 @@ def _line_col_table(text: str) -> List[int]:
 
 
 def _offset_to_line_col(offset: int, line_starts: List[int]) -> Tuple[int, int]:
-    """Convert 0-based character offset to 1-based (line, column)."""
-    lo, hi = 0, len(line_starts) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
-        if line_starts[mid] <= offset:
-            lo = mid + 1
-        else:
-            hi = mid - 1
-    line_idx = max(0, hi)
+    """Convert 0-based character offset to 1-based (line, column) via C-level bisect."""
+    line_idx = max(0, bisect_right(line_starts, offset) - 1)
     return line_idx + 1, (offset - line_starts[line_idx]) + 1
 
 
