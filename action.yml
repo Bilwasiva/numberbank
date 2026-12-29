@@ -1,5 +1,5 @@
 name: "NumberBank Integrity Gate"
-description: "Build-blocking cryptographic, semantic, and visual integrity gate (anti-fabrication, IEEE-754 rounding drift, Merkle receipts, claim verification, and Tufte Lie-Factor figure auditing)."
+description: "Six-boundary (Boundaries 0–V) cryptographic, forensic, algebraic & cross-modal scientific integrity gate for LaTeX, Quarto, Jupyter, Typst, SVG/PGFPlots, and PDFs."
 author: "Bilwasiva Basu Mallick"
 branding:
   icon: "shield"
@@ -24,6 +24,14 @@ inputs:
     default: ""
   bib:
     description: "Optional path to BibTeX file (.bib) for citation verification."
+    required: false
+    default: ""
+  prereg:
+    description: "Optional path to Boundary 0 prereg.json plan to verify against ledger & manuscript."
+    required: false
+    default: ""
+  run-log:
+    description: "Optional path to append-only hash-chained run_log.jsonl for anti-cherry-picking verification."
     required: false
     default: ""
   attestation:
@@ -51,7 +59,7 @@ inputs:
     required: false
     default: "true"
   check-security:
-    description: "Enforce Boundary II security evasion checks (zero-width, Unicode homoglyphs, macro hijacks) (true/false)."
+    description: "Enforce Boundary II security evasion checks (zero-width, Bidi Trojan Source, Unicode homoglyphs, macro hijacks) (true/false)."
     required: false
     default: "true"
   check-claims:
@@ -60,6 +68,18 @@ inputs:
     default: "true"
   check-figures:
     description: "Enforce PGFPlots vector figure coordinate and truncated-axis checks inside LaTeX (true/false)."
+    required: false
+    default: "true"
+  check-tables:
+    description: "Enforce LaTeX table algebra, best-in-column bolding, Mean/Sum, Share %, F1 harmonic mean, and domain axioms (true/false)."
+    required: false
+    default: "true"
+  check-forensics:
+    description: "Enforce pure-Python GRIM, GRIMMER, SPRITE, and exact t/F/chi2/r/z statistical forensics (true/false)."
+    required: false
+    default: "true"
+  check-cross-modal:
+    description: "Enforce Cross-Modal Table-vs-Prose integrity verification (true/false)."
     required: false
     default: "true"
   generate-badge:
@@ -101,7 +121,7 @@ outputs:
     description: "Count of structural LaTeX or reference faults."
     value: ${{ steps.run-gate.outputs.structural_faults }}
   security-faults:
-    description: "Count of adversarial security or evasion faults."
+    description: "Count of adversarial security or Bidi Trojan Source faults."
     value: ${{ steps.run-gate.outputs.security_faults }}
   claim-faults:
     description: "Count of semantic claim contradiction or false-significance faults."
@@ -109,6 +129,15 @@ outputs:
   figure-faults:
     description: "Count of vector figure coordinate or Tufte Lie-Factor faults."
     value: ${{ steps.run-gate.outputs.figure_faults }}
+  table-faults:
+    description: "Count of LaTeX table algebra, bolding, or domain axiom faults."
+    value: ${{ steps.run-gate.outputs.table_faults }}
+  forensic-faults:
+    description: "Count of GRIM, GRIMMER, SPRITE, or exact statistical test faults."
+    value: ${{ steps.run-gate.outputs.forensic_faults }}
+  cross-modal-faults:
+    description: "Count of Table-vs-Prose or Table-vs-Figure cross-modal contradictions."
+    value: ${{ steps.run-gate.outputs.cross_modal_faults }}
   badge-path:
     description: "Path to generated Tier-2 Reviewer Audit Badge JSON."
     value: ${{ inputs.badge-path }}
@@ -132,11 +161,21 @@ runs:
       run: |
         python -m pip install --quiet "${{ github.action_path }}"
 
-    - name: Verify Boundary I Ledger, Attestation & Merkle Receipt
+    - name: Verify Boundary 0, I & V Artifacts (Preregistration, Ledger, Attestation, Merkle)
       shell: bash
       run: |
         if [[ -n "${{ inputs.ledger }}" ]]; then
           numberbank verify-ledger "${{ inputs.ledger }}"
+        fi
+        if [[ -n "${{ inputs.prereg }}" && -n "${{ inputs.ledger }}" ]]; then
+          PREREG_ARGS=("${{ inputs.prereg }}" --ledger "${{ inputs.ledger }}")
+          if [[ -n "${{ inputs.manuscript }}" ]]; then
+            PREREG_ARGS+=(--manuscript "${{ inputs.manuscript }}")
+          fi
+          if [[ -n "${{ inputs.run-log }}" ]]; then
+            PREREG_ARGS+=(--run-log "${{ inputs.run-log }}")
+          fi
+          numberbank verify-prereg "${PREREG_ARGS[@]}"
         fi
         if [[ -n "${{ inputs.attestation }}" ]]; then
           numberbank verify-attestation "${{ inputs.attestation }}"
@@ -159,7 +198,7 @@ runs:
           echo "::warning::figures-glob '${{ inputs.figures-glob }}' matched no SVG files."
         fi
 
-    - name: Run NumberBank Gate (Boundary II + III)
+    - name: Run NumberBank Gate (Boundaries II–IV)
       id: run-gate
       shell: bash
       run: |
@@ -201,6 +240,15 @@ runs:
         if [[ "${{ inputs.check-figures }}" != "true" ]]; then
           COMMON_ARGS+=(--no-figures)
         fi
+        if [[ "${{ inputs.check-tables }}" != "true" ]]; then
+          COMMON_ARGS+=(--no-tables)
+        fi
+        if [[ "${{ inputs.check-forensics }}" != "true" ]]; then
+          COMMON_ARGS+=(--no-forensics)
+        fi
+        if [[ "${{ inputs.check-cross-modal }}" != "true" ]]; then
+          COMMON_ARGS+=(--no-cross-modal)
+        fi
 
         ARGS=(
           check "${COMMON_ARGS[@]}"
@@ -226,6 +274,9 @@ runs:
         echo "security_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("security_fault_count", 0))')" >> "$GITHUB_OUTPUT"
         echo "claim_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("claim_fault_count", 0))')" >> "$GITHUB_OUTPUT"
         echo "figure_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("figure_fault_count", 0))')" >> "$GITHUB_OUTPUT"
+        echo "table_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("table_fault_count", 0))')" >> "$GITHUB_OUTPUT"
+        echo "forensic_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("forensic_fault_count", 0))')" >> "$GITHUB_OUTPUT"
+        echo "cross_modal_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("cross_modal_fault_count", 0))')" >> "$GITHUB_OUTPUT"
         echo "gate_exit=$GATE_EXIT" >> "$GITHUB_OUTPUT"
         exit 0
 
@@ -253,6 +304,6 @@ runs:
       shell: bash
       run: |
         if [[ "${{ steps.run-gate.outputs.gate_exit }}" != "0" ]]; then
-          echo "::error::NumberBank Integrity Gate BLOCKED this manuscript (untraced=${{ steps.run-gate.outputs.untraced_count }}, structural=${{ steps.run-gate.outputs.structural_faults }}, security=${{ steps.run-gate.outputs.security_faults }}, claims=${{ steps.run-gate.outputs.claim_faults }}, figures=${{ steps.run-gate.outputs.figure_faults }})."
+          echo "::error::NumberBank Integrity Gate BLOCKED this manuscript (untraced=${{ steps.run-gate.outputs.untraced_count }}, structural=${{ steps.run-gate.outputs.structural_faults }}, security=${{ steps.run-gate.outputs.security_faults }}, claims=${{ steps.run-gate.outputs.claim_faults }}, figures=${{ steps.run-gate.outputs.figure_faults }}, tables=${{ steps.run-gate.outputs.table_faults }}, forensics=${{ steps.run-gate.outputs.forensic_faults }}, cross_modal=${{ steps.run-gate.outputs.cross_modal_faults }})."
           exit 1
         fi

@@ -80,6 +80,18 @@ class MultiFileGateReport:
         return sum(f.figure_fault_count for f in self.files)
 
     @property
+    def table_fault_count(self) -> int:
+        return sum(f.table_fault_count for f in self.files)
+
+    @property
+    def forensic_fault_count(self) -> int:
+        return sum(f.forensic_fault_count for f in self.files)
+
+    @property
+    def cross_modal_fault_count(self) -> int:
+        return sum(f.cross_modal_fault_count for f in self.files)
+
+    @property
     def blocks(self) -> bool:
         return any(f.blocks for f in self.files) or len(self.missing_includes) > 0
 
@@ -102,6 +114,9 @@ class MultiFileGateReport:
                 "security_fault_count": self.security_fault_count,
                 "claim_fault_count": self.claim_fault_count,
                 "figure_fault_count": self.figure_fault_count,
+                "table_fault_count": self.table_fault_count,
+                "forensic_fault_count": self.forensic_fault_count,
+                "cross_modal_fault_count": self.cross_modal_fault_count,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -136,6 +151,9 @@ class MultiFileGateReport:
             "security_fault_count": self.security_fault_count,
             "claim_fault_count": self.claim_fault_count,
             "figure_fault_count": self.figure_fault_count,
+            "table_fault_count": self.table_fault_count,
+            "forensic_fault_count": self.forensic_fault_count,
+            "cross_modal_fault_count": self.cross_modal_fault_count,
             "missing_includes": [
                 {"source": src, "target": tgt} for src, tgt in self.missing_includes
             ],
@@ -166,15 +184,19 @@ class MultiFileGateReport:
             f"| Security / Evasion Faults | `{self.security_fault_count}` |",
             f"| Semantic Claim Faults | `{self.claim_fault_count}` |",
             f"| Vector Figure Faults | `{self.figure_fault_count}` |",
+            f"| Table Algebra Faults | `{self.table_fault_count}` |",
+            f"| Statistical Forensic Faults | `{self.forensic_fault_count}` |",
+            f"| Cross-Modal Faults | `{self.cross_modal_fault_count}` |",
             f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
             "",
-            "| File | Numerals | Untraced | Structural | Security | Claims | Figures | Status |",
-            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
+            "| File | Numerals | Untraced | Structural | Security | Claims | Figures | Tables/Forensics | Status |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
         ]
         for f in self.files:
             st = "PASS" if f.passed else "BLOCKED"
+            tf_tot = f.table_fault_count + f.forensic_fault_count + f.cross_modal_fault_count
             lines.append(
-                f"| `{f.manuscript_path}` | `{f.numerals_gated}` | `{f.untraced_count}` | `{f.structural_fault_count}` | `{f.security_fault_count}` | `{f.claim_fault_count}` | `{f.figure_fault_count}` | **{st}** |"
+                f"| `{f.manuscript_path}` | `{f.numerals_gated}` | `{f.untraced_count}` | `{f.structural_fault_count}` | `{f.security_fault_count}` | `{f.claim_fault_count}` | `{f.figure_fault_count}` | `{tf_tot}` | **{st}** |"
             )
         lines.append("")
         for f in self.files:
@@ -194,7 +216,7 @@ class MultiFileGateReport:
                     "tool": {
                         "driver": {
                             "name": "NumberBank",
-                            "version": "3.0.0",
+                            "version": "4.0.0",
                             "informationUri": "https://github.com/Bilwasiva/numberbank",
                         }
                     },

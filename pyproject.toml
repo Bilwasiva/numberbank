@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "numberbank"
-version = "3.0.0"
-description = "Zero-dependency cryptographic, semantic, and visual integrity gate (Merkle receipts, Tufte Lie-Factor figure auditing, claim verification, PDF auditing, and auto-remediation) for scientific papers."
+version = "4.0.0"
+description = "Zero-dependency six-boundary scientific integrity compiler (Boundary 0 preregistration, LaTeX table algebra, pure-Python GRIM/GRIMMER/SPRITE/statcheck forensics, cross-modal graph, Bidi defense, Merkle receipts, Tufte Lie-Factor figures, and PDF auditing)."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -24,10 +24,16 @@ keywords = [
   "reproducibility",
   "research-integrity",
   "anti-fabrication",
+  "preregistration",
+  "grimmer",
+  "sprite",
+  "statcheck",
+  "table-algebra",
   "merkle-tree",
   "lie-factor",
   "pdf-audit",
   "claim-verification",
+  "trojan-source",
   "pgfplots",
   "wandb",
   "mlflow",

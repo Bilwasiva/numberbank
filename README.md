@@ -1,8 +1,8 @@
 <div align="center">
 
-# NumberBank v3.0
+# NumberBank v4.0
 
-**End-to-End Cryptographic, Semantic, and Visual Integrity Gates for Scientific Papers**
+**End-to-End Cryptographic Preregistration, Table Algebra, Statistical Forensics, and Cross-Modal Integrity Gates for Scientific Papers (Boundaries 0–V)**
 
 [![CI](https://github.com/Bilwasiva/numberbank/actions/workflows/ci.yml/badge.svg)](https://github.com/Bilwasiva/numberbank/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Bilwasiva/numberbank?color=0f766e)](https://github.com/Bilwasiva/numberbank/releases/latest)
@@ -10,39 +10,39 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-brightgreen)](#installation--30-second-quickstart)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![arXiv:2612.08443](https://img.shields.io/badge/arXiv-2612.08443-b31b1b.svg)](https://arxiv.org/abs/2612.08443)
-[![Live 6-Tab Demo](https://img.shields.io/badge/Live%20Demo-6--Tab%20Workbench-2563eb)](https://bilwasiva.github.io/numberbank/)
+[![Live 7-Tab Demo](https://img.shields.io/badge/Live%20Demo-7--Tab%20Workbench-2563eb)](https://bilwasiva.github.io/numberbank/)
 
-*Companion software & flagship v3.0 architecture extending **"Mechanised Integrity Gates for Machine-Generated Papers: An Anti-Fabrication Validator and What It Caught"***
+*Companion software & flagship v4.0 six-boundary compiler extending **"Mechanised Integrity Gates for Machine-Generated Papers: An Anti-Fabrication Validator and What It Caught"***
 **Bilwasiva Basu Mallick** — Fisher College of Business, The Ohio State University ([NeurIPS 2026 Workshop on AI-Native Academia](https://openreview.net/forum?id=dSQdgdwXWh))
 
 </div>
 
 ---
 
-## Why NumberBank v3.0?
+## Why NumberBank v4.0?
 
-Modern LLM-assisted manuscripts and camera-ready edits fail across **four distinct integrity boundaries**—and even strong prose-level validators (including our own `v2.0.0`) miss visual deception, semantic prose contradictions, and post-compilation tampering:
+Value-level cryptographic ledger tracing alone (including our own `v3.0.0`) still leaves **12 ledger-consistent scientific integrity failure modes** unguarded—attacks where every single numeral literally appears in `ledger.json`, yet the paper misleads readers via LLM seed cherry-picking, COMPare outcome switching, deceptive `\textbf` highlighting, inconsistent table means or F1 scores, impossible upstream statistics, Unicode Bidirectional Trojan Source overrides (CVE-2021-42574), or table–prose–rebuttal contradictions.
 
-1. **Boundary I — Cryptographic Measurement Ledger & RFC-6962 Selective-Disclosure Merkle Receipts (`Ledger`, `attest`, `merkle-prove`, `verify-proof`):** Write-once SHA-256 ledger (JSON + SQLite + ordered hash chain) with mandatory provenance (`REAL_DATA`, `SYNTH_GT`, `SIMULATED`), AST-evaluated algebraic derived metrics (`numberbank derive`, `\nbexpr{key}`), Boundary I attestation bundles, and **privacy-preserving RFC-6962 binary Merkle proofs** (`0x00` leaf / `0x01` internal domain separation) that let reviewers verify published numbers offline while keeping proprietary/unreleased runs cryptographically hidden.
-2. **Boundary II — Multi-Format Two-Tier AST Gate + $O(1)$ Indexed Matcher + Security Gate (`compile`, `check`, `fix`):** Partitions structural tokens ($\mathcal{C}_{\text{struct}}$) from empirical numerals ($\mathcal{C}_{\text{emp}}$) across **LaTeX/`siunitx`, Overleaf, Markdown/Quarto (`.md`/`.qmd`), Jupyter (`.ipynb`), and Typst (`.typ`)**, enforces exact IEEE-754 `ROUND_HALF_EVEN` matching with strict `±` CI key binding at **7,225.6× speedup** (`LedgerMatcherIndex`), blocks zero-width split-token smuggling (`U+200B`), Unicode numeric homoglyphs (`０.９８７`), and macro hijacking (`\renewcommand{\nb}`), and ships a **deterministic quick-fix auto-remediator (`numberbank fix`)** that repairs drifted spans with unified diffs while safely refusing to hallucinate fixes for unbacked fabrications.
-3. **Boundary III — Deterministic Semantic Claim Verifier (`claims.py`, integrated in `check`):** Catches four subtle prose-level contradictions with **zero LLM calls and zero false alarms**: (a) **directional inversions** (*"reduces latency from 21.29 ms to 22.53 ms"*), (b) **false statistical significance** (*"statistically significant ($p = 0.142$)"*), (c) **inline delta/speedup arithmetic lies**, and (d) **cross-section metric contradictions** between Abstract and Results.
-4. **Boundary IV — Vector Figure & Tufte Lie-Factor Gate + Pure-Python Compiled PDF Auditor (`check-figure`, `check-pdf`):** Verifies **LaTeX PGFPlots** coordinates and blocks truncated `ybar`/`xbar` baselines (`ymin > 0`), audits **SVG** bar labels, embedded ledger SHA-256 comments, and pairwise **Tufte Lie Factor** $\text{LF}(i,j) = (g_i/g_j)/(v_i/v_j)$ (catching visual bar distortion even when every text label is truthful!), and directly decodes **compiled binary `.pdf` files** using 100% pure-Python `zlib` FlateDecode extraction.
+**NumberBank v4.0** closes all **six verification boundaries (Boundaries 0–V)** in 100% pure Python stdlib—while running **2.13×–2.94× faster** than unoptimized `v3.0.0` even with all three new verification engines active:
+
+0. **Boundary 0 — Cryptographic Preregistration & Anti-Cherry-Picking Gate (`preregister.py`, `preregister`, `verify-prereg`):** Locks primary metrics, baselines, minimum seeds $K_{\min}$, and directional hypotheses into a SHA-256 commitment (`prereg.json`) paired with an append-only hash-chained execution log (`run_log.jsonl`) and Bonferroni adjustment—blocking post-hoc plan tampering, deleted trials, COMPare outcome switching, LLM p-hacking seed omission, and undisclosed hypothesis reversals.
+1. **Boundary I — Cryptographic Measurement Ledger & Attestation (`ledger.py`, `attest`, `derive`):** Write-once SHA-256 ledger (JSON + SQLite + ordered hash chain) with mandatory provenance (`REAL_DATA`, `SYNTH_GT`, `SIMULATED`), AST-evaluated derived expressions (`\nbexpr{key}`), and **10.07× faster $O(N)$ ledger writes** (eliminating legacy $O(N^2)$ digest-per-write overhead and site-packages re-probing).
+2. **Boundary II — Two-Pass AST Partitioner, IEEE-754 Matcher & Security/Bidi Gate (`compile`, `check`, `fix`):** Partitions structural tokens from empirical numerals across **LaTeX/`siunitx`, Overleaf, Markdown/Quarto, Jupyter, and Typst**, matches exact IEEE-754 `ROUND_HALF_EVEN` + strict `±` CI binding at **1,771.3× indexed speedup** (5,000 keys, 0 mismatches), blocks zero-width smuggling, Unicode numeric homoglyphs, **CVE-2021-42574 Bidirectional Trojan Source overrides** (`U+202A`–`U+202E`, `U+2066`–`U+2069`), and macro hijacking, and repairs drifted spans deterministically via `numberbank fix`.
+3. **Boundary III — LaTeX Table Algebra, Pure-Python Statistical Forensics & Standalone Ledger-Free Reviewer Mode (`table_algebra.py`, `forensics.py`, `claims.py`, `numberbank forensics`):**
+   - **Table Algebra:** Deterministically checks deceptive `\textbf` highlighting on non-best rows, `Mean`/`Total` summary arithmetic, `Share (%)` partition sums, $F_1(P,R)$ harmonic-mean ULP intervals, and domain axioms (e.g., `Accuracy > 100%`, negative latency).
+   - **Pure-Python Statistical Forensics:** Implements exact regularized incomplete beta and upper incomplete gamma functions in stdlib Python for Student's-$t$, $F$, $\chi^2$, Pearson $r$, and $z$ p-value verification plus **GRIM**, **GRIMMER sum-of-squares parity**, and **discrete SPRITE bounds**.
+   - **Zero-Ledger Reviewer Mode (`numberbank forensics paper.tex|paper.pdf`):** Runs on **ANY** paper without `ledger.json`—catching **40.5% of all 42 adversarial fault classes at 0.0% FAR (57.6% F1-Integrity)**, outperforming both legacy `statcheck + GRIM` (`0.0%`) and ledger-equipped `Pass-2 AST Only` (`55.2%`)!
+4. **Boundary IV — Vector Figure Tufte Lie-Factor & Cross-Modal Table–Prose–Figure–Rebuttal Graph (`figure_gate.py`, `cross_modal.py`, `check-figure`, `check-rebuttal`):** Audits PGFPlots axes/coordinates, SVG bar geometry & Tufte Lie Factor, links table `"Ours"` metrics to prose and SVG labels, and gates companion Markdown/LaTeX rebuttals and appendices against the primary ledger.
+5. **Boundary V — RFC-6962 Selective-Disclosure Merkle Receipts & Compiled Binary PDF Auditor (`merkle.py`, `pdf_audit.py`, `merkle-prove`, `verify-proof`, `check-pdf`):** Proves disclosed paper metrics offline (**0.423 ms** at depth 13 / 5,000 keys) while hiding proprietary runs, and audits rendered `.pdf` files directly via pure-Python `zlib` FlateDecode extraction.
 
 ---
 
-## Real-World Self-Discoveries & Published PDF Audit
+## Live 7-Tab Interactive Workbench (No Install Required)
 
-- **Live Catch on Our Own Frozen `v2.0` Benchmark Corpus (`examples/extended_corpus/`):** While `NumberBank v2.0` passed `15/15` papers cleanly, **`NumberBank v3.0` immediately uncovered 3 genuine pre-existing directional contradictions** (`p04_graph_gnn`, `p08_diff_privacy`, `p13_molecular`) where randomized latency sampling drew `ours > baseline` (e.g., `22.53 ms > 21.29 ms`, speedup `0.94×`) yet the template prose still asserted *"reducing latency from 21.29 ms to 22.53 ms (speedup 0.94)"*!
-- **Real Published arXiv PDF Audit (`arXiv:2612.08443v1.pdf`):** Without `pypdf`, `pdfminer`, or `pdftotext`, our pure-Python extractor decompressed **85/86 FlateDecode streams** (**59,621 characters**) from the published camera-ready PDF and verified **7/7 headline Paper 1 metrics** directly from the binary file.
-
----
-
-## Live 6-Tab Interactive Workbench (No Install Required)
-
-Try the **Live 60s Gate**, **Auto-Migrator**, **Booktabs Studio**, **Clopper-Pearson Calculator**, **Security Evasion Lab**, and **v3.0 Claims, Live SVG Tufte Lie-Factor Slider & Merkle Lab** in your browser:
+Try the **Live 60s Gate**, **Auto-Migrator**, **Diff & Booktabs**, **Paper 1 Stats**, **Security Evasion Lab**, **v3.0 Claims/Lie-Factor/Merkle Lab**, and **NEW Tab 7: v4.0 Boundary 0 Cherry-Pick Simulator, Live GRIM/GRIMMER/SPRITE & $t$-Test Calculator, and LaTeX Table Algebra Auditor** in your browser:
 👉 **[https://bilwasiva.github.io/numberbank/](https://bilwasiva.github.io/numberbank/)**
 
-Or run the terminal 60-second demo locally:
+Or run the terminal demo locally:
 ```bash
 pip install git+https://github.com/Bilwasiva/numberbank.git
 numberbank demo
@@ -50,31 +50,32 @@ numberbank demo
 
 ---
 
-## v3.0 Head-to-Head Benchmark Results (8 Systems • 30 Faults × 12 Benign Controls • 5,040 Evaluations)
+## v4.0 Head-to-Head Benchmark Results (10 Systems • 42 Faults × 15 Benign Controls • 8,550 Evaluations)
 
-Every number below is genuinely executed by [`scripts/run_v3_experiments.py`](scripts/run_v3_experiments.py), cryptographically recorded in [`paper_v3/experiment_ledger.json`](paper_v3/experiment_ledger.json) (**276 keys**, Merkle root `0a141d432c6b2f08...`, attested in [`paper_v3/attestation.json`](paper_v3/attestation.json), selective-disclosure proof in [`paper_v3/merkle_receipt.json`](paper_v3/merkle_receipt.json)), and self-gated on our flagship manuscript [`paper_v3/main.tex`](paper_v3/main.tex) (**219/219 verified numerals, 0 untraced, 0 structural, 0 security, 0 claim, 0 figure faults**):
+Every number below is genuinely executed by [`scripts/run_v4_experiments.py`](scripts/run_v4_experiments.py), cryptographically recorded in [`paper_v4/experiment_ledger.json`](paper_v4/experiment_ledger.json) (**403 keys**, Merkle root `cdf4235a52238c09...`), **self-preregistered** in [`paper_v4/prereg.json`](paper_v4/prereg.json), Boundary I attested in [`paper_v4/attestation.json`](paper_v4/attestation.json), selectively disclosed in [`paper_v4/merkle_receipt.json`](paper_v4/merkle_receipt.json), and self-gated on [`paper_v4/main.tex`](paper_v4/main.tex) (**343/343 verified numerals, 0 faults across Boundaries 0–V**):
 
-| Verification System | Fault Recall (450 trials) | Exact 95% CI | Benign FAR (180 trials) | Specificity | **F1-Integrity** |
+| Verification System | Fault Recall (630 trials) | Exact 95% CI | Benign FAR (225 trials) | Specificity | **F1-Integrity** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Structural LaTeX Gate | 90 / 450 (20.0%) | [16.4%, 24.0%] | 0 / 180 (0.0%) | 100.0% | 33.3% |
-| Post-Hoc `statcheck` + `GRIM` | 0 / 450 (0.0%) | [0.0%, 0.8%] | 0 / 180 (0.0%) | 100.0% | 0.0% |
-| Naive Regex Ledger Gate | 450 / 450 *(vacuous)* | [99.2%, 100.0%] | **180 / 180 (100.0%)** | **0.0%** | **0.0%** |
-| Literate Forward-Only (`\nb` only) | 90 / 450 (20.0%) | [16.4%, 24.0%] | 0 / 180 (0.0%) | 100.0% | 33.3% |
-| Fuzzy Tolerance Gate (`±2%`) | 176 / 450 (39.1%) | [34.6%, 43.8%] | 0 / 180 (0.0%) | 100.0% | 56.2% |
-| Pass-2 AST Only *(No $\mathcal{M}_D$/Sec/v3)* | 240 / 450 (53.3%) | [48.6%, 58.0%] | 0 / 180 (0.0%) | 100.0% | 69.6% |
-| NumberBank v2.0 *(Prior SOTA)* | 315 / 450 (70.0%) | [65.5%, 74.2%] | 0 / 180 (0.0%) | 100.0% | 82.4% |
-| **NumberBank v3.0 (Ours)** | **450 / 450 (100.0%)** | **[99.2%, 100.0%]** | **0 / 180 (0.0%)** | **100.0%** | **100.0%** |
+| Structural LaTeX Gate | 90 / 630 (14.3%) | [11.6%, 17.3%] | 0 / 225 (0.0%) | 100.0% | 25.0% |
+| Post-Hoc `statcheck` + `GRIM` | 0 / 630 (0.0%) | [0.0%, 0.6%] | 0 / 225 (0.0%) | 100.0% | 0.0% |
+| Naive Regex Ledger Gate | 630 / 630 *(vacuous)* | [99.4%, 100.0%] | **225 / 225 (100.0%)** | **0.0%** | **0.0%** |
+| Literate Forward-Only (`\nb` only) | 90 / 630 (14.3%) | [11.6%, 17.3%] | 0 / 225 (0.0%) | 100.0% | 25.0% |
+| Fuzzy Tolerance Gate (`±2%`) | 176 / 630 (27.9%) | [24.5%, 31.6%] | 0 / 225 (0.0%) | 100.0% | 43.7% |
+| Pass-2 AST Only *(Ledger-Equipped)* | 240 / 630 (38.1%) | [34.3%, 42.0%] | 0 / 225 (0.0%) | 100.0% | 55.2% |
+| **NumberBank v4.0 Forensics-Only *(Ledger-Free!)*** | **255 / 630 (40.5%)** | **[36.6%, 44.4%]** | **0 / 225 (0.0%)** | **100.0%** | **57.6%** |
+| NumberBank v2.0 | 315 / 630 (50.0%) | [46.0%, 54.0%] | 0 / 225 (0.0%) | 100.0% | 66.7% |
+| NumberBank v3.0 *(Prior SOTA)* | 450 / 630 (71.4%) | [67.7%, 74.9%] | 0 / 225 (0.0%) | 100.0% | 83.3% |
+| **NumberBank v4.0 (Ours — Boundaries 0–V)** | **630 / 630 (100.0%)** | **[99.4%, 100.0%]** | **0 / 225 (0.0%)** | **100.0%** | **100.0%** |
 
-- **vs. NumberBank v2.0:** **+17.6 pp F1-Integrity** (+30.0 pp fault recall, McNemar $\chi^2 = 135.0$, $p = 3.30 \times 10^{-31}$; Fisher $p = 3.19 \times 10^{-46}$).
-- **vs. Fuzzy Tolerance Gate (`±2%`):** **+43.8 pp F1-Integrity** (McNemar $\chi^2 = 274.0$, $p = 1.52 \times 10^{-61}$) — proving relaxed tolerances silently miss subtle 1-ULP drift, narrow CIs, and visual/semantic attacks.
-- **Scaling + Merkle Proofs (5,000 keys, 400 queries):** **2.28 ms vs. 16,441.9 ms** linear scan (**7,225.6× speedup**, **0 mismatches**); RFC-6962 Merkle tree depth **13**, proof verification in **0.601 ms**; 50-paper workspace (**3,755 numerals**) audited in **0.82 s**.
-- **Deterministic Auto-Remediation (`numberbank fix`) & ML Hooks:** **60/60 (100.0%)** drifted manuscripts auto-repaired back to PASS in **1.43 s** total; **15/15 (100.0%)** unbacked fabrications safely refused; **4/4** ecosystem hooks (`LedgerSession`, W&B, MLflow, PyTorch Lightning) verified.
-- **Visual Tufte Lie-Factor Sweep & Self-Audited Publication Figure:** Clean/jittered bars (`0%` → `0.0005`, `3%` → `0.0296`) PASS; deceptive distortion (`8%` → `0.0794`, `15%` → `0.1496`, `25%` → `0.2496`, `40%` → `0.3997`) BLOCKED. Our own `v3_baseline_comparison.svg` below is **self-audited PASS (`max |LF - 1| = 0.0006`)**!
+- **vs. NumberBank v3.0 (Prior SOTA):** **+16.7 pp F1-Integrity** (+28.6 pp recall, McNemar $\chi^2 = 180.0$, $p = 4.85 \times 10^{-41}$).
+- **Standalone Zero-Ledger Reviewer Mode (`numberbank forensics`):** **255/630 (40.5% recall, 0/225 FAR, 57.6% F1-Integrity)** — beating BOTH legacy `statcheck + GRIM` (`0.0%`) AND ledger-equipped `Pass-2 AST Only` (`55.2%`) without needing `ledger.json`!
+- **Hot-Path Systems Optimization Speedup (vs. Pre-Opt `v3.0`):** Single paper (`paper_v3/main.tex`) drops **52.99 ms → 17.82 ms (2.97× parity)** and **24.87 ms (2.13× full v4.0)**; 15-paper corpus drops **374.96 ms → 89.60 ms (4.18× parity)** and **127.72 ms (2.94× full v4.0)**; `Ledger.record()` 1,000 keys speeds up **10.07×**; `LedgerMatcherIndex` hits **1,771.3×** at 5,000 keys (0 mismatches).
+- **Boundary 0, Forensics, Real arXiv PDF & Cross-Modal Deep Dives:** Boundary 0 blocks **5/5** attacks (including top-3-of-10 cherry-picking bias `+0.0083`); real published `arXiv:2612.08443v1.pdf` verifies **7/7 headline keys** with **0 ledger-free anomalies**; 20-case GRIM/GRIMMER/SPRITE/$t$/$F$/$\chi^2$/$r$/$z$ torture suite scores **12/12 caught, 0/8 FA**; Cross-Modal & Rebuttal block **3/3** contradictions; Auto-Fix repairs **60/60 (100.0%)** while refusing **15/15** fabrications; and `v4_baseline_comparison.svg` passes its own self-audit (`max |LF - 1| = 0.0011`).
 
 <p align="center">
-  <img src="paper_v3/figures/v3_baseline_comparison.svg" alt="NumberBank v3.0 8-System Head-to-Head Comparison (Self-Audited SVG)" width="92%" /><br/>
-  <img src="paper_v3/figures/v3_scaling_curve.svg" alt="LedgerMatcherIndex Scaling Curve (7,225.6x Speedup at 5,000 Keys)" width="92%" /><br/>
-  <img src="paper_v3/figures/v3_fault_heatmap.svg" alt="30-Fault x 8-System Detection Heatmap (v3.0)" width="92%" />
+  <img src="paper_v4/figures/v4_baseline_comparison.svg" alt="NumberBank v4.0 10-System Head-to-Head Comparison (Self-Audited SVG)" width="94%" /><br/>
+  <img src="paper_v4/figures/v4_scaling_curve.svg" alt="NumberBank v4.0 Scaling Curve (1,771x Lookup Speedup at 5,000 Keys)" width="94%" /><br/>
+  <img src="paper_v4/figures/v4_fault_heatmap.svg" alt="42-Fault x 10-System Detection Heatmap (v4.0)" width="94%" />
 </p>
 
 ---
@@ -87,55 +88,39 @@ NumberBank has **zero third-party runtime dependencies** (Python 3.10–3.13 sta
 pip install git+https://github.com/Bilwasiva/numberbank.git
 ```
 
-### 1. One-Block Experiment Recording (`LedgerSession` + W&B / MLflow / PyTorch Lightning)
-```python
-from numberbank import LedgerSession, Provenance, DType
-
-with LedgerSession(
-    "ledger.json",
-    provenance=Provenance.REAL_DATA,
-    export_macros="numberbank_macros.tex",
-    attest_out="attestation.json",
-    merkle_receipt_out="merkle_receipt.json",
-) as sess:
-    sess.record_repeated("models/ours/acc", [0.805, 0.809, 0.811, 0.807, 0.810])
-    sess.record("models/base/acc", 0.7442)
-    sess.derive("derived/acc_uplift", "`models/ours/acc` - `models/base/acc`", dtype=DType.FLOAT)
-```
-
-### 2. Compile, Gate, Auto-Fix, Audit Figures & Verify Compiled PDFs
+### 1. Boundary 0 Preregister + Run + Compile + Gate (Full v4.0 Workflow)
 ```bash
-# Scaffold config, ledger, Overleaf macros & GitHub Action
-numberbank init
+# Boundary 0: lock primary metrics, baselines, K_min seeds & hypotheses before running experiments
+numberbank preregister neurips_study \
+  --metrics models/ours/acc,models/ours/f1 \
+  --baselines models/base/acc \
+  --min-seeds 5 \
+  --hypothesis models/ours/acc:models/base/acc:higher_is_better \
+  -o prereg.json
 
 # Pass 1: expand \nb / \nbpct / \nbci / \nbexpr + emit Source-Map Manifest
 numberbank compile paper.tmpl.tex --ledger ledger.json -o paper.tex --sourcemap source_map.json
 
-# Pass 2: verify numerals, ±CI, structure, security, semantic claims & PGFPlots
-numberbank check paper.tex --ledger ledger.json --sourcemap source_map.json --bib references.bib
+# Pass 2–4: verify Boundaries 0–V (AST + IEEE-754 + Security/Bidi + Table Algebra + Forensics + Cross-Modal + Prereg)
+numberbank check paper.tex --ledger ledger.json --sourcemap source_map.json --prereg prereg.json --bib references.bib
 
-# Deterministic quick-fix auto-remediation for drifted spans (preview diff or --apply)
-numberbank fix paper.tex --ledger ledger.json --sourcemap source_map.json --diff
+# Standalone Zero-Ledger Forensics on ANY .tex, .md, or compiled .pdf paper (no ledger.json required!)
+numberbank forensics any_submitted_paper.pdf
 
-# Audit SVG / PGFPlots figures for data tampering & Tufte Lie-Factor visual distortion
-numberbank check-figure figures/results.svg --ledger ledger.json
-
-# Audit compiled binary PDF directly against the ledger (zero PDF dependencies!)
-numberbank check-pdf paper.pdf --ledger ledger.json --expected-keys models/ours/acc
-
-# Privacy-preserving selective-disclosure Merkle receipt for blind/embargoed review
-numberbank merkle-prove --ledger ledger.json --keys models/ours/acc -o merkle_receipt.json
-numberbank verify-proof merkle_receipt.json
+# Audit companion OpenReview rebuttal or slides against the main paper ledger
+numberbank check-rebuttal rebuttal.md --ledger ledger.json --tex paper.tex
 ```
 
-### 3. Drop-In GitHub Action (`Bilwasiva/numberbank@v3`)
+### 2. Drop-In GitHub Action (`Bilwasiva/numberbank@v4`)
 ```yaml
-- name: NumberBank v3.0 Integrity Gate
-  uses: Bilwasiva/numberbank@v3
+- name: NumberBank v4.0 Six-Boundary Integrity Gate
+  uses: Bilwasiva/numberbank@v4
   with:
     manuscript: main.tex          # also supports .md, .qmd, .ipynb, .typ
     ledger: ledger.json
     sourcemap: source_map.json
+    prereg: prereg.json           # Boundary 0 anti-outcome-switching & anti-cherry-picking
+    run-log: run_log.jsonl        # Optional hash-chained execution log
     attestation: attestation.json
     merkle-receipt: merkle_receipt.json
     figures-glob: "figures/*.svg" # Tufte Lie-Factor + bar label audit
@@ -145,45 +130,37 @@ numberbank verify-proof merkle_receipt.json
 
 ---
 
-## Complete CLI Reference (28 Commands)
+## Complete CLI Reference (33 Commands)
 
 | Command | Purpose |
 | :--- | :--- |
-| `numberbank init` | Scaffold `numberbank.toml`, `ledger.json`, `numberbank_macros.tex`, and `@v3` GitHub Action |
-| `numberbank record` | Record a strictly typed measurement (`int`/`float`/`pct`/`bool`/`str`) with mandatory provenance |
-| `numberbank derive` | Register a safely AST-evaluated algebraic formula over existing keys (`\nbexpr{key}`) |
+| `numberbank preregister` | **Boundary 0:** Create SHA-256 committed `prereg.json` locking metrics, $K_{\min}$ seeds & hypotheses |
+| `numberbank verify-prereg` | **Boundary 0:** Audit ledger, `run_log.jsonl` hash chain & manuscript for outcome switching or seed cherry-picking |
+| `numberbank forensics` | **Standalone Zero-Ledger Auditor:** Run GRIM/GRIMMER/SPRITE, exact $t$/$F$/$\chi^2$/$r$/$z$, Table Algebra, Claims, Bidi & Cross-Modal on ANY `.tex`/`.md`/`.pdf` |
+| `numberbank check-rebuttal` | **Cross-Modal Graph:** Verify companion rebuttals/appendices/slides against primary ledger + table–prose links |
+| `numberbank compare-v4` | Run the **v4.0 10-system × 42-fault × 15-benign benchmark (8,550 evaluations + SVG export)** |
+| `numberbank init` | Scaffold `numberbank.toml`, `ledger.json`, `numberbank_macros.tex`, and GitHub Action |
+| `numberbank record` / `derive` | Record strictly typed measurements or AST-evaluated derived formulas (`\nbexpr{key}`) |
 | `numberbank import` | Ingest CSV/TSV, JSON/JSONL, Hugging Face, **W&B (`--wandb`)**, **MLflow (`--mlflow`)**, or **PyTorch Lightning (`--lightning`)** |
-| `numberbank compile` | Pass 1 forward macro expansion + context-anchored Source-Map Manifest $\mathcal{M}_D$ |
-| `numberbank export-macros` | Emit pure-LaTeX `numberbank_macros.tex` for zero-friction Overleaf sync |
-| `numberbank check` | Pass 2 AST + IEEE-754 + `±` CI + Structural + Security + **Semantic Claims** + **PGFPlots** gate (supports `--merkle-receipt`) |
-| `numberbank fix` | **Deterministic quick-fix auto-remediator** repairing drifted numerals & bound spans (`--diff`, `--apply`, `--to-macro`) |
-| `numberbank check-figure` | **Vector figure & Tufte Lie-Factor gate** auditing SVG bar geometry/labels/hashes and LaTeX PGFPlots axes/coordinates |
-| `numberbank check-pdf` | **Pure-Python compiled PDF auditor** verifying binary `.pdf` numerals directly against the ledger |
-| `numberbank merkle-prove` | Emit an **RFC-6962 selective-disclosure Merkle receipt** proving selected keys while hiding private runs |
-| `numberbank verify-proof` | Verify an RFC-6962 selective-disclosure Merkle receipt offline against a root commitment |
-| `numberbank watch` | Live-watch a manuscript tree and ledger, re-gating automatically on save |
-| `numberbank migrate` | Auto-rewrite hand-typed numerals in legacy drafts into `\nb{key}` macros + unified diff |
-| `numberbank audit-repo` | Stage I + II workspace audit across multi-paper repositories (including claim & figure fault columns) |
-| `numberbank table` | Generate publication-ready `booktabs` LaTeX tables with automatic best-in-column bolding & `±` CIs |
-| `numberbank provenance-table` | Auto-generate Appendix A per-key cryptographic provenance table |
-| `numberbank attest` / `verify-attestation` | Create & verify Boundary I cryptographic attestation bundles (ledger + scripts + datasets + git `HEAD`) |
-| `numberbank diff-ledger` | Exact numeric & provenance diff between experiment runs (e.g., rebuttal re-runs) |
-| `numberbank verify-ledger` | Verify entry SHA-256 hashes, root digest, and derived-formula consistency |
-| `numberbank demo` | Run the 60-second live anti-fabrication & rounding-drift terminal demo |
-| `numberbank benchmark` | Run the Paper 1 exact 13-fault × 7-benign benchmark (`examples/benchmark_corpus/`) |
-| `numberbank compare-baselines` | Run the v2.0 6-system head-to-head benchmark (21 faults × 10 benign controls) |
-| `numberbank compare-v3` | Run the **v3.0 8-system head-to-head benchmark (30 faults × 12 benign controls + SVG export)** |
-| `numberbank plot` | Render zero-dependency publication SVG vector charts from experiment results JSON |
-| `numberbank perf` / `version` | Benchmark `LedgerMatcherIndex` speedup and print version/citation metadata |
+| `numberbank compile` / `export-macros` | Pass 1 forward macro expansion + Source-Map Manifest $\mathcal{M}_D$ + pure-LaTeX Overleaf macros |
+| `numberbank check` | Unified Boundaries 0–V gate (AST + IEEE-754 + `±`CI + Structural + Security/Bidi + Claims + Figures + Table Algebra + Forensics + Cross-Modal + `--prereg` + `--merkle-receipt`) |
+| `numberbank fix` | Deterministic quick-fix auto-remediator repairing drifted numerals & bound spans (`--diff`, `--apply`, `--to-macro`) |
+| `numberbank check-figure` / `check-pdf` | Vector figure Tufte Lie-Factor gate (SVG & PGFPlots) + pure-Python compiled `.pdf` auditor |
+| `numberbank merkle-prove` / `verify-proof` | Emit & verify offline RFC-6962 selective-disclosure Merkle provenance receipts |
+| `numberbank watch` / `migrate` / `audit-repo` | Live file watcher, legacy draft `\nb{key}` migrator & multi-paper workspace auditor |
+| `numberbank table` / `provenance-table` | Publication-ready `booktabs` LaTeX table generator + Appendix A provenance table |
+| `numberbank attest` / `verify-attestation` | Create & verify Boundary I cryptographic attestation bundles |
+| `numberbank diff-ledger` / `verify-ledger` | Exact numeric ledger diff + SHA-256 & derived-formula verification |
+| `numberbank demo` / `benchmark` / `compare-baselines` / `compare-v3` | 60-second live demo + Paper 1 / v2.0 / v3.0 benchmark suites |
+| `numberbank plot` / `perf` / `version` | Zero-dependency publication SVG plots, matcher micro-benchmark & citation metadata |
 
 ---
 
 ## Documentation, Manuscripts & Strategy Guides
-- **Flagship v3.0 Self-Gated Manuscript:** [`paper_v3/main.tex`](paper_v3/main.tex) ([template](paper_v3/main.tmpl.tex), [276-key ledger](paper_v3/experiment_ledger.json), [Boundary I attestation](paper_v3/attestation.json), [Merkle receipt](paper_v3/merkle_receipt.json), [Appendix A provenance table](paper_v3/appendix_provenance.tex))
-- **Frozen v2.0 Main-Track Manuscript:** [`paper_v2/main.tex`](paper_v2/main.tex) ([181-key ledger](paper_v2/experiment_ledger.json), [attestation](paper_v2/attestation.json))
+- **Flagship v4.0 Self-Gated Manuscript:** [`paper_v4/main.tex`](paper_v4/main.tex) ([template](paper_v4/main.tmpl.tex), [403-key ledger](paper_v4/experiment_ledger.json), [Boundary 0 preregistration](paper_v4/prereg.json), [Boundary I attestation](paper_v4/attestation.json), [Merkle receipt](paper_v4/merkle_receipt.json), [Appendix A provenance](paper_v4/appendix_provenance.tex))
+- **Frozen v3.0 & v2.0 Manuscripts:** [`paper_v3/main.tex`](paper_v3/main.tex) • [`paper_v2/main.tex`](paper_v2/main.tex)
 - **Overleaf & Multi-Format Integration:** [`docs/OVERLEAF_INTEGRATION.md`](docs/OVERLEAF_INTEGRATION.md)
-- **Flagship Venue Roadmap:** [`docs/VENUE_ROADMAP.md`](docs/VENUE_ROADMAP.md)
-- **No-Fee Speaking & Open-Source Launch Playbook:** [`docs/SPEAKING_AND_LAUNCH_PLAYBOOK.md`](docs/SPEAKING_AND_LAUNCH_PLAYBOOK.md)
+- **Flagship Venue Roadmap & Speaking Playbook:** [`docs/VENUE_ROADMAP.md`](docs/VENUE_ROADMAP.md) • [`docs/SPEAKING_AND_LAUNCH_PLAYBOOK.md`](docs/SPEAKING_AND_LAUNCH_PLAYBOOK.md)
 
 ## Citation
 

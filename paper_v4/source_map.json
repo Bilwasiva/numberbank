@@ -1,0 +1,4600 @@
+{
+  "schema_version": "1.0",
+  "manuscript_sha256": "f89711284dc75c8155c74e6aed58de729abcd623e7626e0a360fc144c1fc4140",
+  "ledger_sha256": "64f72602f0cd080a858ed70ce4c860380ce48fa6837bd952761f279f9ea8bef9",
+  "binding_count": 328,
+  "bindings": [
+    {
+      "span": [
+        2375,
+        2379
+      ],
+      "key": "exp3/opt/v4_full_single_speedup",
+      "rendered": "2.13",
+      "value": 2.13,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b192e14dec1c232a6611347f05ce63270631dd754cf9aec9e14d63ae48f12f4a",
+      "context_before": "ification ",
+      "context_after": "$\\times$ f"
+    },
+    {
+      "span": [
+        2416,
+        2420
+      ],
+      "key": "exp3/opt/v4_full_15paper_speedup",
+      "rendered": "2.94",
+      "value": 2.94,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "86aa9a953f3eb284cc215dfabdab82c6e5710ec78e8b40693fc8d67cad1c5164",
+      "context_before": "apers and ",
+      "context_after": "$\\times$ f"
+    },
+    {
+      "span": [
+        2516,
+        2518
+      ],
+      "key": "exp2/n_systems",
+      "rendered": "10",
+      "value": 10,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8b351277b08820b2e31831aa806c4f8e0cbafa27c36697f6c2a3660bf2279b04",
+      "context_before": " expanded ",
+      "context_after": "-system $\\"
+    },
+    {
+      "span": [
+        2535,
+        2537
+      ],
+      "key": "exp2/n_fault_classes",
+      "rendered": "42",
+      "value": 42,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "488da03d3b7ba8949d1c6fa580ea4a895bfa9e28345243498d9e1987ee6ee1c6",
+      "context_before": " $\\times$ ",
+      "context_after": "-fault $\\t"
+    },
+    {
+      "span": [
+        2553,
+        2555
+      ],
+      "key": "exp2/n_benign_classes",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "119aa8ae6e3bad228c710822552084e82b17b636d848cb3b364a9c28dd802a1a",
+      "context_before": " $\\times$ ",
+      "context_after": "-benign be"
+    },
+    {
+      "span": [
+        2574,
+        2578
+      ],
+      "key": "exp2/total_evaluations",
+      "rendered": "8550",
+      "value": 8550,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9171524910c9e4420a07c753bad67252715dcd1b34b19db31c21685cd7be36be",
+      "context_before": "enchmark (",
+      "context_after": " real eval"
+    },
+    {
+      "span": [
+        2601,
+        2603
+      ],
+      "key": "exp2/n_papers",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3df160b6944b951e90e7b3e3d7b432cf801243d7dbcb4b587c8cf8dae09ead0d",
+      "context_before": "ions over ",
+      "context_after": " papers an"
+    },
+    {
+      "span": [
+        2615,
+        2619
+      ],
+      "key": "exp2/total_numerals",
+      "rendered": "1125",
+      "value": 1125,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4802d43e85a9c30bb5b11a512094e0327e582315cb91e615ad7654c56c703bea",
+      "context_before": "apers and ",
+      "context_after": " numerals)"
+    },
+    {
+      "span": [
+        2664,
+        2671
+      ],
+      "key": "exp2/numberbank_v4/recall",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5d066e50a4bd3a781ecc68612827675bfdfaf3203f43cabdf2141ff0672e31d7",
+      "context_before": "s \\textbf{",
+      "context_after": "} fault re"
+    },
+    {
+      "span": [
+        2687,
+        2690
+      ],
+      "key": "exp2/numberbank_v4/caught",
+      "rendered": "630",
+      "value": 630,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "041d8da6ee022da425d325f237b65151375a7c2065dea4100b697f72958f9d62",
+      "context_before": "t recall (",
+      "context_after": "/630), \\te"
+    },
+    {
+      "span": [
+        2691,
+        2694
+      ],
+      "key": "exp2/numberbank_v4/trials",
+      "rendered": "630",
+      "value": 630,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c90ef6d22e5e6b3791436d424a36ffe62eca0a727e4bf0ef42e492ef69aacfff",
+      "context_before": "call (630/",
+      "context_after": "), \\textbf"
+    },
+    {
+      "span": [
+        2705,
+        2710
+      ],
+      "key": "exp2/numberbank_v4/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "27f24e551e79ffd0501d7b402051c99d746a268bdee314baaeb5a4b7f1d35204",
+      "context_before": ", \\textbf{",
+      "context_after": "} benign f"
+    },
+    {
+      "span": [
+        2737,
+        2738
+      ],
+      "key": "exp2/numberbank_v4/benign_fa",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d1466df2a86412fe71045dbe078baba6a8036fa42e2957fe84d61e025f2ba004",
+      "context_before": "arm rate (",
+      "context_after": "/225), and"
+    },
+    {
+      "span": [
+        2739,
+        2742
+      ],
+      "key": "exp2/numberbank_v4/benign_trials",
+      "rendered": "225",
+      "value": 225,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "aa12318bc3a90d40438433e26b716078ce092910dfdf5e0c51243b3d994b748f",
+      "context_before": "m rate (0/",
+      "context_after": "), and \\te"
+    },
+    {
+      "span": [
+        2757,
+        2764
+      ],
+      "key": "exp2/numberbank_v4/f1_integrity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1e305b8cda13189b73190a44d1f1982f7f10ab89700f5ea43b86844cbbb5bc78",
+      "context_before": "d \\textbf{",
+      "context_after": "} F1-Integ"
+    },
+    {
+      "span": [
+        2835,
+        2841
+      ],
+      "key": "exp2/numberbank_v3/f1_integrity",
+      "rendered": "83.3\\%",
+      "value": 0.8333,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d6e3ded37177447d7302617050e45c4d13ef84bff82d58990dcc7c48f9d18082",
+      "context_before": "ank v3.0 (",
+      "context_after": " F1-Integr"
+    },
+    {
+      "span": [
+        2857,
+        2863
+      ],
+      "key": "exp2/f1_gain_over_v3",
+      "rendered": "16.7\\%",
+      "value": 0.1667,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "cba3c11affa6deec26db2a18b3345b47eb104a805654511ff80d267a7ba7c213",
+      "context_before": "tegrity; +",
+      "context_after": ", McNemar "
+    },
+    {
+      "span": [
+        2883,
+        2888
+      ],
+      "key": "exp2/numberbank_v3/mcnemar_chi2",
+      "rendered": "180.0",
+      "value": 180.0,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "316e7a3aba5f00b3a2fb47a36933ca60e5e9c67d0f5b9da1c66b8df81aa780cd",
+      "context_before": "$\\chi^2 = ",
+      "context_after": "$). Crucia"
+    },
+    {
+      "span": [
+        2972,
+        2978
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/f1_integrity",
+      "rendered": "57.6\\%",
+      "value": 0.5763,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8eb751032e2677f3d419817d10d5c5b35cc4b33e1b4f3749e994a1b68e1f945d",
+      "context_before": "y attains ",
+      "context_after": " F1-Integr"
+    },
+    {
+      "span": [
+        2995,
+        3000
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c7876b96809ec1e1fa59a28e21d678a4455b02f94f7843253f287dfafe104f30",
+      "context_before": "egrity at ",
+      "context_after": " FAR, surp"
+    },
+    {
+      "span": [
+        3063,
+        3068
+      ],
+      "key": "exp2/posthoc_statcheck_grim/f1_integrity",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "88bff8d3f23a232fd145070dd4e84b96657b08d2daf04e1e41b2743b566d95cb",
+      "context_before": "ck+GRIM} (",
+      "context_after": ") and ledg"
+    },
+    {
+      "span": [
+        3115,
+        3121
+      ],
+      "key": "exp2/ablation_pass2_only/f1_integrity",
+      "rendered": "55.2\\%",
+      "value": 0.5517,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "961c57f681adb98351077424558da311f929576263e89d2790ffad538e2d4ff4",
+      "context_before": "fication (",
+      "context_after": "). This ma"
+    },
+    {
+      "span": [
+        7542,
+        7546
+      ],
+      "key": "exp3/opt/v4_full_single_speedup",
+      "rendered": "2.13",
+      "value": 2.13,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b192e14dec1c232a6611347f05ce63270631dd754cf9aec9e14d63ae48f12f4a",
+      "context_before": "atency by ",
+      "context_after": "$\\times$ ("
+    },
+    {
+      "span": [
+        7574,
+        7578
+      ],
+      "key": "exp3/opt/v4_full_15paper_speedup",
+      "rendered": "2.94",
+      "value": 2.94,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "86aa9a953f3eb284cc215dfabdab82c6e5710ec78e8b40693fc8d67cad1c5164",
+      "context_before": "aper) and ",
+      "context_after": "$\\times$ ("
+    },
+    {
+      "span": [
+        7616,
+        7623
+      ],
+      "key": "exp2/numberbank_v4/f1_integrity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1e305b8cda13189b73190a44d1f1982f7f10ab89700f5ea43b86844cbbb5bc78",
+      "context_before": "nstrating ",
+      "context_after": " F1-Integr"
+    },
+    {
+      "span": [
+        7644,
+        7648
+      ],
+      "key": "exp2/total_evaluations",
+      "rendered": "8550",
+      "value": 8550,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9171524910c9e4420a07c753bad67252715dcd1b34b19db31c21685cd7be36be",
+      "context_before": "ty across ",
+      "context_after": " evaluatio"
+    },
+    {
+      "span": [
+        12627,
+        12632
+      ],
+      "key": "exp3/ledger_rec_1000/speedup",
+      "rendered": "10.07",
+      "value": 10.07,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "dc77eef1e4c9dd5914aaa3f9bbd3ac853900f537c0a0389faa7fb50d67e4b707",
+      "context_before": "a \\textbf{",
+      "context_after": "$\\times$} "
+    },
+    {
+      "span": [
+        12674,
+        12679
+      ],
+      "key": "exp3/ledger_rec_1000/v3_quadratic_ms",
+      "rendered": "787.1",
+      "value": 787.074,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "35c6518fa0fd95aa0775de175b8eca58908eb396a91ebff7e2786c408b57e2a8",
+      "context_before": "d writes (",
+      "context_after": "~ms $\\to$ "
+    },
+    {
+      "span": [
+        12689,
+        12693
+      ],
+      "key": "exp3/ledger_rec_1000/v4_linear_ms",
+      "rendered": "78.2",
+      "value": 78.176,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b09850033d01abd7a4127b8961f0c71a3c632485bb195ae2ce1dd0bbaad72df5",
+      "context_before": "~ms $\\to$ ",
+      "context_after": "~ms) and c"
+    },
+    {
+      "span": [
+        14329,
+        14331
+      ],
+      "key": "exp2/n_systems",
+      "rendered": "10",
+      "value": 10,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8b351277b08820b2e31831aa806c4f8e0cbafa27c36697f6c2a3660bf2279b04",
+      "context_before": "evaluates ",
+      "context_after": " executabl"
+    },
+    {
+      "span": [
+        14358,
+        14360
+      ],
+      "key": "exp2/n_fault_classes",
+      "rendered": "42",
+      "value": 42,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "488da03d3b7ba8949d1c6fa580ea4a895bfa9e28345243498d9e1987ee6ee1c6",
+      "context_before": "ms across ",
+      "context_after": " adversari"
+    },
+    {
+      "span": [
+        14470,
+        14472
+      ],
+      "key": "exp2/n_benign_classes",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "119aa8ae6e3bad228c710822552084e82b17b636d848cb3b364a9c28dd802a1a",
+      "context_before": "acks) and ",
+      "context_after": " benign me"
+    },
+    {
+      "span": [
+        14513,
+        14515
+      ],
+      "key": "exp2/n_papers",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3df160b6944b951e90e7b3e3d7b432cf801243d7dbcb4b587c8cf8dae09ead0d",
+      "context_before": "rols over ",
+      "context_after": " multi-dom"
+    },
+    {
+      "span": [
+        14537,
+        14541
+      ],
+      "key": "exp2/total_numerals",
+      "rendered": "1125",
+      "value": 1125,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4802d43e85a9c30bb5b11a512094e0327e582315cb91e615ad7654c56c703bea",
+      "context_before": "n papers (",
+      "context_after": " numerals;"
+    },
+    {
+      "span": [
+        14552,
+        14556
+      ],
+      "key": "exp2/total_evaluations",
+      "rendered": "8550",
+      "value": 8550,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9171524910c9e4420a07c753bad67252715dcd1b34b19db31c21685cd7be36be",
+      "context_before": "numerals; ",
+      "context_after": " total eva"
+    },
+    {
+      "span": [
+        14823,
+        14824
+      ],
+      "key": "exp1/n_papers",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9b11d1ba1f435a28f0857b5fce7e391f9bc4a0a1efdd49ed77eb1b9c4f9e093c",
+      "context_before": "rk suite (",
+      "context_after": " papers, 4"
+    },
+    {
+      "span": [
+        14833,
+        14836
+      ],
+      "key": "exp1/total_numerals",
+      "rendered": "404",
+      "value": 404,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0cb252f829cc7d51dcec02f8ba518527ac5f489cd944ffbf085e1b3874c0fa64",
+      "context_before": "5 papers, ",
+      "context_after": " numerals)"
+    },
+    {
+      "span": [
+        14880,
+        14882
+      ],
+      "key": "exp1/overall_caught",
+      "rendered": "62",
+      "value": 62,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a41b14245830747b20dd5adea751b6dce4f2b62b026d1fad688e7e7df31e7b55",
+      "context_before": ": \\textbf{",
+      "context_after": "/62} (100."
+    },
+    {
+      "span": [
+        14883,
+        14885
+      ],
+      "key": "exp1/overall_trials",
+      "rendered": "62",
+      "value": 62,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f3208d1e7a8a377c70fb9f2558be2a2f1b671d4024976c2f68511ce92dc652f7",
+      "context_before": "textbf{62/",
+      "context_after": "} (100.0\\%"
+    },
+    {
+      "span": [
+        14888,
+        14895
+      ],
+      "key": "exp1/overall_rate",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "47dcbdd07fdb8926d3a0d8daac0b332d9f40fe65b6d61eba7b291f16036a2842",
+      "context_before": "f{62/62} (",
+      "context_after": ") adversar"
+    },
+    {
+      "span": [
+        14935,
+        14936
+      ],
+      "key": "exp1/benign_fa",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4498ff78f710e9fa5b7c5bf83700ab43a4dc099e98c8ad999c1c0ff7cc9d187d",
+      "context_before": "d \\textbf{",
+      "context_after": "/35} benig"
+    },
+    {
+      "span": [
+        14937,
+        14939
+      ],
+      "key": "exp1/benign_trials",
+      "rendered": "35",
+      "value": 35,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "bf86e5b52c5a914b53b2f7052fa8d4e9be7d16a84b24ac939a1785c2ec43f2b1",
+      "context_before": "\\textbf{0/",
+      "context_after": "} benign f"
+    },
+    {
+      "span": [
+        15089,
+        15091
+      ],
+      "key": "exp2/n_systems",
+      "rendered": "10",
+      "value": 10,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8b351277b08820b2e31831aa806c4f8e0cbafa27c36697f6c2a3660bf2279b04",
+      "context_before": " complete ",
+      "context_after": "-system co"
+    },
+    {
+      "span": [
+        15121,
+        15125
+      ],
+      "key": "exp2/total_evaluations",
+      "rendered": "8550",
+      "value": 8550,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9171524910c9e4420a07c753bad67252715dcd1b34b19db31c21685cd7be36be",
+      "context_before": "cross all ",
+      "context_after": " evaluatio"
+    },
+    {
+      "span": [
+        15328,
+        15330
+      ],
+      "key": "exp2/n_papers",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3df160b6944b951e90e7b3e3d7b432cf801243d7dbcb4b587c8cf8dae09ead0d",
+      "context_before": "rk across ",
+      "context_after": " papers (1"
+    },
+    {
+      "span": [
+        15339,
+        15343
+      ],
+      "key": "exp2/total_numerals",
+      "rendered": "1125",
+      "value": 1125,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4802d43e85a9c30bb5b11a512094e0327e582315cb91e615ad7654c56c703bea",
+      "context_before": "5 papers (",
+      "context_after": " numerals,"
+    },
+    {
+      "span": [
+        15354,
+        15356
+      ],
+      "key": "exp2/n_fault_classes",
+      "rendered": "42",
+      "value": 42,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "488da03d3b7ba8949d1c6fa580ea4a895bfa9e28345243498d9e1987ee6ee1c6",
+      "context_before": "numerals, ",
+      "context_after": " adversari"
+    },
+    {
+      "span": [
+        15384,
+        15386
+      ],
+      "key": "exp2/n_benign_classes",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "119aa8ae6e3bad228c710822552084e82b17b636d848cb3b364a9c28dd802a1a",
+      "context_before": " classes, ",
+      "context_after": " benign co"
+    },
+    {
+      "span": [
+        15404,
+        15408
+      ],
+      "key": "exp2/total_evaluations",
+      "rendered": "8550",
+      "value": 8550,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9171524910c9e4420a07c753bad67252715dcd1b34b19db31c21685cd7be36be",
+      "context_before": "controls; ",
+      "context_after": " total eva"
+    },
+    {
+      "span": [
+        15657,
+        15663
+      ],
+      "key": "exp2/structural_only/recall",
+      "rendered": "14.3\\%",
+      "value": 0.1429,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "41bd6668494ae66a8f0020d6e63310c85bdf48c9200fcf422bcb401ec81f7d43",
+      "context_before": "eX Gate & ",
+      "context_after": " & [11.6\\%"
+    },
+    {
+      "span": [
+        15667,
+        15673
+      ],
+      "key": "exp2/structural_only/ci_low",
+      "rendered": "11.6\\%",
+      "value": 0.1165,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d0591d9424e1840bb509c3ef5d830aadb13c37e37bba0e1308e8c16b898c69ed",
+      "context_before": "14.3\\% & [",
+      "context_after": ", 17.3\\%] "
+    },
+    {
+      "span": [
+        15675,
+        15681
+      ],
+      "key": "exp2/structural_only/ci_high",
+      "rendered": "17.3\\%",
+      "value": 0.1726,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "14830c20084e772b594e2c38924869eb11889162a77bc2ee84b06cb99908a06b",
+      "context_before": " [11.6\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        15685,
+        15690
+      ],
+      "key": "exp2/structural_only/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4dc297807199e19e3aa07b2178efc149120959055de3a51a5aeedff1461c2b10",
+      "context_before": "17.3\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        15693,
+        15700
+      ],
+      "key": "exp2/structural_only/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e892befd1606e59016ac9d04a19fd9f7090631a40ddd755dcde9ef0231f6eff0",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 25.0\\% "
+    },
+    {
+      "span": [
+        15703,
+        15709
+      ],
+      "key": "exp2/structural_only/f1_integrity",
+      "rendered": "25.0\\%",
+      "value": 0.25,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0354623eb92df7792c20132233252f2a2c1267c48f7e7fd50a9e70a07924c041",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nPost-H"
+    },
+    {
+      "span": [
+        15741,
+        15746
+      ],
+      "key": "exp2/posthoc_statcheck_grim/recall",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ff301beb4b34ae4017a591027182601112bdba50e1509f015466dd482dba7f90",
+      "context_before": " + GRIM & ",
+      "context_after": " & [0.0\\%,"
+    },
+    {
+      "span": [
+        15750,
+        15755
+      ],
+      "key": "exp2/posthoc_statcheck_grim/ci_low",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "596ccec30ca4f2c996e9dd9a1ad7f88bc0399e9a0af0261169d75634596d5204",
+      "context_before": " 0.0\\% & [",
+      "context_after": ", 0.6\\%] &"
+    },
+    {
+      "span": [
+        15757,
+        15762
+      ],
+      "key": "exp2/posthoc_statcheck_grim/ci_high",
+      "rendered": "0.6\\%",
+      "value": 0.0058,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7598af7045d76c46c3e49ec81abf175008a6c812ee326e89a6c4a306a13ab7bc",
+      "context_before": "& [0.0\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        15766,
+        15771
+      ],
+      "key": "exp2/posthoc_statcheck_grim/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "613e72119b405e78f80adba1173737b28f1ae23c8e591e971c971d1af2ddf113",
+      "context_before": " 0.6\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        15774,
+        15781
+      ],
+      "key": "exp2/posthoc_statcheck_grim/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ac404a53374c426112f920d776aa1f90a00f77d1129c4bfeef35b90fd5edd295",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 0.0\\% \\"
+    },
+    {
+      "span": [
+        15784,
+        15789
+      ],
+      "key": "exp2/posthoc_statcheck_grim/f1_integrity",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "88bff8d3f23a232fd145070dd4e84b96657b08d2daf04e1e41b2743b566d95cb",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nNaive "
+    },
+    {
+      "span": [
+        15819,
+        15826
+      ],
+      "key": "exp2/naive_regex_gate/recall",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "70d6150a4a0ef5eb77ebdd9e1dfa4db0ed756990588332cfd41ed03d54c69c79",
+      "context_before": "er Gate & ",
+      "context_after": " (vacuous)"
+    },
+    {
+      "span": [
+        15840,
+        15846
+      ],
+      "key": "exp2/naive_regex_gate/ci_low",
+      "rendered": "99.4\\%",
+      "value": 0.9942,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4c3a8e5b064cc3e512bd41f2e1e453e68a20a11ffa6d9ede579ccc03a0e9dcde",
+      "context_before": "cuous) & [",
+      "context_after": ", 100.0\\%]"
+    },
+    {
+      "span": [
+        15848,
+        15855
+      ],
+      "key": "exp2/naive_regex_gate/ci_high",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e342bd9443fe5f815044cf47d2bc7dba2e6b359ba96fdbcc5a6bb5c6305b9839",
+      "context_before": " [99.4\\%, ",
+      "context_after": "] & 100.0\\"
+    },
+    {
+      "span": [
+        15859,
+        15866
+      ],
+      "key": "exp2/naive_regex_gate/far",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8621fe9b4ab3737d59d1f6dcf1c52111e9bd1ed10107319a73f876aad34cef42",
+      "context_before": "00.0\\%] & ",
+      "context_after": " & 0.0\\% &"
+    },
+    {
+      "span": [
+        15869,
+        15874
+      ],
+      "key": "exp2/naive_regex_gate/specificity",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7271fe5bf66d340849220e3435ea38839b6eda60f7a48ce0690b3026837a1b18",
+      "context_before": "100.0\\% & ",
+      "context_after": " & 0.0\\% \\"
+    },
+    {
+      "span": [
+        15877,
+        15882
+      ],
+      "key": "exp2/naive_regex_gate/f1_integrity",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "b7a39c12ac85322fa2bb696cedf4e7221075e0b17d4084b07e6fb3facd922645",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " \\\\\nLitera"
+    },
+    {
+      "span": [
+        15910,
+        15916
+      ],
+      "key": "exp2/literate_forward_only/recall",
+      "rendered": "14.3\\%",
+      "value": 0.1429,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5989bb6affeee2f784a65bbc7c5869e25bc33d92db6f2c5b7650bf7608e55fb3",
+      "context_before": "rd-Only & ",
+      "context_after": " & [11.6\\%"
+    },
+    {
+      "span": [
+        15920,
+        15926
+      ],
+      "key": "exp2/literate_forward_only/ci_low",
+      "rendered": "11.6\\%",
+      "value": 0.1165,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e848986cf097a9d6203d08344959ba36c379c72a7697e1dbdaf5c0d9116518a9",
+      "context_before": "14.3\\% & [",
+      "context_after": ", 17.3\\%] "
+    },
+    {
+      "span": [
+        15928,
+        15934
+      ],
+      "key": "exp2/literate_forward_only/ci_high",
+      "rendered": "17.3\\%",
+      "value": 0.1726,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a26d6c6f42c4f9f411aa03f0e9a84debef4ed61a28bfc1d4986c0826f598e8ac",
+      "context_before": " [11.6\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        15938,
+        15943
+      ],
+      "key": "exp2/literate_forward_only/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6cff38bcd898e6650e00bd10590011a39de216f0e398271d442698efbb7f06a5",
+      "context_before": "17.3\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        15946,
+        15953
+      ],
+      "key": "exp2/literate_forward_only/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "18d200827dead9a195d28d23705b20a46ba804f51c500099167112a176371244",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 25.0\\% "
+    },
+    {
+      "span": [
+        15956,
+        15962
+      ],
+      "key": "exp2/literate_forward_only/f1_integrity",
+      "rendered": "25.0\\%",
+      "value": 0.25,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a782129bb7facae1a65583080093ccf4874e85fa3585da843d447849a45a0533",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nFuzzy "
+    },
+    {
+      "span": [
+        15994,
+        16000
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/recall",
+      "rendered": "27.9\\%",
+      "value": 0.2794,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1324d2f47493beec21254c9709d0f51043dd5c15bc7c0489a63b941a833d8207",
+      "context_before": "pprox.) & ",
+      "context_after": " & [24.5\\%"
+    },
+    {
+      "span": [
+        16004,
+        16010
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/ci_low",
+      "rendered": "24.5\\%",
+      "value": 0.2446,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c414d98abdb2f3409f3aa31b3f17d08482b3ff55d908bc89c403b69dbf177462",
+      "context_before": "27.9\\% & [",
+      "context_after": ", 31.6\\%] "
+    },
+    {
+      "span": [
+        16012,
+        16018
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/ci_high",
+      "rendered": "31.6\\%",
+      "value": 0.3162,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "139012555484e49c5797264b54f5cb3c91bc9fb533c2f95e3166af4bd13aa738",
+      "context_before": " [24.5\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        16022,
+        16027
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2aab351da504af33652cb1a6f9e53b14e009c237434bc8fe6ca8697dc1de741b",
+      "context_before": "31.6\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        16030,
+        16037
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "41266baf5ef88ab4c373c0575047004d51a6879fc3064c8cb3577d7342c7f662",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 43.7\\% "
+    },
+    {
+      "span": [
+        16040,
+        16046
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/f1_integrity",
+      "rendered": "43.7\\%",
+      "value": 0.4367,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ecf41d8d3f5e619827dd21f6688302124056a8bccd931abcacd25d31e904a59b",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nPass-2"
+    },
+    {
+      "span": [
+        16068,
+        16074
+      ],
+      "key": "exp2/ablation_pass2_only/recall",
+      "rendered": "38.1\\%",
+      "value": 0.381,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a95753cdb5dfb8112bc98ad44deece10dbe286d1d6f595679366ac500c1597a2",
+      "context_before": "ST Only & ",
+      "context_after": " & [34.3\\%"
+    },
+    {
+      "span": [
+        16078,
+        16084
+      ],
+      "key": "exp2/ablation_pass2_only/ci_low",
+      "rendered": "34.3\\%",
+      "value": 0.3429,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "13d4dfa51b818d76d1287095796dab917964392901922ac54551786337918088",
+      "context_before": "38.1\\% & [",
+      "context_after": ", 42.0\\%] "
+    },
+    {
+      "span": [
+        16086,
+        16092
+      ],
+      "key": "exp2/ablation_pass2_only/ci_high",
+      "rendered": "42.0\\%",
+      "value": 0.4202,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0ef9beb6a737813fd33a1d268ce68ecd3bb3d51181f52ac2bda43da3f61eb87c",
+      "context_before": " [34.3\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        16096,
+        16101
+      ],
+      "key": "exp2/ablation_pass2_only/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1dcfebe9fecaa2a4e91b604193f950b5ab889b7d2a3061f229d8326611a589b5",
+      "context_before": "42.0\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        16104,
+        16111
+      ],
+      "key": "exp2/ablation_pass2_only/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2fde61565b1d4bbc2686e53be0de510fa65f22f65caafe8af9237a5e0bc90f4d",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 55.2\\% "
+    },
+    {
+      "span": [
+        16114,
+        16120
+      ],
+      "key": "exp2/ablation_pass2_only/f1_integrity",
+      "rendered": "55.2\\%",
+      "value": 0.5517,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "961c57f681adb98351077424558da311f929576263e89d2790ffad538e2d4ff4",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nNumber"
+    },
+    {
+      "span": [
+        16142,
+        16148
+      ],
+      "key": "exp2/numberbank_v2/recall",
+      "rendered": "50.0\\%",
+      "value": 0.5,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2b710ca51f8759a68136749b79b8939e901eca5c69964d3cf8aa536128f2cd05",
+      "context_before": "nk v2.0 & ",
+      "context_after": " & [46.0\\%"
+    },
+    {
+      "span": [
+        16152,
+        16158
+      ],
+      "key": "exp2/numberbank_v2/ci_low",
+      "rendered": "46.0\\%",
+      "value": 0.4602,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "64b2042f6c2b34235981eab58c5fc61a7c0bbbdb76f170731fd934912aaa7c4d",
+      "context_before": "50.0\\% & [",
+      "context_after": ", 54.0\\%] "
+    },
+    {
+      "span": [
+        16160,
+        16166
+      ],
+      "key": "exp2/numberbank_v2/ci_high",
+      "rendered": "54.0\\%",
+      "value": 0.5398,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "bf1556e9ee74e9a5a955ce86e3a842c4d9c97dd7dcd3e8c6a0c0caaff02f58ea",
+      "context_before": " [46.0\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        16170,
+        16175
+      ],
+      "key": "exp2/numberbank_v2/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "477b7fd10b7e2482ee467327825dc61f4d6351f41e61f3b0cdab27cc5602801a",
+      "context_before": "54.0\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        16178,
+        16185
+      ],
+      "key": "exp2/numberbank_v2/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ae4423c59a90d7f99ba9ee4ae8010500f6302f2f903a102b29b7c4092e8ce6ed",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 66.7\\% "
+    },
+    {
+      "span": [
+        16188,
+        16194
+      ],
+      "key": "exp2/numberbank_v2/f1_integrity",
+      "rendered": "66.7\\%",
+      "value": 0.6667,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "688f8683ea1298148ec4e9a99d5b11dee15bf9bf4fe092bc3b85175d166c18e4",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nNumber"
+    },
+    {
+      "span": [
+        16229,
+        16235
+      ],
+      "key": "exp2/numberbank_v3/recall",
+      "rendered": "71.4\\%",
+      "value": 0.7143,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1176dce32a0397c367bbc2cd02a50d0e0a36364d1c853554d02c7611108e4a07",
+      "context_before": "r SOTA) & ",
+      "context_after": " & [67.7\\%"
+    },
+    {
+      "span": [
+        16239,
+        16245
+      ],
+      "key": "exp2/numberbank_v3/ci_low",
+      "rendered": "67.7\\%",
+      "value": 0.6773,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a16376518eb8ddf2d1aba7755531aac6d75e5ea2a4737b44a1f6e3aff9775f4d",
+      "context_before": "71.4\\% & [",
+      "context_after": ", 74.9\\%] "
+    },
+    {
+      "span": [
+        16247,
+        16253
+      ],
+      "key": "exp2/numberbank_v3/ci_high",
+      "rendered": "74.9\\%",
+      "value": 0.7493,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e78ec661bbc4a30745345b200a45925b36afc538e3628b74e2d32893e85b71c9",
+      "context_before": " [67.7\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        16257,
+        16262
+      ],
+      "key": "exp2/numberbank_v3/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "41fb5cd75b6b7384ffdbaa73e71e56301a2384927f31fd3d6fb940e74a7302c5",
+      "context_before": "74.9\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        16265,
+        16272
+      ],
+      "key": "exp2/numberbank_v3/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "88ed6d57d361c9836f2511071a0e3701c1073fafe857c7d88a9728ce9e4c74d4",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 83.3\\% "
+    },
+    {
+      "span": [
+        16275,
+        16281
+      ],
+      "key": "exp2/numberbank_v3/f1_integrity",
+      "rendered": "83.3\\%",
+      "value": 0.8333,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d6e3ded37177447d7302617050e45c4d13ef84bff82d58990dcc7c48f9d18082",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\nNumber"
+    },
+    {
+      "span": [
+        16318,
+        16324
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/recall",
+      "rendered": "40.5\\%",
+      "value": 0.4048,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "58eb6478fc281150fd2a8f243dc371683ecf7ba99367c289019236588630bbbb",
+      "context_before": "cs-Only & ",
+      "context_after": " & [36.6\\%"
+    },
+    {
+      "span": [
+        16328,
+        16334
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/ci_low",
+      "rendered": "36.6\\%",
+      "value": 0.3662,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "338688eafba8d79a5c3af88f351060c752f6319be4c042d4a70dca1e0f658263",
+      "context_before": "40.5\\% & [",
+      "context_after": ", 44.4\\%] "
+    },
+    {
+      "span": [
+        16336,
+        16342
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/ci_high",
+      "rendered": "44.4\\%",
+      "value": 0.4443,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "658238ef714956741a779d7f2284a6b91b4de850ba27d631aacc7bb6165ac861",
+      "context_before": " [36.6\\%, ",
+      "context_after": "] & 0.0\\% "
+    },
+    {
+      "span": [
+        16346,
+        16351
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c7876b96809ec1e1fa59a28e21d678a4455b02f94f7843253f287dfafe104f30",
+      "context_before": "44.4\\%] & ",
+      "context_after": " & 100.0\\%"
+    },
+    {
+      "span": [
+        16354,
+        16361
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3ca7ed6948ed3f0dc3f450e228c2890da22bf64977a56e6af0239aa546998b57",
+      "context_before": "& 0.0\\% & ",
+      "context_after": " & 57.6\\% "
+    },
+    {
+      "span": [
+        16364,
+        16370
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/f1_integrity",
+      "rendered": "57.6\\%",
+      "value": 0.5763,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8eb751032e2677f3d419817d10d5c5b35cc4b33e1b4f3749e994a1b68e1f945d",
+      "context_before": "100.0\\% & ",
+      "context_after": " \\\\\n\\textb"
+    },
+    {
+      "span": [
+        16416,
+        16423
+      ],
+      "key": "exp2/numberbank_v4/recall",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5d066e50a4bd3a781ecc68612827675bfdfaf3203f43cabdf2141ff0672e31d7",
+      "context_before": "& \\textbf{",
+      "context_after": "} & [99.4\\"
+    },
+    {
+      "span": [
+        16428,
+        16434
+      ],
+      "key": "exp2/numberbank_v4/ci_low",
+      "rendered": "99.4\\%",
+      "value": 0.9942,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "247be86c3230b2b8cc74f330e60f3979a1322c04ec95dd704df1e1bed5630172",
+      "context_before": "0.0\\%} & [",
+      "context_after": ", 100.0\\%]"
+    },
+    {
+      "span": [
+        16436,
+        16443
+      ],
+      "key": "exp2/numberbank_v4/ci_high",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7a04aa0ce1df6784b7f98236af7f1f22ab0fcf776c120c51707a8c2de97ef390",
+      "context_before": " [99.4\\%, ",
+      "context_after": "] & \\textb"
+    },
+    {
+      "span": [
+        16455,
+        16460
+      ],
+      "key": "exp2/numberbank_v4/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "27f24e551e79ffd0501d7b402051c99d746a268bdee314baaeb5a4b7f1d35204",
+      "context_before": "& \\textbf{",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        16472,
+        16479
+      ],
+      "key": "exp2/numberbank_v4/specificity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "496c84cc7aa9367331952408591112320d6d6a31bdf7dc96e3a7273d0dfdef0f",
+      "context_before": "& \\textbf{",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        16491,
+        16498
+      ],
+      "key": "exp2/numberbank_v4/f1_integrity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1e305b8cda13189b73190a44d1f1982f7f10ab89700f5ea43b86844cbbb5bc78",
+      "context_before": "& \\textbf{",
+      "context_after": "} \\\\\n\\bott"
+    },
+    {
+      "span": [
+        16679,
+        16682
+      ],
+      "key": "exp2/numberbank_v4/caught",
+      "rendered": "630",
+      "value": 630,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "041d8da6ee022da425d325f237b65151375a7c2065dea4100b697f72958f9d62",
+      "context_before": "s \\textbf{",
+      "context_after": "/630} adve"
+    },
+    {
+      "span": [
+        16683,
+        16686
+      ],
+      "key": "exp2/numberbank_v4/trials",
+      "rendered": "630",
+      "value": 630,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c90ef6d22e5e6b3791436d424a36ffe62eca0a727e4bf0ef42e492ef69aacfff",
+      "context_before": "extbf{630/",
+      "context_after": "} adversar"
+    },
+    {
+      "span": [
+        16720,
+        16721
+      ],
+      "key": "exp2/numberbank_v4/benign_fa",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d1466df2a86412fe71045dbe078baba6a8036fa42e2957fe84d61e025f2ba004",
+      "context_before": "h \\textbf{",
+      "context_after": "/225} fals"
+    },
+    {
+      "span": [
+        16722,
+        16725
+      ],
+      "key": "exp2/numberbank_v4/benign_trials",
+      "rendered": "225",
+      "value": 225,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "aa12318bc3a90d40438433e26b716078ce092910dfdf5e0c51243b3d994b748f",
+      "context_before": "\\textbf{0/",
+      "context_after": "} false al"
+    },
+    {
+      "span": [
+        16749,
+        16756
+      ],
+      "key": "exp2/numberbank_v4/f1_integrity",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1e305b8cda13189b73190a44d1f1982f7f10ab89700f5ea43b86844cbbb5bc78",
+      "context_before": " (\\textbf{",
+      "context_after": "} F1-Integ"
+    },
+    {
+      "span": [
+        16836,
+        16839
+      ],
+      "key": "exp2/numberbank_v3/caught",
+      "rendered": "450",
+      "value": 450,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7ad9043e4c6b70a70c537b2bb8200efe9a9c86d13a6f10e95dc693a8edf72ff7",
+      "context_before": "ank v3.0 (",
+      "context_after": "/630, 83.3"
+    },
+    {
+      "span": [
+        16840,
+        16843
+      ],
+      "key": "exp2/numberbank_v3/trials",
+      "rendered": "630",
+      "value": 630,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6b5be36459fb5e2d0ee56f3c3d62524e51b7697cef89d5bb5ba3e24f11448fb2",
+      "context_before": "v3.0 (450/",
+      "context_after": ", 83.3\\% F"
+    },
+    {
+      "span": [
+        16845,
+        16851
+      ],
+      "key": "exp2/numberbank_v3/f1_integrity",
+      "rendered": "83.3\\%",
+      "value": 0.8333,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d6e3ded37177447d7302617050e45c4d13ef84bff82d58990dcc7c48f9d18082",
+      "context_before": "(450/630, ",
+      "context_after": " F1-Integr"
+    },
+    {
+      "span": [
+        16867,
+        16873
+      ],
+      "key": "exp2/recall_gain_over_v3",
+      "rendered": "28.6\\%",
+      "value": 0.2857,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "799e5faea7d0a342ea9bc03014fe730a5611a7bb0cb9a6d6d4275cead5343bd8",
+      "context_before": "tegrity; +",
+      "context_after": " recall, +"
+    },
+    {
+      "span": [
+        16883,
+        16889
+      ],
+      "key": "exp2/f1_gain_over_v3",
+      "rendered": "16.7\\%",
+      "value": 0.1667,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "cba3c11affa6deec26db2a18b3345b47eb104a805654511ff80d267a7ba7c213",
+      "context_before": " recall, +",
+      "context_after": " F1-Integr"
+    },
+    {
+      "span": [
+        16929,
+        16934
+      ],
+      "key": "exp2/numberbank_v3/mcnemar_chi2",
+      "rendered": "180.0",
+      "value": 180.0,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "316e7a3aba5f00b3a2fb47a36933ca60e5e9c67d0f5b9da1c66b8df81aa780cd",
+      "context_before": "$\\chi^2 = ",
+      "context_after": "$).\n  \\ite"
+    },
+    {
+      "span": [
+        17089,
+        17092
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/caught",
+      "rendered": "255",
+      "value": 255,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ae8c59f05e25f24f9b6c1446d26ba900f2ab7c189cdb94affbacc25b85ce31c5",
+      "context_before": "s \\textbf{",
+      "context_after": "/630} faul"
+    },
+    {
+      "span": [
+        17093,
+        17096
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/trials",
+      "rendered": "630",
+      "value": 630,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "091a3fce65b5847ad4308ee40c4314c1e4f00a55462e03f344304da8e370b7ea",
+      "context_before": "extbf{255/",
+      "context_after": "} faults ("
+    },
+    {
+      "span": [
+        17106,
+        17112
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/recall",
+      "rendered": "40.5\\%",
+      "value": 0.4048,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "58eb6478fc281150fd2a8f243dc371683ecf7ba99367c289019236588630bbbb",
+      "context_before": "} faults (",
+      "context_after": " recall, 0"
+    },
+    {
+      "span": [
+        17121,
+        17126
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/far",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c7876b96809ec1e1fa59a28e21d678a4455b02f94f7843253f287dfafe104f30",
+      "context_before": "% recall, ",
+      "context_after": " FAR, \\tex"
+    },
+    {
+      "span": [
+        17140,
+        17146
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/f1_integrity",
+      "rendered": "57.6\\%",
+      "value": 0.5763,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8eb751032e2677f3d419817d10d5c5b35cc4b33e1b4f3749e994a1b68e1f945d",
+      "context_before": ", \\textbf{",
+      "context_after": "} F1-Integ"
+    },
+    {
+      "span": [
+        17205,
+        17210
+      ],
+      "key": "exp2/posthoc_statcheck_grim/f1_integrity",
+      "rendered": "0.0\\%",
+      "value": 0.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "88bff8d3f23a232fd145070dd4e84b96657b08d2daf04e1e41b2743b566d95cb",
+      "context_before": "ck+GRIM} (",
+      "context_after": ") by +57.6"
+    },
+    {
+      "span": [
+        17216,
+        17222
+      ],
+      "key": "exp2/lf_gain_over_statcheck",
+      "rendered": "57.6\\%",
+      "value": 0.5763,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4e2b26a4ce5b18a329333be038ed949d1b0104a8135771e9ab9634bafa425742",
+      "context_before": ".0\\%) by +",
+      "context_after": " and even "
+    },
+    {
+      "span": [
+        17287,
+        17293
+      ],
+      "key": "exp2/ablation_pass2_only/f1_integrity",
+      "rendered": "55.2\\%",
+      "value": 0.5517,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "961c57f681adb98351077424558da311f929576263e89d2790ffad538e2d4ff4",
+      "context_before": "fication (",
+      "context_after": " F1-Integr"
+    },
+    {
+      "span": [
+        17649,
+        17650
+      ],
+      "key": "exp2/structural_only/cat_numeric_7_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "16a7186576cc88caed6cb4ab11cfa5b33be155a624155e1ead285b21a9cd387d",
+      "context_before": "al Gate & ",
+      "context_after": "/105 & 90/"
+    },
+    {
+      "span": [
+        17651,
+        17654
+      ],
+      "key": "exp2/structural_only/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3d16329f540682726d0101f5ee4a7fea736edcd17c20368cc3a07746566681cd",
+      "context_before": " Gate & 0/",
+      "context_after": " & 90/90 &"
+    },
+    {
+      "span": [
+        17657,
+        17659
+      ],
+      "key": "exp2/structural_only/cat_structural_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0d63829b82d1760e617d1d4c4074c8aa18843145d04e73c600297e48f2485412",
+      "context_before": "& 0/105 & ",
+      "context_after": "/90 & 0/12"
+    },
+    {
+      "span": [
+        17660,
+        17662
+      ],
+      "key": "exp2/structural_only/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "34d3c3de9db3b8c53b6fcf9a303ea65e9ba7200072e559c7d809b23537690342",
+      "context_before": "/105 & 90/",
+      "context_after": " & 0/120 &"
+    },
+    {
+      "span": [
+        17665,
+        17666
+      ],
+      "key": "exp2/structural_only/cat_span_security_8_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5edc700ccd57ccc0e6d4d904918cb502b3b1643ac92cabe50b08b0c0cedc5d47",
+      "context_before": "& 90/90 & ",
+      "context_after": "/120 & 0/6"
+    },
+    {
+      "span": [
+        17667,
+        17670
+      ],
+      "key": "exp2/structural_only/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ba3f5305c183b67b3c20f47a1bcaef1efa94458eb01775db718f9470e8506453",
+      "context_before": "90/90 & 0/",
+      "context_after": " & 0/60 & "
+    },
+    {
+      "span": [
+        17673,
+        17674
+      ],
+      "key": "exp2/structural_only/cat_visual_figures_4_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5cbeac863aa0aec012082bfd4bd8b68ba744294aa6b4e35e79cc3fc4705def25",
+      "context_before": "& 0/120 & ",
+      "context_after": "/60 & 0/75"
+    },
+    {
+      "span": [
+        17675,
+        17677
+      ],
+      "key": "exp2/structural_only/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5b859025e9ad7cea8c5d0514a32ad790cb159876b2d961aed91e79b5e1076745",
+      "context_before": "0/120 & 0/",
+      "context_after": " & 0/75 & "
+    },
+    {
+      "span": [
+        17680,
+        17681
+      ],
+      "key": "exp2/structural_only/cat_claims_artifacts_5_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d92bba5dab6dc5e2f820dc44541877181a0fee33acc507d2cd3cc7e13dd6f715",
+      "context_before": " & 0/60 & ",
+      "context_after": "/75 & 0/90"
+    },
+    {
+      "span": [
+        17682,
+        17684
+      ],
+      "key": "exp2/structural_only/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5e76c608a7e99cecb6573dd9770b84eb8d620a462db73e07fb1e51c1dd05d092",
+      "context_before": " 0/60 & 0/",
+      "context_after": " & 0/90 & "
+    },
+    {
+      "span": [
+        17687,
+        17688
+      ],
+      "key": "exp2/structural_only/cat_table_forensics_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3bab87ef7067c3e3673c38ba92549e1a1e50e413439d231dbdd955c1d0296a80",
+      "context_before": " & 0/75 & ",
+      "context_after": "/90 & 0/90"
+    },
+    {
+      "span": [
+        17689,
+        17691
+      ],
+      "key": "exp2/structural_only/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3fe35e051dfa075ba5ca2281355bf8ca349cbaf22f68b3eca1b9703fe723a7a8",
+      "context_before": " 0/75 & 0/",
+      "context_after": " & 0/90 \\\\"
+    },
+    {
+      "span": [
+        17694,
+        17695
+      ],
+      "key": "exp2/structural_only/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "bb5d78b21725a34d1dffd0ee314f6e2bc21ce1b7b25c79ad3541b958f6914d7e",
+      "context_before": " & 0/90 & ",
+      "context_after": "/90 \\\\\nFuz"
+    },
+    {
+      "span": [
+        17696,
+        17698
+      ],
+      "key": "exp2/structural_only/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e67d693b2b1852f4ea9c3f2d8658bec12f13dfa946ec58330f6e694fd333e585",
+      "context_before": " 0/90 & 0/",
+      "context_after": " \\\\\nFuzzy "
+    },
+    {
+      "span": [
+        17720,
+        17722
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_numeric_7_caught",
+      "rendered": "74",
+      "value": 74,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "bf82e30437309b837c8791e9bbf6c21ad3c2c96f560069ca45ca8f5b5840d9f2",
+      "context_before": "pprox.) & ",
+      "context_after": "/105 & 90/"
+    },
+    {
+      "span": [
+        17723,
+        17726
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7a97ddb63d48262f9a0cfc9b4592ce726b31afada527b6a17e74f1fd19051ff4",
+      "context_before": "ox.) & 74/",
+      "context_after": " & 90/90 &"
+    },
+    {
+      "span": [
+        17729,
+        17731
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_structural_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4f358ea36dce72578d845ee73a56f076badd848cc99f12100b7da49d150d98a7",
+      "context_before": " 74/105 & ",
+      "context_after": "/90 & 12/1"
+    },
+    {
+      "span": [
+        17732,
+        17734
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "257536649aa79e4b938e6d020ada8ac933aada5a0db5afe4937c4d8227207c76",
+      "context_before": "/105 & 90/",
+      "context_after": " & 12/120 "
+    },
+    {
+      "span": [
+        17737,
+        17739
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_span_security_8_caught",
+      "rendered": "12",
+      "value": 12,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e3936dece8cdaa4688235a08379246b6fe7cf02df26cc3e9a23ee1c0d43678c9",
+      "context_before": "& 90/90 & ",
+      "context_after": "/120 & 0/6"
+    },
+    {
+      "span": [
+        17740,
+        17743
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4644624b83988faee12681d73b4638630bf674ce6e65d10d92e8dbefeb9c6664",
+      "context_before": "0/90 & 12/",
+      "context_after": " & 0/60 & "
+    },
+    {
+      "span": [
+        17746,
+        17747
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_visual_figures_4_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "46214efcbbc99c868b17f92d77add6adb5978324fc474816b5022c87f026f0c5",
+      "context_before": " 12/120 & ",
+      "context_after": "/60 & 0/75"
+    },
+    {
+      "span": [
+        17748,
+        17750
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a973e8bc22acb1cbb21c6a10e7321c5a3c3fe629339bc0a6a862009c221c58bb",
+      "context_before": "2/120 & 0/",
+      "context_after": " & 0/75 & "
+    },
+    {
+      "span": [
+        17753,
+        17754
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_claims_artifacts_5_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "743b119b1ab9e560571d18ae18cd1056ca6088d4c9b0f0916ce075b0721cda9e",
+      "context_before": " & 0/60 & ",
+      "context_after": "/75 & 0/90"
+    },
+    {
+      "span": [
+        17755,
+        17757
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ba68ef74b0115d4016d72edc0c3395b2442980f21abf4040e3a07fd52dad9927",
+      "context_before": " 0/60 & 0/",
+      "context_after": " & 0/90 & "
+    },
+    {
+      "span": [
+        17760,
+        17761
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_table_forensics_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4897dc49035ba62915060c9eac9532be89fabdb1e8f623b34339c824c370fac6",
+      "context_before": " & 0/75 & ",
+      "context_after": "/90 & 0/90"
+    },
+    {
+      "span": [
+        17762,
+        17764
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7ddf938a22431784bcbaa8e7f55dcc2b77013a7591aed3bf6b4504763be099d3",
+      "context_before": " 0/75 & 0/",
+      "context_after": " & 0/90 \\\\"
+    },
+    {
+      "span": [
+        17767,
+        17768
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "03c96495d97add72bc922cd709e3e7f949c690eb9b1b4af5f0343db3b4278486",
+      "context_before": " & 0/90 & ",
+      "context_after": "/90 \\\\\nPas"
+    },
+    {
+      "span": [
+        17769,
+        17771
+      ],
+      "key": "exp2/fuzzy_tolerance_gate/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d2a8bc21681ae11d09462bbcf1852494cf499d85ff96400153433b6243cd7fcf",
+      "context_before": " 0/90 & 0/",
+      "context_after": " \\\\\nPass-2"
+    },
+    {
+      "span": [
+        17793,
+        17796
+      ],
+      "key": "exp2/ablation_pass2_only/cat_numeric_7_caught",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4666038d13bcee4add706bfdce98eed1dd64f6e89ff22e6dcbaf04bcffa59bb2",
+      "context_before": "ST Only & ",
+      "context_after": "/105 & 90/"
+    },
+    {
+      "span": [
+        17797,
+        17800
+      ],
+      "key": "exp2/ablation_pass2_only/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0df0479effd24aa685d20b1c63ac5793028980759a04733d01c2625ec4f30ab5",
+      "context_before": "nly & 105/",
+      "context_after": " & 90/90 &"
+    },
+    {
+      "span": [
+        17803,
+        17805
+      ],
+      "key": "exp2/ablation_pass2_only/cat_structural_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1dbd2bb8d3d41df216630f3ff98d6aeeeec70482b440a3f52547aeba3730f543",
+      "context_before": "105/105 & ",
+      "context_after": "/90 & 45/1"
+    },
+    {
+      "span": [
+        17806,
+        17808
+      ],
+      "key": "exp2/ablation_pass2_only/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2681f3796a768be10ff1c6b99313c04e5630e632d425742def195416ea984916",
+      "context_before": "/105 & 90/",
+      "context_after": " & 45/120 "
+    },
+    {
+      "span": [
+        17811,
+        17813
+      ],
+      "key": "exp2/ablation_pass2_only/cat_span_security_8_caught",
+      "rendered": "45",
+      "value": 45,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "728e3b888f78fa80c52cf465143b8badaa37db63153fdf48a97f5a3c14c09af8",
+      "context_before": "& 90/90 & ",
+      "context_after": "/120 & 0/6"
+    },
+    {
+      "span": [
+        17814,
+        17817
+      ],
+      "key": "exp2/ablation_pass2_only/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "635d626fcc8b2b92f54eca4f527f7996a4200d0d13e38582d26ae7fb0f26f917",
+      "context_before": "0/90 & 45/",
+      "context_after": " & 0/60 & "
+    },
+    {
+      "span": [
+        17820,
+        17821
+      ],
+      "key": "exp2/ablation_pass2_only/cat_visual_figures_4_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4b0303766c26f4fca660f95c4b87dc54fe16c2d5d52bf17ebf7d23df6286c38a",
+      "context_before": " 45/120 & ",
+      "context_after": "/60 & 0/75"
+    },
+    {
+      "span": [
+        17822,
+        17824
+      ],
+      "key": "exp2/ablation_pass2_only/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "206fb428b993445942777365eeae9734a1d2ef73e7798b13ebdfcee65aa83da5",
+      "context_before": "5/120 & 0/",
+      "context_after": " & 0/75 & "
+    },
+    {
+      "span": [
+        17827,
+        17828
+      ],
+      "key": "exp2/ablation_pass2_only/cat_claims_artifacts_5_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a03e13954d6fe55952290fef5233ce2a772868c8b6a84604bb1fc6d459da9b81",
+      "context_before": " & 0/60 & ",
+      "context_after": "/75 & 0/90"
+    },
+    {
+      "span": [
+        17829,
+        17831
+      ],
+      "key": "exp2/ablation_pass2_only/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a6594805d739fde77550672754f2185343185f6f96366e4d3ecc20b4bc177122",
+      "context_before": " 0/60 & 0/",
+      "context_after": " & 0/90 & "
+    },
+    {
+      "span": [
+        17834,
+        17835
+      ],
+      "key": "exp2/ablation_pass2_only/cat_table_forensics_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ffccd20850ea21e15626c61a067bb9d6dfda24e41e9e84972500aa1a524de4cb",
+      "context_before": " & 0/75 & ",
+      "context_after": "/90 & 0/90"
+    },
+    {
+      "span": [
+        17836,
+        17838
+      ],
+      "key": "exp2/ablation_pass2_only/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "af2d409df4df37d8eecb3ea1c4dbd58df044ce6190d498e9b3ffe519b5a627c5",
+      "context_before": " 0/75 & 0/",
+      "context_after": " & 0/90 \\\\"
+    },
+    {
+      "span": [
+        17841,
+        17842
+      ],
+      "key": "exp2/ablation_pass2_only/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e914d670671621284983af9706389dc88ff271d4abb48b08c7717f5024e2e5a6",
+      "context_before": " & 0/90 & ",
+      "context_after": "/90 \\\\\nNum"
+    },
+    {
+      "span": [
+        17843,
+        17845
+      ],
+      "key": "exp2/ablation_pass2_only/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8f806257906f9c691021e3e0ef8f7ad698a5becc3e8f05a97faf5c659203fc6c",
+      "context_before": " 0/90 & 0/",
+      "context_after": " \\\\\nNumber"
+    },
+    {
+      "span": [
+        17867,
+        17870
+      ],
+      "key": "exp2/numberbank_v2/cat_numeric_7_caught",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "273c57d886585c545a5af9e2df86dcbc8e2ad388ef89ad20538ce135df6f21a2",
+      "context_before": "nk v2.0 & ",
+      "context_after": "/105 & 90/"
+    },
+    {
+      "span": [
+        17871,
+        17874
+      ],
+      "key": "exp2/numberbank_v2/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0dbbaeed1d95a50279877db5087a271c8cdb644ac490a54bc4881ecae6a97ee4",
+      "context_before": "2.0 & 105/",
+      "context_after": " & 90/90 &"
+    },
+    {
+      "span": [
+        17877,
+        17879
+      ],
+      "key": "exp2/numberbank_v2/cat_structural_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f2a8d81974f3af24809d3861e605157a25c88e2c18aa51e2f4053f11f3b1a48a",
+      "context_before": "105/105 & ",
+      "context_after": "/90 & 120/"
+    },
+    {
+      "span": [
+        17880,
+        17882
+      ],
+      "key": "exp2/numberbank_v2/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "df41e2966839c17c959c3023b3d2d8f70b8c519231cb630c473a9be17594e4d0",
+      "context_before": "/105 & 90/",
+      "context_after": " & 120/120"
+    },
+    {
+      "span": [
+        17885,
+        17888
+      ],
+      "key": "exp2/numberbank_v2/cat_span_security_8_caught",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5c203733378a640671f87b23f499fa33e25d67fd115328796e6b93f833c79cca",
+      "context_before": "& 90/90 & ",
+      "context_after": "/120 & 0/6"
+    },
+    {
+      "span": [
+        17889,
+        17892
+      ],
+      "key": "exp2/numberbank_v2/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5623c134d6b802fe486c6a2078cac084ce245d6a48fd6cae074be9848a3ff0d4",
+      "context_before": "/90 & 120/",
+      "context_after": " & 0/60 & "
+    },
+    {
+      "span": [
+        17895,
+        17896
+      ],
+      "key": "exp2/numberbank_v2/cat_visual_figures_4_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9c8c0593d38dc5a644123fd9e318b32acca101123560dc1488c9f53eb2d60009",
+      "context_before": "120/120 & ",
+      "context_after": "/60 & 0/75"
+    },
+    {
+      "span": [
+        17897,
+        17899
+      ],
+      "key": "exp2/numberbank_v2/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "fe16989d4f1368f50536c921cd27c36a968b755ea3c303f3de6e41577d807160",
+      "context_before": "0/120 & 0/",
+      "context_after": " & 0/75 & "
+    },
+    {
+      "span": [
+        17902,
+        17903
+      ],
+      "key": "exp2/numberbank_v2/cat_claims_artifacts_5_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "63fba24f0e06f2cd72c2fd6fbb75142f023a0b6ee41521e51017c25aef0fa1bf",
+      "context_before": " & 0/60 & ",
+      "context_after": "/75 & 0/90"
+    },
+    {
+      "span": [
+        17904,
+        17906
+      ],
+      "key": "exp2/numberbank_v2/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "eec7720f5d13e79e3de0e825d1b3f78ad07c5b20fff9c11c0ab4fe74b1c368f0",
+      "context_before": " 0/60 & 0/",
+      "context_after": " & 0/90 & "
+    },
+    {
+      "span": [
+        17909,
+        17910
+      ],
+      "key": "exp2/numberbank_v2/cat_table_forensics_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1bd3aa24af34b7006054a97a7f3bcc62aa458c9a37563262caf2c7e7b76b00e0",
+      "context_before": " & 0/75 & ",
+      "context_after": "/90 & 0/90"
+    },
+    {
+      "span": [
+        17911,
+        17913
+      ],
+      "key": "exp2/numberbank_v2/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6be2b6b6c27de8b0d510b4eeeabed255de352174090b219a30ca075354f25f01",
+      "context_before": " 0/75 & 0/",
+      "context_after": " & 0/90 \\\\"
+    },
+    {
+      "span": [
+        17916,
+        17917
+      ],
+      "key": "exp2/numberbank_v2/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2a19481b7181930b9ffad9500a542ce43ae9f3ad9aff168b6f30e875e91e99d4",
+      "context_before": " & 0/90 & ",
+      "context_after": "/90 \\\\\nNum"
+    },
+    {
+      "span": [
+        17918,
+        17920
+      ],
+      "key": "exp2/numberbank_v2/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "762f7895f8a9b5670bd1da8ace9bca02946606c223518564dff96479d35ea072",
+      "context_before": " 0/90 & 0/",
+      "context_after": " \\\\\nNumber"
+    },
+    {
+      "span": [
+        17942,
+        17945
+      ],
+      "key": "exp2/numberbank_v3/cat_numeric_7_caught",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f83a65cbb7e8a4abc4a1df0ae0378806171819e234c5bc536dc9147cc9a01bce",
+      "context_before": "nk v3.0 & ",
+      "context_after": "/105 & 90/"
+    },
+    {
+      "span": [
+        17946,
+        17949
+      ],
+      "key": "exp2/numberbank_v3/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "cd6e261d1515f3f0843dfba2b694cbaed3ef3ef4e9f29cb104a103850193b5db",
+      "context_before": "3.0 & 105/",
+      "context_after": " & 90/90 &"
+    },
+    {
+      "span": [
+        17952,
+        17954
+      ],
+      "key": "exp2/numberbank_v3/cat_structural_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8911665675e151aa3d3ceb1f89b7bfa244da8b17e3de68c112c1538524229552",
+      "context_before": "105/105 & ",
+      "context_after": "/90 & 120/"
+    },
+    {
+      "span": [
+        17955,
+        17957
+      ],
+      "key": "exp2/numberbank_v3/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "176b3adebb0156cb03671df6d509ac7401b58ca73371bb25c42b593f5af69440",
+      "context_before": "/105 & 90/",
+      "context_after": " & 120/120"
+    },
+    {
+      "span": [
+        17960,
+        17963
+      ],
+      "key": "exp2/numberbank_v3/cat_span_security_8_caught",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "360dfa6b5479ca0a485e97c1e4ff98131578ac2d88b090db6e1651b62d630a30",
+      "context_before": "& 90/90 & ",
+      "context_after": "/120 & 60/"
+    },
+    {
+      "span": [
+        17964,
+        17967
+      ],
+      "key": "exp2/numberbank_v3/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f8a4267adb35a5772d096a81a278298f371f320176200040a776e0fcfeab52e9",
+      "context_before": "/90 & 120/",
+      "context_after": " & 60/60 &"
+    },
+    {
+      "span": [
+        17970,
+        17972
+      ],
+      "key": "exp2/numberbank_v3/cat_visual_figures_4_caught",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "43c80c8df75c3c87c905a6f9d30df2063ebed49bbedbcde71987e3e0a060d1dc",
+      "context_before": "120/120 & ",
+      "context_after": "/60 & 75/7"
+    },
+    {
+      "span": [
+        17973,
+        17975
+      ],
+      "key": "exp2/numberbank_v3/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6a070a6e7214d53204eb3baff906220a8bb61a1fb9b762c7e9d6c1204a2153a4",
+      "context_before": "/120 & 60/",
+      "context_after": " & 75/75 &"
+    },
+    {
+      "span": [
+        17978,
+        17980
+      ],
+      "key": "exp2/numberbank_v3/cat_claims_artifacts_5_caught",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "614f6bce2477ac6ad0fa540dfa49f71014ad38e7e663a3b2a7a9b96c6b158f2e",
+      "context_before": "& 60/60 & ",
+      "context_after": "/75 & 0/90"
+    },
+    {
+      "span": [
+        17981,
+        17983
+      ],
+      "key": "exp2/numberbank_v3/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "65923dff115bb1241d73c9dbb47fc504f7cac29a59c18e7846802ce81ea289d8",
+      "context_before": "0/60 & 75/",
+      "context_after": " & 0/90 & "
+    },
+    {
+      "span": [
+        17986,
+        17987
+      ],
+      "key": "exp2/numberbank_v3/cat_table_forensics_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "58b419ef17925a3464179451dd86c977b15ef8908d12f24d7b149cb0653331d3",
+      "context_before": "& 75/75 & ",
+      "context_after": "/90 & 0/90"
+    },
+    {
+      "span": [
+        17988,
+        17990
+      ],
+      "key": "exp2/numberbank_v3/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "dd6b8a9fd8cffd8aa67981ef24f3c8f69e2a073f704d7b50364548c08ca66db2",
+      "context_before": "75/75 & 0/",
+      "context_after": " & 0/90 \\\\"
+    },
+    {
+      "span": [
+        17993,
+        17994
+      ],
+      "key": "exp2/numberbank_v3/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "283d75aff9bee1d6805957f107380d8f221693556709c62308c4f477efc21cfc",
+      "context_before": " & 0/90 & ",
+      "context_after": "/90 \\\\\nNB "
+    },
+    {
+      "span": [
+        17995,
+        17997
+      ],
+      "key": "exp2/numberbank_v3/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "03b8349dac881101e3cbcc65ea001954436e48898da5931a9bde54e8edff6cb9",
+      "context_before": " 0/90 & 0/",
+      "context_after": " \\\\\nNB v4."
+    },
+    {
+      "span": [
+        18021,
+        18022
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_numeric_7_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "90cf5aa71edf6133c6ac757ba5c1be76a4925421d32d2f6cebd9344da198cfe6",
+      "context_before": "rensics & ",
+      "context_after": "/105 & 0/9"
+    },
+    {
+      "span": [
+        18023,
+        18026
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f00a1e040ec998813e78b116484f1e9334b7f996e8c6921ef648f246fe9cb7fe",
+      "context_before": "nsics & 0/",
+      "context_after": " & 0/90 & "
+    },
+    {
+      "span": [
+        18029,
+        18030
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_structural_6_caught",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f0d1dd027f1a18a2ee8d21ba6575fab59f902a6da19ec4325a046ab65e1c8c4c",
+      "context_before": "& 0/105 & ",
+      "context_after": "/90 & 45/1"
+    },
+    {
+      "span": [
+        18031,
+        18033
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e44db6c2fe699b8f064cb372f3d1e8c67a260b67bb9b113f4b85c103dcf9adf9",
+      "context_before": "0/105 & 0/",
+      "context_after": " & 45/120 "
+    },
+    {
+      "span": [
+        18036,
+        18038
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_span_security_8_caught",
+      "rendered": "45",
+      "value": 45,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "96061a80236b597afd7ea788bddaa2557abec8f65d6fcc84627b681b67901699",
+      "context_before": " & 0/90 & ",
+      "context_after": "/120 & 15/"
+    },
+    {
+      "span": [
+        18039,
+        18042
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "783f36fa1ae0824e6196c95466604bb2c3ef751113454278123387f19a388496",
+      "context_before": "0/90 & 45/",
+      "context_after": " & 15/60 &"
+    },
+    {
+      "span": [
+        18045,
+        18047
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_visual_figures_4_caught",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "b138505d58c5c7df102525d73b5e1efa4f3b78ff323293638ebccc0cabf21266",
+      "context_before": " 45/120 & ",
+      "context_after": "/60 & 60/7"
+    },
+    {
+      "span": [
+        18048,
+        18050
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "443228f4a1175ef91ab97a82a7c83d90eb258abc21ea19fd8f441faad45d1ea8",
+      "context_before": "/120 & 15/",
+      "context_after": " & 60/75 &"
+    },
+    {
+      "span": [
+        18053,
+        18055
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_claims_artifacts_5_caught",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8ffd14a6a344a5fbb0552444dd6e196e9e4673c49c1d480ceec2d4dbddaa97c8",
+      "context_before": "& 15/60 & ",
+      "context_after": "/75 & 90/9"
+    },
+    {
+      "span": [
+        18056,
+        18058
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "694676386ad1724bd9e3bbb0eb1092af557670f39d8ded17a6b7988c0e031a1a",
+      "context_before": "5/60 & 60/",
+      "context_after": " & 90/90 &"
+    },
+    {
+      "span": [
+        18061,
+        18063
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_table_forensics_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ebbd8c142472c9a3a02fb5587643499dd76dfa10b805115fdb7808ee33a961b4",
+      "context_before": "& 60/75 & ",
+      "context_after": "/90 & 45/9"
+    },
+    {
+      "span": [
+        18064,
+        18066
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e1016dfa7ea48faeb7a34ce2e1ef0eea8733183ea594db4a5b43b8eeff63881f",
+      "context_before": "0/75 & 90/",
+      "context_after": " & 45/90 \\"
+    },
+    {
+      "span": [
+        18069,
+        18071
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "45",
+      "value": 45,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8896458c57e76e893f8bb769893cee5b3fd610a12d152c2184ff645ea11c7238",
+      "context_before": "& 90/90 & ",
+      "context_after": "/90 \\\\\n\\te"
+    },
+    {
+      "span": [
+        18072,
+        18074
+      ],
+      "key": "exp2/numberbank_v4_forensics_only/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8223ab99f2da8b197024b9bea5b43894267a06394c7814914d8e2537ed2c3fd8",
+      "context_before": "0/90 & 45/",
+      "context_after": " \\\\\n\\textb"
+    },
+    {
+      "span": [
+        18112,
+        18115
+      ],
+      "key": "exp2/numberbank_v4/cat_numeric_7_caught",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "751576cb1c38af81af487b892c1b92eaf22a20a2443cd8cd0bf9ea370026ba17",
+      "context_before": "& \\textbf{",
+      "context_after": "/105} & \\t"
+    },
+    {
+      "span": [
+        18116,
+        18119
+      ],
+      "key": "exp2/numberbank_v4/cat_numeric_7_trials",
+      "rendered": "105",
+      "value": 105,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8ebbbe6362d2f6a3b9eb9bde151615026f11b27921987525a83cab49a5c966b2",
+      "context_before": "extbf{105/",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        18131,
+        18133
+      ],
+      "key": "exp2/numberbank_v4/cat_structural_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6e3dd8213df9e27ef47bdd7f8a5c75b7a0da23236b5c75cd65197ed15fbf757c",
+      "context_before": "& \\textbf{",
+      "context_after": "/90} & \\te"
+    },
+    {
+      "span": [
+        18134,
+        18136
+      ],
+      "key": "exp2/numberbank_v4/cat_structural_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "c000dba4c4270f67be714dd3855e412208e8d24fb1dff7571401409e03a25371",
+      "context_before": "textbf{90/",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        18148,
+        18151
+      ],
+      "key": "exp2/numberbank_v4/cat_span_security_8_caught",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "68cb5fdbeff1d6a33a83691bf46aa8ec03a5f51a12ee500124e6d06799ab15e8",
+      "context_before": "& \\textbf{",
+      "context_after": "/120} & \\t"
+    },
+    {
+      "span": [
+        18152,
+        18155
+      ],
+      "key": "exp2/numberbank_v4/cat_span_security_8_trials",
+      "rendered": "120",
+      "value": 120,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d1638e3d9bbe410f465213eee50fa82a94e40f50cb857bf917b5b73eea2ba6c7",
+      "context_before": "extbf{120/",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        18167,
+        18169
+      ],
+      "key": "exp2/numberbank_v4/cat_visual_figures_4_caught",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f2b7fbf8e0f8f7472a22408ffc522ea9cc0afc1605ba0e47ab1ccac471db3bcc",
+      "context_before": "& \\textbf{",
+      "context_after": "/60} & \\te"
+    },
+    {
+      "span": [
+        18170,
+        18172
+      ],
+      "key": "exp2/numberbank_v4/cat_visual_figures_4_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1630135f56e5c71ea72f8a334f85332e5b70ce7aae16067fb8d1d03277e2b8f1",
+      "context_before": "textbf{60/",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        18184,
+        18186
+      ],
+      "key": "exp2/numberbank_v4/cat_claims_artifacts_5_caught",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d064888058e986b444b2d680cc4bc00e60ac95f42342db6f2c32fa3dbe8e7f15",
+      "context_before": "& \\textbf{",
+      "context_after": "/75} & \\te"
+    },
+    {
+      "span": [
+        18187,
+        18189
+      ],
+      "key": "exp2/numberbank_v4/cat_claims_artifacts_5_trials",
+      "rendered": "75",
+      "value": 75,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2e4d3291aecfe0868e55f27ceaf345e54c59bbcc156595fd32082828849813ae",
+      "context_before": "textbf{75/",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        18201,
+        18203
+      ],
+      "key": "exp2/numberbank_v4/cat_table_forensics_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e9e2c2e4f579f7564906f667c170b34825fef20e1ad38ff6e523b57cd445d266",
+      "context_before": "& \\textbf{",
+      "context_after": "/90} & \\te"
+    },
+    {
+      "span": [
+        18204,
+        18206
+      ],
+      "key": "exp2/numberbank_v4/cat_table_forensics_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e428b5e2d4142eaf1aa099a3781bda66287aa05596e9b24e8ba4ccb84571160d",
+      "context_before": "textbf{90/",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        18218,
+        18220
+      ],
+      "key": "exp2/numberbank_v4/cat_prereg_bidi_crossmodal_6_caught",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "00f080f83b352482f7342439ac4fd8eb0b2a01886168210e5a33d136ead2cee3",
+      "context_before": "& \\textbf{",
+      "context_after": "/90} \\\\\n\\b"
+    },
+    {
+      "span": [
+        18221,
+        18223
+      ],
+      "key": "exp2/numberbank_v4/cat_prereg_bidi_crossmodal_6_trials",
+      "rendered": "90",
+      "value": 90,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "86aa308f0d53b631157bb087c8576744c1ecb5c320ea2d6c84b5da145e8bcee2",
+      "context_before": "textbf{90/",
+      "context_after": "} \\\\\n\\bott"
+    },
+    {
+      "span": [
+        18609,
+        18614
+      ],
+      "key": "exp3/opt/pre_opt_v3_single_ms",
+      "rendered": "52.99",
+      "value": 52.993,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "2e17274d45c6f85c469dc45aae936b3a48b85a7692067f51edcbdaa598cf9d09",
+      "context_before": "ency from ",
+      "context_after": "~ms to 17."
+    },
+    {
+      "span": [
+        18621,
+        18626
+      ],
+      "key": "exp3/opt/v4_parity_single_ms",
+      "rendered": "17.82",
+      "value": 17.822,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "d6b6e5512f7f000a298bd2cee0116c136403f661935dbe363b7cd4a6c23ed9cc",
+      "context_before": ".99~ms to ",
+      "context_after": "~ms at v3."
+    },
+    {
+      "span": [
+        18646,
+        18650
+      ],
+      "key": "exp3/opt/v4_parity_single_speedup",
+      "rendered": "2.97",
+      "value": 2.97,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "ba24ffdf55afa151456cfe897753476b1f970cfd1ab4a26b7049c8e70537d7ca",
+      "context_before": "0 parity (",
+      "context_after": "$\\times$ f"
+    },
+    {
+      "span": [
+        18674,
+        18679
+      ],
+      "key": "exp3/opt/v4_full_single_ms",
+      "rendered": "24.87",
+      "value": 24.872,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "769aea2fd1b737a4f27c0647cd9aa0321988dbae2fbd1192c4408648928ccf0e",
+      "context_before": "r) and to ",
+      "context_after": "~ms with \\"
+    },
+    {
+      "span": [
+        18736,
+        18740
+      ],
+      "key": "exp3/opt/v4_full_single_speedup",
+      "rendered": "2.13",
+      "value": 2.13,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b192e14dec1c232a6611347f05ce63270631dd754cf9aec9e14d63ae48f12f4a",
+      "context_before": "s active (",
+      "context_after": "$\\times$ f"
+    },
+    {
+      "span": [
+        18774,
+        18776
+      ],
+      "key": "exp2/n_papers",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3df160b6944b951e90e7b3e3d7b432cf801243d7dbcb4b587c8cf8dae09ead0d",
+      "context_before": " the full ",
+      "context_after": "-paper cor"
+    },
+    {
+      "span": [
+        18826,
+        18832
+      ],
+      "key": "exp3/opt/pre_opt_v3_15paper_ms",
+      "rendered": "374.96",
+      "value": 374.959,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b3d7048698d4d351e6ced61906f7ca9490d3ed2db14461d9b61bcc34915ddb85",
+      "context_before": "rops from ",
+      "context_after": "~ms to 89."
+    },
+    {
+      "span": [
+        18839,
+        18844
+      ],
+      "key": "exp3/opt/v4_parity_15paper_ms",
+      "rendered": "89.60",
+      "value": 89.6,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "8bd754611701dd0aa8a15a1b65e76ef6d4d9c7b073c0c83925b390c7468236d2",
+      "context_before": ".96~ms to ",
+      "context_after": "~ms (4.18$"
+    },
+    {
+      "span": [
+        18849,
+        18853
+      ],
+      "key": "exp3/opt/v4_parity_15paper_speedup",
+      "rendered": "4.18",
+      "value": 4.18,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "eb94960f435b6b2833ec352184350826b8ea4e28e355a238f5ead4f332a32910",
+      "context_before": "89.60~ms (",
+      "context_after": "$\\times$ p"
+    },
+    {
+      "span": [
+        18874,
+        18880
+      ],
+      "key": "exp3/opt/v4_full_15paper_ms",
+      "rendered": "127.72",
+      "value": 127.716,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "4d03577f4394cb47427220faa8a8f2d4b862ec4c76b02d5162af445a712f76dd",
+      "context_before": "rity) and ",
+      "context_after": "~ms (2.94$"
+    },
+    {
+      "span": [
+        18885,
+        18889
+      ],
+      "key": "exp3/opt/v4_full_15paper_speedup",
+      "rendered": "2.94",
+      "value": 2.94,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "86aa9a953f3eb284cc215dfabdab82c6e5710ec78e8b40693fc8d67cad1c5164",
+      "context_before": "27.72~ms (",
+      "context_after": "$\\times$ f"
+    },
+    {
+      "span": [
+        18970,
+        18976
+      ],
+      "key": "exp3/scale_5000/speedup",
+      "rendered": "1771.3",
+      "value": 1771.34,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "5ba8178d222dd6be404f7fb50afeb39b62ee8b5fa6938bc1af664a46c2fc034f",
+      "context_before": "s \\textbf{",
+      "context_after": "$\\times$} "
+    },
+    {
+      "span": [
+        19024,
+        19029
+      ],
+      "key": "exp3/scale_5000/indexed_ms",
+      "rendered": "0.601",
+      "value": 0.601,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "fdf03896fd33c3dcd184f745dd4458214abddcbd735575e07796be39af2444d7",
+      "context_before": "and keys (",
+      "context_after": "~ms vs. 10"
+    },
+    {
+      "span": [
+        19037,
+        19043
+      ],
+      "key": "exp3/scale_5000/linear_ms",
+      "rendered": "1065.4",
+      "value": 1065.419,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "985878001fd6944a16c72fd436762120d9dc086d399d688e3a321c65626bf0bd",
+      "context_before": "01~ms vs. ",
+      "context_after": "~ms; 0 equ"
+    },
+    {
+      "span": [
+        19048,
+        19049
+      ],
+      "key": "exp3/scale_5000/mismatches",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b534e48f02e467cf82f53c2d55384fcaad2d6996c32289c18ee29bae61271aac",
+      "context_before": "065.4~ms; ",
+      "context_after": " equivalen"
+    },
+    {
+      "span": [
+        19126,
+        19131
+      ],
+      "key": "exp3/scale_5000/merkle_verify_ms",
+      "rendered": "0.423",
+      "value": 0.423,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "7a5c4a248d612ee2e26df71cdd14fca0a40e89ebfdb27e5ab531751c4a962b7e",
+      "context_before": "king just ",
+      "context_after": "~ms at dep"
+    },
+    {
+      "span": [
+        19144,
+        19146
+      ],
+      "key": "exp3/scale_5000/merkle_depth",
+      "rendered": "13",
+      "value": 13,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "253014553d0a871e21ae8dccbe9be6b82c2420eb8129ca3af1a474f76e1864e9",
+      "context_before": " at depth~",
+      "context_after": ". A 50-pap"
+    },
+    {
+      "span": [
+        19150,
+        19152
+      ],
+      "key": "exp3/workspace/total_papers",
+      "rendered": "50",
+      "value": 50,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "b5ef537e074ad7452b0543c336cf22384937bd3e0ca33b7856c2da068409f0a5",
+      "context_before": "pth~13. A ",
+      "context_after": "-paper rep"
+    },
+    {
+      "span": [
+        19177,
+        19179
+      ],
+      "key": "exp3/workspace/wired_papers",
+      "rendered": "30",
+      "value": 30,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2aac06137b2b64e19fb99d106d21b44765ed4ec5027139155bf006e34d8d1008",
+      "context_before": "ry audit (",
+      "context_after": " wired pas"
+    },
+    {
+      "span": [
+        19195,
+        19197
+      ],
+      "key": "exp3/workspace/unwired_papers",
+      "rendered": "20",
+      "value": 20,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ec0aa8ad89d5aab2c73be8b4ce4553a53f7c7fa93bcd36ee0c93da4a3e987bde",
+      "context_before": " passing, ",
+      "context_after": " unwired d"
+    },
+    {
+      "span": [
+        19226,
+        19231
+      ],
+      "key": "exp3/workspace/audit_ms",
+      "rendered": "41.59",
+      "value": 41.59,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "e74adef15994c9bae37eec7a9c530da424675b24cfe315cdb9110193b6d056c7",
+      "context_before": "nishes in ",
+      "context_after": "~ms.\n\n\\beg"
+    },
+    {
+      "span": [
+        19613,
+        19618
+      ],
+      "key": "exp3/scale_10/linear_ms",
+      "rendered": "0.563",
+      "value": 0.563,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "f2d2ebc3457746df5f6ae06ad9c3a1f08ab425adf473be1c015a78b8450e0507",
+      "context_before": "en keys & ",
+      "context_after": " & 0.055 &"
+    },
+    {
+      "span": [
+        19621,
+        19626
+      ],
+      "key": "exp3/scale_10/indexed_ms",
+      "rendered": "0.055",
+      "value": 0.055,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "e395127c9265933c522854dd1a484e3355cc1217011374a4f0e37748e9326ade",
+      "context_before": "& 0.563 & ",
+      "context_after": " & 10.2$\\t"
+    },
+    {
+      "span": [
+        19629,
+        19633
+      ],
+      "key": "exp3/scale_10/speedup",
+      "rendered": "10.2",
+      "value": 10.25,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "9f6a8f66f0b94c4e535b1a9fc442e1757dfe3edb4519233f90b606e48b6eb8d0",
+      "context_before": "& 0.055 & ",
+      "context_after": "$\\times$ &"
+    },
+    {
+      "span": [
+        19644,
+        19645
+      ],
+      "key": "exp3/scale_10/merkle_depth",
+      "rendered": "4",
+      "value": 4,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "f6b8b4a5d4bcea2a8de648fbf27f07a957e8b3cb072d9976ea7b340651bb1c81",
+      "context_before": "\\times$ & ",
+      "context_after": " & 0.199 \\"
+    },
+    {
+      "span": [
+        19648,
+        19653
+      ],
+      "key": "exp3/scale_10/merkle_verify_ms",
+      "rendered": "0.199",
+      "value": 0.199,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "3b8f87a24a0f3f64d6e1da3e1fd41f68cba58db2914a95cbc527ee21cadbc47b",
+      "context_before": "es$ & 4 & ",
+      "context_after": " \\\\\nFifty "
+    },
+    {
+      "span": [
+        19670,
+        19676
+      ],
+      "key": "exp3/scale_50/linear_ms",
+      "rendered": "12.180",
+      "value": 12.18,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "da8fa0759df50fd0a617dbd09d8dba4208b6b2e3e59df4dfb25e36e7368752b3",
+      "context_before": "ty keys & ",
+      "context_after": " & 0.215 &"
+    },
+    {
+      "span": [
+        19679,
+        19684
+      ],
+      "key": "exp3/scale_50/indexed_ms",
+      "rendered": "0.215",
+      "value": 0.215,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "63abd36151a589af44f4cc59b259f00524fe67d70b998d840b83a7161e9e9d8e",
+      "context_before": " 12.180 & ",
+      "context_after": " & 56.6$\\t"
+    },
+    {
+      "span": [
+        19687,
+        19691
+      ],
+      "key": "exp3/scale_50/speedup",
+      "rendered": "56.6",
+      "value": 56.59,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "2f4f91a3b6355252faf8e890f156c9f61648e3989f108ebbe119c590f11c19d2",
+      "context_before": "& 0.215 & ",
+      "context_after": "$\\times$ &"
+    },
+    {
+      "span": [
+        19702,
+        19703
+      ],
+      "key": "exp3/scale_50/merkle_depth",
+      "rendered": "6",
+      "value": 6,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "5a03b52b90f0c548c043de16f65c131a0701a27b517e502605969ada6950ed27",
+      "context_before": "\\times$ & ",
+      "context_after": " & 0.225 \\"
+    },
+    {
+      "span": [
+        19706,
+        19711
+      ],
+      "key": "exp3/scale_50/merkle_verify_ms",
+      "rendered": "0.225",
+      "value": 0.225,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "93364401f64d6a6e5ffb75110405bd511ff28b16ca54b1c4a9f5f2de0139b4ee",
+      "context_before": "es$ & 6 & ",
+      "context_after": " \\\\\nTwo hu"
+    },
+    {
+      "span": [
+        19734,
+        19740
+      ],
+      "key": "exp3/scale_200/linear_ms",
+      "rendered": "54.910",
+      "value": 54.91,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "f5d78fbdb97a17b2fb0b3bcd3163762c2161b0a5a956e40ba8e5ce3b7bf1c419",
+      "context_before": "ed keys & ",
+      "context_after": " & 0.212 &"
+    },
+    {
+      "span": [
+        19743,
+        19748
+      ],
+      "key": "exp3/scale_200/indexed_ms",
+      "rendered": "0.212",
+      "value": 0.212,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "44890182ed8f4ea573a3eda241c03db075c39476c47828685acf3d083e2b4d1b",
+      "context_before": " 54.910 & ",
+      "context_after": " & 258.5$\\"
+    },
+    {
+      "span": [
+        19751,
+        19756
+      ],
+      "key": "exp3/scale_200/speedup",
+      "rendered": "258.5",
+      "value": 258.54,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "f68b57ab3e240017a1cd31c3013d2969dca0a74c61fa7d7d2ca5328353643552",
+      "context_before": "& 0.212 & ",
+      "context_after": "$\\times$ &"
+    },
+    {
+      "span": [
+        19767,
+        19768
+      ],
+      "key": "exp3/scale_200/merkle_depth",
+      "rendered": "8",
+      "value": 8,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "460799b10d0e4a132801a06c594d8a04c0921f598d1ad92c7c5061f0718e4bc5",
+      "context_before": "\\times$ & ",
+      "context_after": " & 0.258 \\"
+    },
+    {
+      "span": [
+        19771,
+        19776
+      ],
+      "key": "exp3/scale_200/merkle_verify_ms",
+      "rendered": "0.258",
+      "value": 0.258,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "1ff47be42d1c4dd02690bf14e444ba1e49c9bc47c4a3fa68b02140dfecadeb84",
+      "context_before": "es$ & 8 & ",
+      "context_after": " \\\\\nOne th"
+    },
+    {
+      "span": [
+        19800,
+        19807
+      ],
+      "key": "exp3/scale_1000/linear_ms",
+      "rendered": "135.973",
+      "value": 135.973,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "7919082f9c19e2500ccfcb0d09e6711db4e113867455104a07a9d842d12a91aa",
+      "context_before": "nd keys & ",
+      "context_after": " & 0.288 &"
+    },
+    {
+      "span": [
+        19810,
+        19815
+      ],
+      "key": "exp3/scale_1000/indexed_ms",
+      "rendered": "0.288",
+      "value": 0.288,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "5428d30cff21f932587b49b4cbc695674fc71201c2e8f523b63cfb6c895606c2",
+      "context_before": "135.973 & ",
+      "context_after": " & 472.3$\\"
+    },
+    {
+      "span": [
+        19818,
+        19823
+      ],
+      "key": "exp3/scale_1000/speedup",
+      "rendered": "472.3",
+      "value": 472.31,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "463a4014b859e22cb631bde13cb1ae09fb22c6c089007cb12630c40d4579fc55",
+      "context_before": "& 0.288 & ",
+      "context_after": "$\\times$ &"
+    },
+    {
+      "span": [
+        19834,
+        19836
+      ],
+      "key": "exp3/scale_1000/merkle_depth",
+      "rendered": "10",
+      "value": 10,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "c2781bd659fd2ec40bd8f5081a00023a7ba395697c15a1be871c572095801d1d",
+      "context_before": "\\times$ & ",
+      "context_after": " & 0.347 \\"
+    },
+    {
+      "span": [
+        19839,
+        19844
+      ],
+      "key": "exp3/scale_1000/merkle_verify_ms",
+      "rendered": "0.347",
+      "value": 0.347,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "28b1b69fe86124ebe85da042bf3265d3fb435857849ecd6e81dfb531b08f6f2e",
+      "context_before": "s$ & 10 & ",
+      "context_after": " \\\\\n\\textb"
+    },
+    {
+      "span": [
+        19878,
+        19886
+      ],
+      "key": "exp3/scale_5000/linear_ms",
+      "rendered": "1065.419",
+      "value": 1065.419,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "985878001fd6944a16c72fd436762120d9dc086d399d688e3a321c65626bf0bd",
+      "context_before": "d keys} & ",
+      "context_after": " & \\textbf"
+    },
+    {
+      "span": [
+        19897,
+        19902
+      ],
+      "key": "exp3/scale_5000/indexed_ms",
+      "rendered": "0.601",
+      "value": 0.601,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "fdf03896fd33c3dcd184f745dd4458214abddcbd735575e07796be39af2444d7",
+      "context_before": "& \\textbf{",
+      "context_after": "} & \\textb"
+    },
+    {
+      "span": [
+        19914,
+        19920
+      ],
+      "key": "exp3/scale_5000/speedup",
+      "rendered": "1771.3",
+      "value": 1771.34,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "5ba8178d222dd6be404f7fb50afeb39b62ee8b5fa6938bc1af664a46c2fc034f",
+      "context_before": "& \\textbf{",
+      "context_after": "$\\times$} "
+    },
+    {
+      "span": [
+        19932,
+        19934
+      ],
+      "key": "exp3/scale_5000/merkle_depth",
+      "rendered": "13",
+      "value": 13,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "253014553d0a871e21ae8dccbe9be6b82c2420eb8129ca3af1a474f76e1864e9",
+      "context_before": "times$} & ",
+      "context_after": " & \\textbf"
+    },
+    {
+      "span": [
+        19945,
+        19950
+      ],
+      "key": "exp3/scale_5000/merkle_verify_ms",
+      "rendered": "0.423",
+      "value": 0.423,
+      "dtype": "float",
+      "provenance": "REAL_DATA",
+      "entry_hash": "7a5c4a248d612ee2e26df71cdd14fca0a40e89ebfdb27e5ab531751c4a962b7e",
+      "context_before": "& \\textbf{",
+      "context_after": "} \\\\\n\\bott"
+    },
+    {
+      "span": [
+        20279,
+        20285
+      ],
+      "key": "exp4/true_10seed_mean",
+      "rendered": "0.8200",
+      "value": 0.82,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5d75be306cdc06dcd953ce60a37382cda2b270d19dd24da9ec3287eef60eaf9b",
+      "context_before": "true mean ",
+      "context_after": ", Bonferro"
+    },
+    {
+      "span": [
+        20308,
+        20313
+      ],
+      "key": "exp4/bonferroni_alpha",
+      "rendered": "0.025",
+      "value": 0.025,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "b322baad830c563556dc5cd75043a77ebac4ddeb577b64227fb156dda6023d63",
+      "context_before": "$\\alpha = ",
+      "context_after": "$) while b"
+    },
+    {
+      "span": [
+        20339,
+        20340
+      ],
+      "key": "exp4/attacks_blocked",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "44332c83c6ce9591b8fb79db305ef3410970843ef1f000ed6fc0e793420fd034",
+      "context_before": "g \\textbf{",
+      "context_after": "/5} advers"
+    },
+    {
+      "span": [
+        20341,
+        20342
+      ],
+      "key": "exp4/attacks_total",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7696add552dc6b4127f0f996d0ba475be7701c063d1759bf480b1357b81b947d",
+      "context_before": "\\textbf{5/",
+      "context_after": "} adversar"
+    },
+    {
+      "span": [
+        20531,
+        20537
+      ],
+      "key": "exp4/cherry_pick_inflation",
+      "rendered": "0.0083",
+      "value": 0.0083,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9714f9548495e0398c212bdd9d5a195d4ba0a4ac5bfed0dd7c4f218396bc2ed6",
+      "context_before": "ion bias +",
+      "context_after": " from 0.82"
+    },
+    {
+      "span": [
+        20543,
+        20549
+      ],
+      "key": "exp4/true_10seed_mean",
+      "rendered": "0.8200",
+      "value": 0.82,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5d75be306cdc06dcd953ce60a37382cda2b270d19dd24da9ec3287eef60eaf9b",
+      "context_before": "0083 from ",
+      "context_after": " to 0.8283"
+    },
+    {
+      "span": [
+        20553,
+        20559
+      ],
+      "key": "exp4/cherry_top3_mean",
+      "rendered": "0.8283",
+      "value": 0.8283,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "deb6e917e300caea6829dd35b2048868faa500fd76d494ea7429549bbd95ec26",
+      "context_before": "0.8200 to ",
+      "context_after": "), and sil"
+    },
+    {
+      "span": [
+        20725,
+        20727
+      ],
+      "key": "exp5/real_pdf/decompressed_streams",
+      "rendered": "85",
+      "value": 85,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "5ed50435d7b7ba8f5d6121f2327a4424d75b61d339fc270bfef009e4e6fc1ea9",
+      "context_before": "3v1.pdf}, ",
+      "context_after": "/86 FlateD"
+    },
+    {
+      "span": [
+        20728,
+        20730
+      ],
+      "key": "exp5/real_pdf/total_streams",
+      "rendered": "86",
+      "value": 86,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "df5d64107d1affcbd3b9ecdc99a6159b721b08135a9a906d28812b48d4a7c427",
+      "context_before": ".pdf}, 85/",
+      "context_after": " FlateDeco"
+    },
+    {
+      "span": [
+        20752,
+        20757
+      ],
+      "key": "exp5/real_pdf/extracted_chars",
+      "rendered": "59621",
+      "value": 59621,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "31f42ad45a402e0218c01f14c6e17932d572df3abbc7edeea33a7b6044a44f57",
+      "context_before": " streams, ",
+      "context_after": " character"
+    },
+    {
+      "span": [
+        20789,
+        20790
+      ],
+      "key": "exp5/real_pdf/keys_verified",
+      "rendered": "7",
+      "value": 7,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "190faf91d09a9009f4a05577f388b314a2413091bdaadfe6fc5aa84fcba3ee7e",
+      "context_before": "g \\textbf{",
+      "context_after": "/7} headli"
+    },
+    {
+      "span": [
+        20791,
+        20792
+      ],
+      "key": "exp5/real_pdf/keys_checked",
+      "rendered": "7",
+      "value": 7,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "bba21497acecbd3dc1bb6c6404845ec59d09a34948bbfb2fef7fbd67ce559957",
+      "context_before": "\\textbf{7/",
+      "context_after": "} headline"
+    },
+    {
+      "span": [
+        20824,
+        20825
+      ],
+      "key": "exp5/real_pdf/ledger_free_faults",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "6050d536d4c190ee3c387e6d1f5fec97ade75c8b3f26add9f0f7422993f23b9c",
+      "context_before": "h \\textbf{",
+      "context_after": "} ledger-f"
+    },
+    {
+      "span": [
+        20866,
+        20868
+      ],
+      "key": "exp5/forensics/attacks_caught",
+      "rendered": "12",
+      "value": 12,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2c1012d84864706e44224c618d85e37dd9eff7429fe4c367470cc7d988074aa2",
+      "context_before": "s \\textbf{",
+      "context_after": "/12} GRIM/"
+    },
+    {
+      "span": [
+        20869,
+        20871
+      ],
+      "key": "exp5/forensics/attacks_total",
+      "rendered": "12",
+      "value": 12,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "700af20698ad8af65d80635a5401a932538fe7df5ae9d89f8a322cd9fde00e52",
+      "context_before": "textbf{12/",
+      "context_after": "} GRIM/GRI"
+    },
+    {
+      "span": [
+        20931,
+        20932
+      ],
+      "key": "exp5/forensics/benign_fa",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "67d401c6e8eb8fd2c6ea891df1819fe14241ffabb2cc7f6aec9aaeb22f8668cf",
+      "context_before": "acks with ",
+      "context_after": "/8 false a"
+    },
+    {
+      "span": [
+        20933,
+        20934
+      ],
+      "key": "exp5/forensics/benign_total",
+      "rendered": "8",
+      "value": 8,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4365191af2ed79e848f8dbdfd805895752d88f052216ab8144c86033f0a0695f",
+      "context_before": "ks with 0/",
+      "context_after": " false ala"
+    },
+    {
+      "span": [
+        20983,
+        20984
+      ],
+      "key": "exp5/self_discovery/v4_caught_hidden_papers",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "77b16bcdec5289bcf51abc5e3b86cf71ff9569789c30f006561aeca43a2b8f46",
+      "context_before": "covery of ",
+      "context_after": " hidden co"
+    },
+    {
+      "span": [
+        21034,
+        21036
+      ],
+      "key": "exp5/self_discovery/v2_papers_total",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "b608435ef459bb3ff7490ded5173838b4fad61c9c2392abd13c55bb51845cc8a",
+      "context_before": "0 corpus (",
+      "context_after": " papers); "
+    },
+    {
+      "span": [
+        21057,
+        21058
+      ],
+      "key": "exp5/merkle/forgeries_caught",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4e463149f1de7ba88ded05f227831fdd69b98ffc6cf92204d5969d704623c84b",
+      "context_before": "nd blocks ",
+      "context_after": "/3 Merkle "
+    },
+    {
+      "span": [
+        21059,
+        21060
+      ],
+      "key": "exp5/merkle/forgeries_total",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e04ebe7a10f46f49b348e8fc6a262adb176fabcdaf243f244653cd7f07da0521",
+      "context_before": " blocks 3/",
+      "context_after": " Merkle fo"
+    },
+    {
+      "span": [
+        21091,
+        21093
+      ],
+      "key": "exp5/merkle/hidden_keys",
+      "rendered": "30",
+      "value": 30,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6668478aff8cb73cdd5187fc6924197bbdd57d7b8ae848346c3ec00a8791c580",
+      "context_before": "le hiding ",
+      "context_after": "/35 propri"
+    },
+    {
+      "span": [
+        21094,
+        21096
+      ],
+      "key": "exp5/merkle/total_keys",
+      "rendered": "35",
+      "value": 35,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d992b806477e52ecf34a6ccdd49158f28f63d0915b4c73cb607cf2d5f7b42bce",
+      "context_before": "hiding 30/",
+      "context_after": " proprieta"
+    },
+    {
+      "span": [
+        21197,
+        21198
+      ],
+      "key": "exp6/cross_modal/attacks_blocked",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1c4e3fd6c798aba4871d158fd3285bbfcc853e17939c59117e8d78b8afcae15b",
+      "context_before": "ing block ",
+      "context_after": "/3 table--"
+    },
+    {
+      "span": [
+        21199,
+        21200
+      ],
+      "key": "exp6/cross_modal/attacks_total",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d89b86077b7315a88d53780767395c7368156a7bced7fda8591516477dbedd6d",
+      "context_before": "g block 3/",
+      "context_after": " table--pr"
+    },
+    {
+      "span": [
+        21296,
+        21298
+      ],
+      "key": "exp6/autofix/repair_reverified_pass",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "aa3cb9912712abdf944d7ee6d6bc1185bbeb09449af5bf277abc42a6d79510d3",
+      "context_before": "s \\textbf{",
+      "context_after": "/60} (100."
+    },
+    {
+      "span": [
+        21299,
+        21301
+      ],
+      "key": "exp6/autofix/repair_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5caf5551b8efae29e4f623fb685e2bb91326bdce4f95df908e3ae407db08fb88",
+      "context_before": "textbf{60/",
+      "context_after": "} (100.0\\%"
+    },
+    {
+      "span": [
+        21304,
+        21311
+      ],
+      "key": "exp6/autofix/repair_rate",
+      "rendered": "100.0\\%",
+      "value": 1.0,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "8d9bfddcddc3e22463f71ef67fc700aeaaecc5cb2186b0f6cf5652965c184c0e",
+      "context_before": "f{60/60} (",
+      "context_after": ") drifted "
+    },
+    {
+      "span": [
+        21348,
+        21350
+      ],
+      "key": "exp6/autofix/fabrication_safely_rejected",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4bdcbc4448ee8007cf540d86a9bdf20ce518e6036fa1cc607f1f8a87f57ede84",
+      "context_before": " refusing ",
+      "context_after": "/15 unback"
+    },
+    {
+      "span": [
+        21351,
+        21353
+      ],
+      "key": "exp6/autofix/fabrication_trials",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a0a5e0edec55da46ea7f485fe7207228e0e2acf8a96c6506ecd5b56d8918ca44",
+      "context_before": "fusing 15/",
+      "context_after": " unbacked "
+    },
+    {
+      "span": [
+        21381,
+        21382
+      ],
+      "key": "exp6/integrations_passed",
+      "rendered": "4",
+      "value": 4,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d995434f37a66d93164a83d06bec3f2ac3281ae41abdddc52deb4f48f44c8a22",
+      "context_before": "ions; and ",
+      "context_after": "/4 ML trac"
+    },
+    {
+      "span": [
+        21383,
+        21384
+      ],
+      "key": "exp6/integrations_total",
+      "rendered": "4",
+      "value": 4,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9c5505c6498768b8f45c54ec919367c58961ba71a4a73b7b0e08da101d5cc789",
+      "context_before": "ns; and 4/",
+      "context_after": " ML tracke"
+    },
+    {
+      "span": [
+        21625,
+        21631
+      ],
+      "key": "exp7/shrink_0/max_lf_dev",
+      "rendered": "0.0000",
+      "value": 0.0,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0b71064b50386de8397546a75d93a4341dfc21c32077f7e37142a8999b84c6c8",
+      "context_before": "deviation ",
+      "context_after": ", blocked "
+    },
+    {
+      "span": [
+        21685,
+        21689
+      ],
+      "key": "exp7/shrink_10/max_lf_dev",
+      "rendered": "0.10",
+      "value": 0.1,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "cb281f51de88c264e08e6dca970eb422c3aa1bb9ac6403a96027c63877389ab7",
+      "context_before": "eviations ",
+      "context_after": " to 0.40),"
+    },
+    {
+      "span": [
+        21693,
+        21697
+      ],
+      "key": "exp7/shrink_40/max_lf_dev",
+      "rendered": "0.40",
+      "value": 0.4,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "092cf25c3a0a21797956b6dd6b19ef4edd3baf09ae10021fd7b06cb5f5cb3397",
+      "context_before": "s 0.10 to ",
+      "context_after": "), and our"
+    },
+    {
+      "span": [
+        22231,
+        22232
+      ],
+      "key": "exp4/attacks_blocked",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "44332c83c6ce9591b8fb79db305ef3410970843ef1f000ed6fc0e793420fd034",
+      "context_before": "attacks & ",
+      "context_after": "/5 blocked"
+    },
+    {
+      "span": [
+        22233,
+        22234
+      ],
+      "key": "exp4/attacks_total",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "7696add552dc6b4127f0f996d0ba475be7701c063d1759bf480b1357b81b947d",
+      "context_before": "tacks & 5/",
+      "context_after": " blocked \\"
+    },
+    {
+      "span": [
+        22330,
+        22331
+      ],
+      "key": "exp5/real_pdf/keys_verified",
+      "rendered": "7",
+      "value": 7,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "190faf91d09a9009f4a05577f388b314a2413091bdaadfe6fc5aa84fcba3ee7e",
+      "context_before": "eadline & ",
+      "context_after": "/7 verifie"
+    },
+    {
+      "span": [
+        22332,
+        22333
+      ],
+      "key": "exp5/real_pdf/keys_checked",
+      "rendered": "7",
+      "value": 7,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "bba21497acecbd3dc1bb6c6404845ec59d09a34948bbfb2fef7fbd67ce559957",
+      "context_before": "dline & 7/",
+      "context_after": " verified "
+    },
+    {
+      "span": [
+        22344,
+        22345
+      ],
+      "key": "exp5/real_pdf/ledger_free_faults",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "REAL_DATA",
+      "entry_hash": "6050d536d4c190ee3c387e6d1f5fec97ade75c8b3f26add9f0f7422993f23b9c",
+      "context_before": "verified (",
+      "context_after": " FA) \\\\\nEx"
+    },
+    {
+      "span": [
+        22431,
+        22433
+      ],
+      "key": "exp5/forensics/attacks_caught",
+      "rendered": "12",
+      "value": 12,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2c1012d84864706e44224c618d85e37dd9eff7429fe4c367470cc7d988074aa2",
+      "context_before": "$ suite & ",
+      "context_after": "/12 caught"
+    },
+    {
+      "span": [
+        22434,
+        22436
+      ],
+      "key": "exp5/forensics/attacks_total",
+      "rendered": "12",
+      "value": 12,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "700af20698ad8af65d80635a5401a932538fe7df5ae9d89f8a322cd9fde00e52",
+      "context_before": "uite & 12/",
+      "context_after": " caught (0"
+    },
+    {
+      "span": [
+        22445,
+        22446
+      ],
+      "key": "exp5/forensics/benign_fa",
+      "rendered": "0",
+      "value": 0,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "67d401c6e8eb8fd2c6ea891df1819fe14241ffabb2cc7f6aec9aaeb22f8668cf",
+      "context_before": "2 caught (",
+      "context_after": "/8 FA) \\\\\n"
+    },
+    {
+      "span": [
+        22447,
+        22448
+      ],
+      "key": "exp5/forensics/benign_total",
+      "rendered": "8",
+      "value": 8,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4365191af2ed79e848f8dbdfd805895752d88f052216ab8144c86033f0a0695f",
+      "context_before": "caught (0/",
+      "context_after": " FA) \\\\\nEx"
+    },
+    {
+      "span": [
+        22533,
+        22534
+      ],
+      "key": "exp5/merkle/forgeries_caught",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4e463149f1de7ba88ded05f227831fdd69b98ffc6cf92204d5969d704623c84b",
+      "context_before": "istance & ",
+      "context_after": "/3 blocked"
+    },
+    {
+      "span": [
+        22535,
+        22536
+      ],
+      "key": "exp5/merkle/forgeries_total",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e04ebe7a10f46f49b348e8fc6a262adb176fabcdaf243f244653cd7f07da0521",
+      "context_before": "tance & 3/",
+      "context_after": " blocked ("
+    },
+    {
+      "span": [
+        22546,
+        22548
+      ],
+      "key": "exp5/merkle/hidden_keys",
+      "rendered": "30",
+      "value": 30,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6668478aff8cb73cdd5187fc6924197bbdd57d7b8ae848346c3ec00a8791c580",
+      "context_before": " blocked (",
+      "context_after": "/35 hidden"
+    },
+    {
+      "span": [
+        22549,
+        22551
+      ],
+      "key": "exp5/merkle/total_keys",
+      "rendered": "35",
+      "value": 35,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d992b806477e52ecf34a6ccdd49158f28f63d0915b4c73cb607cf2d5f7b42bce",
+      "context_before": "ocked (30/",
+      "context_after": " hidden) \\"
+    },
+    {
+      "span": [
+        22646,
+        22647
+      ],
+      "key": "exp6/cross_modal/attacks_blocked",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "1c4e3fd6c798aba4871d158fd3285bbfcc853e17939c59117e8d78b8afcae15b",
+      "context_before": "ictions & ",
+      "context_after": "/3 blocked"
+    },
+    {
+      "span": [
+        22648,
+        22649
+      ],
+      "key": "exp6/cross_modal/attacks_total",
+      "rendered": "3",
+      "value": 3,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d89b86077b7315a88d53780767395c7368156a7bced7fda8591516477dbedd6d",
+      "context_before": "tions & 3/",
+      "context_after": " blocked \\"
+    },
+    {
+      "span": [
+        22740,
+        22742
+      ],
+      "key": "exp6/autofix/repair_reverified_pass",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "aa3cb9912712abdf944d7ee6d6bc1185bbeb09449af5bf277abc42a6d79510d3",
+      "context_before": "refusal & ",
+      "context_after": "/60 fixed;"
+    },
+    {
+      "span": [
+        22743,
+        22745
+      ],
+      "key": "exp6/autofix/repair_trials",
+      "rendered": "60",
+      "value": 60,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5caf5551b8efae29e4f623fb685e2bb91326bdce4f95df908e3ae407db08fb88",
+      "context_before": "usal & 60/",
+      "context_after": " fixed; 15"
+    },
+    {
+      "span": [
+        22753,
+        22755
+      ],
+      "key": "exp6/autofix/fabrication_safely_rejected",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "4bdcbc4448ee8007cf540d86a9bdf20ce518e6036fa1cc607f1f8a87f57ede84",
+      "context_before": "60 fixed; ",
+      "context_after": "/15 refuse"
+    },
+    {
+      "span": [
+        22756,
+        22758
+      ],
+      "key": "exp6/autofix/fabrication_trials",
+      "rendered": "15",
+      "value": 15,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a0a5e0edec55da46ea7f485fe7207228e0e2acf8a96c6506ecd5b56d8918ca44",
+      "context_before": "fixed; 15/",
+      "context_after": " refused \\"
+    },
+    {
+      "span": [
+        22854,
+        22855
+      ],
+      "key": "exp6/integrations_passed",
+      "rendered": "4",
+      "value": 4,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d995434f37a66d93164a83d06bec3f2ac3281ae41abdddc52deb4f48f44c8a22",
+      "context_before": "ession} & ",
+      "context_after": "/4 passed "
+    },
+    {
+      "span": [
+        22856,
+        22857
+      ],
+      "key": "exp6/integrations_total",
+      "rendered": "4",
+      "value": 4,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9c5505c6498768b8f45c54ec919367c58961ba71a4a73b7b0e08da101d5cc789",
+      "context_before": "sion} & 4/",
+      "context_after": " passed \\\\"
+    }
+  ]
+}

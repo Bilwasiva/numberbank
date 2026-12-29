@@ -1,0 +1,830 @@
+{
+  "schema_version": "3.0",
+  "protocol": "numberbank-merkle-rfc6962-sha256",
+  "ledger_name": "numberbank_v4_master_ledger",
+  "merkle_root": "cdf4235a52238c09f9c211c0767eccb0bd08871f5d771e987f9718618e498d72",
+  "total_leaf_count": 403,
+  "disclosed_count": 14,
+  "hidden_leaf_count": 389,
+  "created_at_utc": "2026-12-29T13:53:48+00:00",
+  "proofs": [
+    {
+      "entry": {
+        "key": "exp2/ablation_pass2_only/f1_integrity",
+        "value": 0.5517,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.009696,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "961c57f681adb98351077424558da311f929576263e89d2790ffad538e2d4ff4"
+      },
+      "leaf_index": 27,
+      "leaf_hash": "cef9cb7b78addb8dba73ea04ecd40029a25786e1aa2f9e1487cfb9097ba27d7a",
+      "path": [
+        {
+          "sibling_hash": "a36b454f6b359b127474b5a3b88dd277e163971196d78d0f02bc708bc464634d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "12d54617ef54a013621934f9044e99a0d626b6d3fd9016f4bb196dc2a00abbfa",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "3d4f8e237ff5da5b8f6bb3b7f2421d174abec4fc3192a1ae869eb512762b6632",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "0ae003583d8b113fdfec1c1fa2b4cf76a4092db45e3f1c5fabfa051c9940022b",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "b97b72a7c6cbd3d46473c2f8c874666802044385907aa0f822b85caf79db0da8",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "c5781e8eb0263bf708f153ea85f967ac42ccd0f4b8d4d3f08b4a1c79f6547110",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "b090e6b8fe7eee3b0add371b62779f4fb0849aaa8f605b1db40ada818e902f42",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d4cf5055b7bb6fe4f7071bdd2f208b0497ceb1d940fe4933a12d847463d5bee7",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/f1_gain_over_v3",
+        "value": 0.1667,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.017079,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true,
+          "description": "Derived: `exp2/numberbank_v4/f1_integrity` - `exp2/numberbank_v3/f1_integrity`",
+          "derived_formula": "`exp2/numberbank_v4/f1_integrity` - `exp2/numberbank_v3/f1_integrity`",
+          "depends_on": [
+            "exp2/numberbank_v3/f1_integrity",
+            "exp2/numberbank_v4/f1_integrity"
+          ]
+        },
+        "entry_hash": "cba3c11affa6deec26db2a18b3345b47eb104a805654511ff80d267a7ba7c213"
+      },
+      "leaf_index": 35,
+      "leaf_hash": "4fbec80d63c1f80bb5a0dacfe20fb02503b6571b0dcb693064e21e2d6d3807a7",
+      "path": [
+        {
+          "sibling_hash": "dac1cf8ce9088934494f549c3f7fd015392d56d76b7091aecf7c8adadc3140f7",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "c35075a8b40cbf24c5479d6c1b01bdf36501fee3fb989da6383f34a1b10fa5db",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a1e7884a2cb563e5ad58bf7ce81e491afac7680af606c0ed31ccda9e3f3c6260",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "c6dcbb862c977427043e27749c7a12af3a54ee15d07322724126420b132ecfb6",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "eb4cce0a0d6b5990f4a87af695d21bc868cad4a51b373ee3e7627cb92ae7e350",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "8d00fb1095aaa4572e3dbf41d982b80858faa63b35c32402887c03bd5528fd16",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "b090e6b8fe7eee3b0add371b62779f4fb0849aaa8f605b1db40ada818e902f42",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d4cf5055b7bb6fe4f7071bdd2f208b0497ceb1d940fe4933a12d847463d5bee7",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v3/f1_integrity",
+        "value": 0.8333,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.012633,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "d6e3ded37177447d7302617050e45c4d13ef84bff82d58990dcc7c48f9d18082"
+      },
+      "leaf_index": 168,
+      "leaf_hash": "3a245f9026d7c62e07f1050c32979f680229bead1d11822698554c105769de11",
+      "path": [
+        {
+          "sibling_hash": "40b48423c00589881c2101e2f4b998c565ef7fd9c7fc6d141fef24ce49bbc33d",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "7a5da62f27c9ee3739f98e1118eb0ca85b923f5d00e9383468477b5523d0ff9c",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "853c278672cb195b89e62ad7813bfe6cba6ecff198a16ede24eecf9b1b4b7803",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "e9d399a292077126a07d9251d24a426df6d6fae474acf78a0482c1042cb34397",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "b013a1703b48f049dbc5ced3f1921447c94a551742428ed9861ced85a388fb70",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "0bb2fa949ffadb17b44be04b8eaf2a397f153cef257d31200aa48d1f7cd04282",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "41d4863e55a73696e7ad63dedd2b8f8decb37cab6a142b6f9a414ab29dc229b5",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "380c9a6afd1af0ba99156b107212ff4d49048855222d67a77507caf04a56d79d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v4/f1_integrity",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.016143,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "1e305b8cda13189b73190a44d1f1982f7f10ab89700f5ea43b86844cbbb5bc78"
+      },
+      "leaf_index": 195,
+      "leaf_hash": "a4148498c2c7c75e9fe3cff8af80849cc22f488061e2acd3f27b84b4352c6505",
+      "path": [
+        {
+          "sibling_hash": "ecc0c0ec9af4e95684fe09acef3b6f921820aac4114d004a077477b72854ffab",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a79c3123206c47d080fbb318ebe292d576fdd4e726903c75b7791ca98efea013",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "e2ee969dd3dbde417c4566e618ef6ab2848ac0c6e580a7a31b03a102ffca5a51",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "66fff8b9c7d49d7cbaed472288f2f6108c4590a4fb15c701eaf5cbbfbf8dd694",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "b4805f766e2fdb8aa2746890847cf9c40da6227e1c074a4441a43c1698ed4c68",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d0008e9b7bed5aa4bcb8dfb716ec656edcbeaf80e24e5b2a197ff80eab6fd49c",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "602d74e273976a4cf5606e2c8c3f628c603319bc3200fcc81f9bb58daa62d30f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "380c9a6afd1af0ba99156b107212ff4d49048855222d67a77507caf04a56d79d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v4/recall",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.015729,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "5d066e50a4bd3a781ecc68612827675bfdfaf3203f43cabdf2141ff0672e31d7"
+      },
+      "leaf_index": 197,
+      "leaf_hash": "dbb72457a82afad539ac40107cb0b226d33e23309687981bae226dafed4bb6b1",
+      "path": [
+        {
+          "sibling_hash": "966f8dab94b63da616e4e7c908b1fbee648917037b970e7d7221a63ce0fbdf6b",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "30b9afaa3eebc31be0c07406b8f19163d4888904270e9cfe70c485331520a592",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "6a44d26f7ca06948cc9bcc91e2f188a768d1baf6bfb940d13b105f8ce41c8d07",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "66fff8b9c7d49d7cbaed472288f2f6108c4590a4fb15c701eaf5cbbfbf8dd694",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "b4805f766e2fdb8aa2746890847cf9c40da6227e1c074a4441a43c1698ed4c68",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d0008e9b7bed5aa4bcb8dfb716ec656edcbeaf80e24e5b2a197ff80eab6fd49c",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "602d74e273976a4cf5606e2c8c3f628c603319bc3200fcc81f9bb58daa62d30f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "380c9a6afd1af0ba99156b107212ff4d49048855222d67a77507caf04a56d79d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v4/specificity",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.016091,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "496c84cc7aa9367331952408591112320d6d6a31bdf7dc96e3a7273d0dfdef0f"
+      },
+      "leaf_index": 198,
+      "leaf_hash": "70ae3fbae5c639390cfd8cbf7242eafd092532b17d2900f1801c534ab1216140",
+      "path": [
+        {
+          "sibling_hash": "10ebc1d120c29fe64caf26b4174774bc57b6b5ce2d8a4722c088b7f989036815",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "961d1836b9fa49ab19d9644ab6b02f1dc48a38058482d287b9083215a8adac03",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "6a44d26f7ca06948cc9bcc91e2f188a768d1baf6bfb940d13b105f8ce41c8d07",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "66fff8b9c7d49d7cbaed472288f2f6108c4590a4fb15c701eaf5cbbfbf8dd694",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "b4805f766e2fdb8aa2746890847cf9c40da6227e1c074a4441a43c1698ed4c68",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d0008e9b7bed5aa4bcb8dfb716ec656edcbeaf80e24e5b2a197ff80eab6fd49c",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "602d74e273976a4cf5606e2c8c3f628c603319bc3200fcc81f9bb58daa62d30f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "380c9a6afd1af0ba99156b107212ff4d49048855222d67a77507caf04a56d79d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v4_forensics_only/f1_integrity",
+        "value": 0.5763,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.014081,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "8eb751032e2677f3d419817d10d5c5b35cc4b33e1b4f3749e994a1b68e1f945d"
+      },
+      "leaf_index": 219,
+      "leaf_hash": "63e35809253ca9941fd2e0f68524c971526517a7e7f4523fbe740888e1b5c66f",
+      "path": [
+        {
+          "sibling_hash": "f231ff9f0e2248fd328ab0e7da08372c53365fde78b75f3d0743b7747601f6fb",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a6e8e870ce4690943113630d982d3102d6b8a76ef81c0a38c4ee2bd2c3818909",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "44d7066efb0c3eea99c13bfca3d04df9dbfdbd848388da01b875c99d6e784811",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "c731812f952c94b27ebcadee63ed8c4cdbe28c3dc4ea6001ddf5fb3c0012623e",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "57e806d94df3d9814da2f946bccf4bc46e8d7ff180190751783f2936c041977b",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d0008e9b7bed5aa4bcb8dfb716ec656edcbeaf80e24e5b2a197ff80eab6fd49c",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "602d74e273976a4cf5606e2c8c3f628c603319bc3200fcc81f9bb58daa62d30f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "380c9a6afd1af0ba99156b107212ff4d49048855222d67a77507caf04a56d79d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d01d5fd01af040fb17638969b752fc9e3ba28485fda9b2faf8e4f3de3a117057",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp3/opt/v4_full_15paper_speedup",
+        "value": 2.94,
+        "dtype": "float",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.017923,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "86aa9a953f3eb284cc215dfabdab82c6e5710ec78e8b40693fc8d67cad1c5164"
+      },
+      "leaf_index": 296,
+      "leaf_hash": "c122bbdcb38bb3cfaff6afd3c75cfe013187d3bb48ef34e6decc7a38893e625a",
+      "path": [
+        {
+          "sibling_hash": "75ad7f70ec8d4412c1f002497c57af32b42b6e6343364009acf00a41700807bb",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "cef5cef193cabe9860377245211d346d7dd1dce0551a0a34d24c701b5ebead1e",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "76c3bad93d7da7c9b6bb5d8e9e94975c1df34016bf0a9c5925f823b95d728d66",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "c687e3ee1de02f299baf7306d4cbe4ff413065fccd4c38df838211795615fdee",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "14b486aefb916485386e0c69bec4805f6a87e77d81a3c97035d055697aa3688a",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "092a27f161274603138a03f2251652e0cd67b4844f20f4087e005efedcd0caf9",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "ab6dccf32f6bf86eefca9db8de5c121833e600dc5e3bb28dba49919545e0e6b2",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp3/opt/v4_full_single_speedup",
+        "value": 2.13,
+        "dtype": "float",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.017629,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "b192e14dec1c232a6611347f05ce63270631dd754cf9aec9e14d63ae48f12f4a"
+      },
+      "leaf_index": 298,
+      "leaf_hash": "ec4f8b1ef38838c4e6a7e3193d53658b13b3bdb3ffd301583aa8e8bdaec3b112",
+      "path": [
+        {
+          "sibling_hash": "f3038715569027a27ff39c17778bd25e4a72e2096bf791b1de5d258e233afa44",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "759225383bfed308e2fc93edf7881dc3c6a87fceedd9edfdd45a17174f08be49",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "76c3bad93d7da7c9b6bb5d8e9e94975c1df34016bf0a9c5925f823b95d728d66",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "c687e3ee1de02f299baf7306d4cbe4ff413065fccd4c38df838211795615fdee",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "14b486aefb916485386e0c69bec4805f6a87e77d81a3c97035d055697aa3688a",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "092a27f161274603138a03f2251652e0cd67b4844f20f4087e005efedcd0caf9",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "ab6dccf32f6bf86eefca9db8de5c121833e600dc5e3bb28dba49919545e0e6b2",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp3/scale_5000/speedup",
+        "value": 1771.34,
+        "dtype": "float",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.020396,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "5ba8178d222dd6be404f7fb50afeb39b62ee8b5fa6938bc1af664a46c2fc034f"
+      },
+      "leaf_index": 342,
+      "leaf_hash": "f79a248fc32aac4f3a2c8d507854f41976598f10b88c50bedc8a74b5ba6e3321",
+      "path": [
+        {
+          "sibling_hash": "c0073d94a55d0672fff397787250e7226312d79bd99f8caf3e8d8756e2605cd9",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "8949e438abb7d3a6cea06bcd7b3dcbe82225b63b7119bc50513606bce28fd6e0",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "91c0bda88e08ff03d2c132655e1fceab3b2d4cddb3f1094558f8ea6703d88ff1",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "bdcdb7816c313cf67888a415d65bc2230eb2926ee27881969e5394bff91eb1c2",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "ac889350954cd070089f61132c6259fbdd334982c725e9a48e1ab91adef6358d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "2dcfe19324e17129c9ff8dfc01c7726b6bb2cedb86aafdf4b9c171b8c0f1d1d8",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "2b9adcd507b71fee22024dfc00be6f64dad0eef189398d91dd5effbe29551047",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp4/attacks_blocked",
+        "value": 5,
+        "dtype": "int",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.021314,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "44332c83c6ce9591b8fb79db305ef3410970843ef1f000ed6fc0e793420fd034"
+      },
+      "leaf_index": 348,
+      "leaf_hash": "102b2def06d9b76c7a63ff12174ac12414f168dbfead35b0e830f408661af64a",
+      "path": [
+        {
+          "sibling_hash": "63f72f53ca4002cdd1ae4ef1c77f948ee320a0a2a574142878d0184bc571a3b0",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "7a66a09ad8974f1e7978220769d3a45828aa63225adf366cc978ecf59fbe42b1",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "fa6c29bdde0d2f6220eafdddae39bb7521341da453731a66abd71d853c5c435e",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "34167b73c3d9ccbdb8fcf2062af4f30c311b845edf281c4856df853f3ee38ff2",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "ac889350954cd070089f61132c6259fbdd334982c725e9a48e1ab91adef6358d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "2dcfe19324e17129c9ff8dfc01c7726b6bb2cedb86aafdf4b9c171b8c0f1d1d8",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "2b9adcd507b71fee22024dfc00be6f64dad0eef189398d91dd5effbe29551047",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp5/forensics/attacks_caught",
+        "value": 12,
+        "dtype": "int",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.022194,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "2c1012d84864706e44224c618d85e37dd9eff7429fe4c367470cc7d988074aa2"
+      },
+      "leaf_index": 356,
+      "leaf_hash": "a837731ed6eb6c491d60d87b2330da9ea3086138ec7dc09d795bf10e3a498af2",
+      "path": [
+        {
+          "sibling_hash": "666744c8f986a4c92005d8deb311cb49da3e9d0ab634fd9c9b1a3d8ef3166f8b",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "c0d0c42b3477f51521f92a619db2dd0901d27dd1e8a6d81a3447fcabcbeed9b7",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d015b6818519fda0d28e63759df85e90c5bda46e291575edf638dbdc049c7349",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d40824b5e970d8a47dd491381857b59f0b9c15f76a31f3553c6ac39f462a209f",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d29975448890383f9cda715c3681fa1d602550bfca3c8e6fd6e6797f8bc0346e",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "abcae5a50e352051de4f3593093d334be7a82f892070e0f171beb8d36e6e4e1e",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "2b9adcd507b71fee22024dfc00be6f64dad0eef189398d91dd5effbe29551047",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp5/real_pdf/keys_verified",
+        "value": 7,
+        "dtype": "int",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.021892,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "190faf91d09a9009f4a05577f388b314a2413091bdaadfe6fc5aa84fcba3ee7e"
+      },
+      "leaf_index": 368,
+      "leaf_hash": "b968326d752babf92eb4451341735abf42f602f94e1809afd437c6909fda3820",
+      "path": [
+        {
+          "sibling_hash": "91287e19febd33056e29b01501ae2fe188ab58ad13cfb9900147a1566b79caeb",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "fbeb4ec58a59e57095f2ea0f4c3dabb854f36c0683188c2111bf29911b15009e",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "55bc63140dc6035c2f1fe78a016d16fc8ad98e7c3685791fb3b2410bfaf5429a",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "8fbec0c6c402f5cfcde554ffcfbc7b4e723a614e8d9c05ad66557e69f7affb30",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "2789771df89d84744dbd9895fa149980b66ab4dff7b7630820e7af11278648d6",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "abcae5a50e352051de4f3593093d334be7a82f892070e0f171beb8d36e6e4e1e",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "2b9adcd507b71fee22024dfc00be6f64dad0eef189398d91dd5effbe29551047",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp6/autofix/repair_rate",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.022822,
+          "recorded_at_utc": "2026-12-29T13:53:48+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "8d9bfddcddc3e22463f71ef67fc700aeaaecc5cb2186b0f6cf5652965c184c0e"
+      },
+      "leaf_index": 377,
+      "leaf_hash": "fcd7f23ab248ed33bce64393b1f7c5835597ca29d0534683c41275ae3d3b0b3f",
+      "path": [
+        {
+          "sibling_hash": "62bbcfda82121fb032399b1740676b79b4be8830e4411a911bb29fe47c4c607b",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "bc63faf529d27a99a3611e0b4f839c7daca37f2940fb78f9db49d867df3a6311",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "47938a43885d6d316f5f5c897c89756d8716340929b956982704733b4645cf4a",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "7b20c52775509fb25661a610740c7a4db6c36ce186a676b489c8696d1f571306",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "2789771df89d84744dbd9895fa149980b66ab4dff7b7630820e7af11278648d6",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "abcae5a50e352051de4f3593093d334be7a82f892070e0f171beb8d36e6e4e1e",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "2b9adcd507b71fee22024dfc00be6f64dad0eef189398d91dd5effbe29551047",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "663994a7b4b2cd68d25418a22f2d9431f214723c63894b43ac700dc656c310e3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4ecf954b498f824e8ae2ae45c6d7d3e115314e377032d7ad16380abddb49f76b",
+          "position": "left"
+        }
+      ]
+    }
+  ]
+}

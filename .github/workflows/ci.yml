@@ -1,4 +1,4 @@
-name: CI — Tests, Demo, Performance, Multi-Format & Self-Gated Paper v2/v3
+name: CI — Tests, Demo, Performance, Forensics & Self-Gated Paper v2/v3/v4
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
         run: numberbank demo --fast --no-color
       - name: Run 13-fault + 7-benign Paper 1 adversarial benchmark
         run: numberbank benchmark examples/benchmark_corpus --seeds 3 --output-ledger /tmp/bench_ledger.json
-      - name: Verify ledgers, Boundary I attestations, Merkle receipt & SVG Lie-Factor figure
+      - name: Verify ledgers, Boundary 0/I/IV/V artifacts & standalone ledger-free forensics
         run: |
           numberbank verify-ledger /tmp/bench_ledger.json
           numberbank verify-ledger paper_v2/experiment_ledger.json
@@ -33,16 +33,23 @@ jobs:
           numberbank verify-attestation paper_v3/attestation.json
           numberbank verify-proof paper_v3/merkle_receipt.json
           numberbank check-figure paper_v3/figures/v3_baseline_comparison.svg --ledger paper_v3/experiment_ledger.json
+          numberbank verify-ledger paper_v4/experiment_ledger.json
+          numberbank verify-prereg paper_v4/prereg.json --ledger paper_v4/experiment_ledger.json --manuscript paper_v4/main.tex
+          numberbank verify-attestation paper_v4/attestation.json
+          numberbank verify-proof paper_v4/merkle_receipt.json
+          numberbank check-figure paper_v4/figures/v4_baseline_comparison.svg --ledger paper_v4/experiment_ledger.json
+          numberbank forensics paper_v4/main.tex
+          numberbank forensics paper_v3/main.tex
       - name: Verify multi-format manuscripts (Quarto, Jupyter, Typst)
         run: |
           numberbank check examples/multiformat/paper.qmd --ledger examples/multiformat/ledger.json --format junit --junit-out /tmp/qmd.xml
           numberbank check examples/multiformat/analysis.ipynb --ledger examples/multiformat/ledger.json
           numberbank check examples/multiformat/paper.typ --ledger examples/multiformat/ledger.json
-      - name: Audit benchmark & v3 workspace repositories (and confirm v3 self-discovery on frozen v2 corpus)
+      - name: Audit benchmark & v3 workspace repositories (and confirm self-discovery on frozen v2 corpus)
         run: |
           numberbank audit-repo examples/benchmark_corpus
           numberbank audit-repo examples/v3_corpus
-          python -c "from numberbank import audit_repository; r = audit_repository('examples/extended_corpus'); assert r.n_wired_blocked == 3, r.format_report(); print('Verified v3.0 self-discovery: 3 real directional contradictions caught in frozen v2 corpus.')"
+          python -c "from numberbank import audit_repository; r = audit_repository('examples/extended_corpus'); assert r.n_wired_blocked == 3, r.format_report(); print('Verified self-discovery: 3 real directional contradictions caught in frozen v2 corpus.')"
       - name: Run LedgerMatcherIndex performance micro-benchmark
         run: numberbank perf --keys 1000 --queries 400
 
@@ -51,6 +58,21 @@ jobs:
     needs: test-matrix
     steps:
       - uses: actions/checkout@v4
+      - name: Self-gate NumberBank v4.0 flagship paper (Boundaries 0–V)
+        uses: ./
+        with:
+          manuscript: paper_v4/main.tex
+          ledger: paper_v4/experiment_ledger.json
+          sourcemap: paper_v4/source_map.json
+          bib: paper_v4/references.bib
+          prereg: paper_v4/prereg.json
+          attestation: paper_v4/attestation.json
+          merkle-receipt: paper_v4/merkle_receipt.json
+          figures-glob: paper_v4/figures/v4_baseline_comparison.svg
+          generate-badge: "true"
+          badge-path: /tmp/paper_v4_badge.json
+          junit-path: /tmp/paper_v4_junit.xml
+          comment-pr: "false"
       - name: Self-gate NumberBank v3 flagship paper (attestation + Merkle receipt + SVG figure)
         uses: ./
         with:

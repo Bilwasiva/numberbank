@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use NumberBank in your research paper or pipeline, please cite the NeurIPS 2026 workshop paper."
 title: "NumberBank: Mechanised Integrity Gates for Machine-Generated Papers"
-version: "3.0.0"
+version: "4.0.0"
 date-released: "2026-12-29"
 url: "https://github.com/Bilwasiva/numberbank"
 repository-code: "https://github.com/Bilwasiva/numberbank"

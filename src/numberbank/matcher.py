@@ -65,14 +65,22 @@ class DriftDiagnosis:
     detail: str
 
 
+from functools import lru_cache
+
+_QUANTUMS: Tuple[Decimal, ...] = tuple(
+    Decimal(1) if d == 0 else Decimal(10) ** (-d) for d in range(16)
+)
+
+
 def round_half_to_even(value: Decimal, decimals: int) -> Decimal:
     """Exact IEEE-754 round-half-to-even to `decimals` decimal places."""
     if decimals < 0:
         raise ValueError("decimals must be >= 0")
-    quantum = Decimal(1) if decimals == 0 else Decimal(10) ** (-decimals)
+    quantum = _QUANTUMS[decimals] if decimals < len(_QUANTUMS) else (Decimal(10) ** (-decimals))
     return value.quantize(quantum, rounding=ROUND_HALF_EVEN)
 
 
+@lru_cache(maxsize=4096)
 def parse_numeric_token(raw: str) -> ParsedNumericToken:
     """Parse a numeric token matching Eq. (2) into exact Decimal components."""
     text = raw.strip()

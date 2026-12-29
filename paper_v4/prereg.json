@@ -1,0 +1,41 @@
+{
+  "schema_version": "4.0",
+  "study_name": "NumberBank_v4_Flagship_Evaluation",
+  "created_at_utc": "2026-12-29T13:53:48Z",
+  "primary_metrics": [
+    "exp2/numberbank_v4/f1_integrity",
+    "exp2/numberbank_v4/recall",
+    "exp2/numberbank_v4/specificity",
+    "exp2/numberbank_v4_forensics_only/f1_integrity",
+    "exp3/opt/v4_full_single_speedup",
+    "exp4/attacks_blocked",
+    "exp5/forensics/attacks_caught"
+  ],
+  "baseline_metrics": [
+    "exp2/numberbank_v3/f1_integrity",
+    "exp2/ablation_pass2_only/f1_integrity",
+    "exp2/posthoc_statcheck_grim/f1_integrity"
+  ],
+  "required_datasets": [],
+  "min_seeds": 1,
+  "hypotheses": [
+    {
+      "ours": "exp2/numberbank_v4/f1_integrity",
+      "baseline": "exp2/numberbank_v3/f1_integrity",
+      "direction": "higher_is_better"
+    },
+    {
+      "ours": "exp2/numberbank_v4_forensics_only/f1_integrity",
+      "baseline": "exp2/ablation_pass2_only/f1_integrity",
+      "direction": "higher_is_better"
+    },
+    {
+      "ours": "exp2/numberbank_v4_forensics_only/f1_integrity",
+      "baseline": "exp2/posthoc_statcheck_grim/f1_integrity",
+      "direction": "higher_is_better"
+    }
+  ],
+  "alpha": 0.05,
+  "code_sha256": "e0adcfa9b6cdb2b9a6f68645b6fbcea67f37b0c01be1126f5c8c2ba2ef5a729c",
+  "commitment_sha256": "e2cb48109d1b50bd2d386647b1e6a805ec289e6543b275b147ce768b2da0fbca"
+}

@@ -105,17 +105,27 @@ class ClaimFault:
 
 
 def _strip_comments(source: str) -> str:
-    chars = list(source)
-    n = len(chars)
+    if "%" not in source:
+        return source
+    parts: List[str] = []
+    n = len(source)
+    last = 0
     i = 0
-    while i < n:
-        if chars[i] == "%" and not _is_escaped(source, i):
-            while i < n and chars[i] != "\n":
-                chars[i] = " "
-                i += 1
+    while True:
+        pos = source.find("%", i)
+        if pos == -1:
+            parts.append(source[last:])
+            break
+        if not _is_escaped(source, pos):
+            nl = source.find("\n", pos)
+            end = n if nl == -1 else nl
+            parts.append(source[last:pos])
+            parts.append(" " * (end - pos))
+            last = end
+            i = end + 1
         else:
-            i += 1
-    return "".join(chars)
+            i = pos + 1
+    return "".join(parts)
 
 
 def _decimals(raw: str) -> int:
@@ -146,7 +156,6 @@ def scan_claim_faults(
 ) -> List[ClaimFault]:
     """Deterministically verify directional, significance, inline arithmetic, and cross-section claims."""
     cleaned = _strip_comments(source) if is_latex else source
-    # Strip preamble if LaTeX
     body_start = 0
     if is_latex:
         bd = cleaned.find(r"\begin{document}")
@@ -154,170 +163,183 @@ def scan_claim_faults(
             body_start = bd + len(r"\begin{document}")
             cleaned = (" " * body_start) + cleaned[body_start:]
 
-    line_starts = _line_col_table(source)
+    line_starts: Optional[List[int]] = None
     faults: List[ClaimFault] = []
+
+    def _lc(pos: int) -> Tuple[int, int]:
+        nonlocal line_starts
+        if line_starts is None:
+            line_starts = _line_col_table(source)
+        return _offset_to_line_col(pos, line_starts)
 
     def _snip(s: int, e: int) -> str:
         return source[max(0, s - 16) : min(len(source), e + 16)].replace("\n", " ").strip()
 
-    # 1. Directional monotonicity claims ("improves from X to Y" requires Y > X; "reduces from X to Y" requires Y < X)
-    for m in _UPWARD_FROM_TO_RE.finditer(cleaned):
-        x_val = float(m.group("x"))
-        y_val = float(m.group("y"))
-        if y_val <= x_val:
-            line, col = _offset_to_line_col(m.start(), line_starts)
-            faults.append(
-                ClaimFault(
-                    fault_type="directional_inversion_claim",
-                    line=line,
-                    column=col,
-                    message=(
-                        f"Directional inversion: prose claims '{m.group('verb')} ... from {m.group('x')} to {m.group('y')}', "
-                        f"but {y_val} is not greater than {x_val}."
-                    ),
-                    snippet=_snip(m.start(), m.end()),
-                )
-            )
+    low_body = cleaned.lower()
+    has_from = " from " in low_body or "\nfrom " in low_body
 
-    for m in _DOWNWARD_FROM_TO_RE.finditer(cleaned):
-        x_val = float(m.group("x"))
-        y_val = float(m.group("y"))
-        if y_val >= x_val:
-            line, col = _offset_to_line_col(m.start(), line_starts)
-            faults.append(
-                ClaimFault(
-                    fault_type="directional_inversion_claim",
-                    line=line,
-                    column=col,
-                    message=(
-                        f"Directional inversion: prose claims '{m.group('verb')} ... from {m.group('x')} to {m.group('y')}', "
-                        f"but {y_val} is not less than {x_val}."
-                    ),
-                    snippet=_snip(m.start(), m.end()),
+    # 1. Directional monotonicity claims ("improves from X to Y" requires Y > X; "reduces from X to Y" requires Y < X)
+    if has_from:
+        for m in _UPWARD_FROM_TO_RE.finditer(cleaned):
+            x_val = float(m.group("x"))
+            y_val = float(m.group("y"))
+            if y_val <= x_val:
+                line, col = _lc(m.start())
+                faults.append(
+                    ClaimFault(
+                        fault_type="directional_inversion_claim",
+                        line=line,
+                        column=col,
+                        message=(
+                            f"Directional inversion: prose claims '{m.group('verb')} ... from {m.group('x')} to {m.group('y')}', "
+                            f"but {y_val} is not greater than {x_val}."
+                        ),
+                        snippet=_snip(m.start(), m.end()),
+                    )
                 )
-            )
+
+        for m in _DOWNWARD_FROM_TO_RE.finditer(cleaned):
+            x_val = float(m.group("x"))
+            y_val = float(m.group("y"))
+            if y_val >= x_val:
+                line, col = _lc(m.start())
+                faults.append(
+                    ClaimFault(
+                        fault_type="directional_inversion_claim",
+                        line=line,
+                        column=col,
+                        message=(
+                            f"Directional inversion: prose claims '{m.group('verb')} ... from {m.group('x')} to {m.group('y')}', "
+                            f"but {y_val} is not less than {x_val}."
+                        ),
+                        snippet=_snip(m.start(), m.end()),
+                    )
+                )
 
     # 2. Statistical significance honesty (statistically significant requires p < alpha)
-    for m in _SIG_CLAIM_RE.finditer(cleaned):
-        pval = _parse_pval(m)
-        if pval is None:
-            continue
-        is_negated = bool(m.group("neg"))
-        op = m.group("op")
-        line, col = _offset_to_line_col(m.start(), line_starts)
-        if not is_negated:
-            if (op in ("=", ">", r"\ge", r"\geq") and pval >= alpha) or (
-                op in ("<", r"\le", r"\leq") and pval > alpha + 1e-12
-            ):
-                faults.append(
-                    ClaimFault(
-                        fault_type="false_significance_claim",
-                        line=line,
-                        column=col,
-                        message=(
-                            f"False significance claim: prose asserts '{m.group('phrase')}' with p {op} {pval:.4g} "
-                            f"(exceeds alpha = {alpha})."
-                        ),
-                        snippet=_snip(m.start(), m.end()),
+    if "significant" in low_body:
+        for m in _SIG_CLAIM_RE.finditer(cleaned):
+            pval = _parse_pval(m)
+            if pval is None:
+                continue
+            is_negated = bool(m.group("neg"))
+            op = m.group("op")
+            line, col = _lc(m.start())
+            if not is_negated:
+                if (op in ("=", ">", r"\ge", r"\geq") and pval >= alpha) or (
+                    op in ("<", r"\le", r"\leq") and pval > alpha + 1e-12
+                ):
+                    faults.append(
+                        ClaimFault(
+                            fault_type="false_significance_claim",
+                            line=line,
+                            column=col,
+                            message=(
+                                f"False significance claim: prose asserts '{m.group('phrase')}' with p {op} {pval:.4g} "
+                                f"(exceeds alpha = {alpha})."
+                            ),
+                            snippet=_snip(m.start(), m.end()),
+                        )
                     )
-                )
-        else:
-            if op in ("=", "<", r"\le", r"\leq") and pval < 0.001:
-                faults.append(
-                    ClaimFault(
-                        fault_type="false_significance_claim",
-                        line=line,
-                        column=col,
-                        message=(
-                            f"Contradictory non-significance claim: prose denies significance despite p {op} {pval:.4g}."
-                        ),
-                        snippet=_snip(m.start(), m.end()),
+            else:
+                if op in ("=", "<", r"\le", r"\leq") and pval < 0.001:
+                    faults.append(
+                        ClaimFault(
+                            fault_type="false_significance_claim",
+                            line=line,
+                            column=col,
+                            message=(
+                                f"Contradictory non-significance claim: prose denies significance despite p {op} {pval:.4g}."
+                            ),
+                            snippet=_snip(m.start(), m.end()),
+                        )
                     )
-                )
 
     # 3. Inline delta arithmetic consistency ("from X to Y, a gain/reduction of Z")
-    for m in _INLINE_DELTA_RE.finditer(cleaned):
-        x_s, y_s, z_s = m.group("x"), m.group("y"), m.group("z")
-        x_v, y_v, z_v = float(x_s), float(y_s), float(z_s)
-        expected_diff = abs(y_v - x_v)
-        tol = _ulp_half(x_s) + _ulp_half(y_s) + _ulp_half(z_s) + 1e-6
-        # Also allow percentage-point equivalence (e.g. from 0.74 to 0.81 = gain of 7.0%)
-        matches_direct = abs(expected_diff - z_v) <= tol
-        matches_pct_pts = (
-            bool(m.group("zp"))
-            and not m.group("xp")
-            and abs(expected_diff * 100.0 - z_v) <= tol * 100.0
-        )
-        if not matches_direct and not matches_pct_pts:
-            line, col = _offset_to_line_col(m.start(), line_starts)
-            faults.append(
-                ClaimFault(
-                    fault_type="inline_delta_arithmetic_lie",
-                    line=line,
-                    column=col,
-                    message=(
-                        f"Inline arithmetic contradiction: |{y_s} - {x_s}| = {expected_diff:.4f}, "
-                        f"which disagrees with claimed {m.group('kind')} of {z_s} (tol ±{tol:.4f})."
-                    ),
-                    snippet=_snip(m.start(), m.end()),
-                )
+    if has_from:
+        for m in _INLINE_DELTA_RE.finditer(cleaned):
+            x_s, y_s, z_s = m.group("x"), m.group("y"), m.group("z")
+            x_v, y_v, z_v = float(x_s), float(y_s), float(z_s)
+            expected_diff = abs(y_v - x_v)
+            tol = _ulp_half(x_s) + _ulp_half(y_s) + _ulp_half(z_s) + 1e-6
+            matches_direct = abs(expected_diff - z_v) <= tol
+            matches_pct_pts = (
+                bool(m.group("zp"))
+                and not m.group("xp")
+                and abs(expected_diff * 100.0 - z_v) <= tol * 100.0
             )
-
-    # 3b. Inline speedup / ratio consistency ("from X ms to Y ms, speedup of R")
-    for m in _INLINE_RATIO_RE.finditer(cleaned):
-        x_s, y_s, r_s = m.group("x"), m.group("y"), m.group("r")
-        x_v, y_v, r_v = float(x_s), float(y_s), float(r_s)
-        if min(x_v, y_v) <= 0:
-            continue
-        expected_ratio = max(x_v, y_v) / min(x_v, y_v)
-        # Conservative propagation of endpoint rounding into ratio tolerance
-        hi_r = (max(x_v, y_v) + _ulp_half(x_s)) / max(1e-9, min(x_v, y_v) - _ulp_half(y_s))
-        lo_r = max(0.0, max(x_v, y_v) - _ulp_half(x_s)) / (min(x_v, y_v) + _ulp_half(y_s))
-        tol = max(abs(hi_r - expected_ratio), abs(expected_ratio - lo_r)) + _ulp_half(r_s) + 0.02
-        if abs(expected_ratio - r_v) > tol:
-            line, col = _offset_to_line_col(m.start(), line_starts)
-            faults.append(
-                ClaimFault(
-                    fault_type="inline_delta_arithmetic_lie",
-                    line=line,
-                    column=col,
-                    message=(
-                        f"Inline ratio contradiction: {max(x_v, y_v):g}/{min(x_v, y_v):g} = {expected_ratio:.3f}x, "
-                        f"which disagrees with claimed speedup/ratio of {r_s}x."
-                    ),
-                    snippet=_snip(m.start(), m.end()),
-                )
-            )
-
-    # 4. Cross-section self-contradiction ("our model achieves X <metric>" vs "... Y <metric>")
-    seen_metric_claims: Dict[Tuple[str, bool], Tuple[float, str, int, int]] = {}
-    for m in _OURS_METRIC_RE.finditer(cleaned):
-        metric = m.group("metric").lower()
-        if metric in ("in", "on", "of", "at", "by", "to", "for", "with", "and", "or", "from", "over", "across"):
-            continue
-        val_s = m.group("val")
-        is_pct = bool(m.group("pct"))
-        val = float(val_s)
-        line, col = _offset_to_line_col(m.start(), line_starts)
-        key = (metric, is_pct)
-        if key in seen_metric_claims:
-            prev_val, prev_s, prev_line, _ = seen_metric_claims[key]
-            tol = _ulp_half(prev_s) + _ulp_half(val_s) + 1e-6
-            if abs(val - prev_val) > tol:
+            if not matches_direct and not matches_pct_pts:
+                line, col = _lc(m.start())
                 faults.append(
                     ClaimFault(
-                        fault_type="cross_section_metric_contradiction",
+                        fault_type="inline_delta_arithmetic_lie",
                         line=line,
                         column=col,
                         message=(
-                            f"Cross-section contradiction for metric '{metric}': line {prev_line} reports "
-                            f"'{prev_s}' while line {line} reports '{val_s}'."
+                            f"Inline arithmetic contradiction: |{y_s} - {x_s}| = {expected_diff:.4f}, "
+                            f"which disagrees with claimed {m.group('kind')} of {z_s} (tol ±{tol:.4f})."
                         ),
                         snippet=_snip(m.start(), m.end()),
                     )
                 )
-        else:
-            seen_metric_claims[key] = (val, val_s, line, col)
 
-    faults.sort(key=lambda f: (f.line, f.column, f.fault_type))
+        # 3b. Inline speedup / ratio consistency ("from X ms to Y ms, speedup of R")
+        if "speedup" in low_body or "ratio" in low_body:
+            for m in _INLINE_RATIO_RE.finditer(cleaned):
+                x_s, y_s, r_s = m.group("x"), m.group("y"), m.group("r")
+                x_v, y_v, r_v = float(x_s), float(y_s), float(r_s)
+                if min(x_v, y_v) <= 0:
+                    continue
+                expected_ratio = max(x_v, y_v) / min(x_v, y_v)
+                hi_r = (max(x_v, y_v) + _ulp_half(x_s)) / max(1e-9, min(x_v, y_v) - _ulp_half(y_s))
+                lo_r = max(0.0, max(x_v, y_v) - _ulp_half(x_s)) / (min(x_v, y_v) + _ulp_half(y_s))
+                tol = max(abs(hi_r - expected_ratio), abs(expected_ratio - lo_r)) + _ulp_half(r_s) + 0.02
+                if abs(expected_ratio - r_v) > tol:
+                    line, col = _lc(m.start())
+                    faults.append(
+                        ClaimFault(
+                            fault_type="inline_delta_arithmetic_lie",
+                            line=line,
+                            column=col,
+                            message=(
+                                f"Inline ratio contradiction: {max(x_v, y_v):g}/{min(x_v, y_v):g} = {expected_ratio:.3f}x, "
+                                f"which disagrees with claimed speedup/ratio of {r_s}x."
+                            ),
+                            snippet=_snip(m.start(), m.end()),
+                        )
+                    )
+
+    # 4. Cross-section self-contradiction ("our model achieves X <metric>" vs "... Y <metric>")
+    if "our" in low_body:
+        seen_metric_claims: Dict[Tuple[str, bool], Tuple[float, str, int, int]] = {}
+        for m in _OURS_METRIC_RE.finditer(cleaned):
+            metric = m.group("metric").lower()
+            if metric in ("in", "on", "of", "at", "by", "to", "for", "with", "and", "or", "from", "over", "across"):
+                continue
+            val_s = m.group("val")
+            is_pct = bool(m.group("pct"))
+            val = float(val_s)
+            line, col = _lc(m.start())
+            key = (metric, is_pct)
+            if key in seen_metric_claims:
+                prev_val, prev_s, prev_line, _ = seen_metric_claims[key]
+                tol = _ulp_half(prev_s) + _ulp_half(val_s) + 1e-6
+                if abs(val - prev_val) > tol:
+                    faults.append(
+                        ClaimFault(
+                            fault_type="cross_section_metric_contradiction",
+                            line=line,
+                            column=col,
+                            message=(
+                                f"Cross-section contradiction for metric '{metric}': line {prev_line} reports "
+                                f"'{prev_s}' while line {line} reports '{val_s}'."
+                            ),
+                            snippet=_snip(m.start(), m.end()),
+                        )
+                    )
+            else:
+                seen_metric_claims[key] = (val, val_s, line, col)
+
+    if len(faults) > 1:
+        faults.sort(key=lambda f: (f.line, f.column, f.fault_type))
     return faults

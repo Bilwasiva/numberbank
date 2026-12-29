@@ -144,6 +144,26 @@ def detect_llm_env_vars(env: Optional[Dict[str, str]] = None) -> List[str]:
     return found
 
 
+_STATIC_RUNTIME_CACHE: Optional[Tuple[str, str, Dict[str, str]]] = None
+
+
+def _get_static_runtime_info() -> Tuple[str, str, Dict[str, str]]:
+    global _STATIC_RUNTIME_CACHE
+    if _STATIC_RUNTIME_CACHE is None:
+        libraries: Dict[str, str] = {}
+        for pkg in ("numpy", "scipy", "scikit-learn", "torch"):
+            try:
+                libraries[pkg] = importlib.metadata.version(pkg)
+            except importlib.metadata.PackageNotFoundError:
+                pass
+        _STATIC_RUNTIME_CACHE = (
+            platform.python_version(),
+            platform.platform(),
+            libraries,
+        )
+    return _STATIC_RUNTIME_CACHE
+
+
 def capture_runtime_metadata(
     *,
     started_monotonic: Optional[float] = None,
@@ -152,12 +172,7 @@ def capture_runtime_metadata(
     extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Capture runtime telemetry record eta_m (platform, libraries, wall-clock)."""
-    libraries: Dict[str, str] = {}
-    for pkg in ("numpy", "scipy", "scikit-learn", "torch"):
-        try:
-            libraries[pkg] = importlib.metadata.version(pkg)
-        except importlib.metadata.PackageNotFoundError:
-            pass
+    py_ver, plat_str, libraries = _get_static_runtime_info()
 
     wall_clock_sec = (
         round(max(0.0, time.monotonic() - started_monotonic), 6)
@@ -165,9 +180,9 @@ def capture_runtime_metadata(
         else 0.0
     )
     meta: Dict[str, Any] = {
-        "python": platform.python_version(),
-        "platform": platform.platform(),
-        "libraries": libraries,
+        "python": py_ver,
+        "platform": plat_str,
+        "libraries": dict(libraries),
         "wall_clock_sec": wall_clock_sec,
         "recorded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "llm_env_isolated": len(detect_llm_env_vars()) == 0,
@@ -383,7 +398,8 @@ class Ledger:
             metadata=meta,
         )
         self._entries[key] = entry
-        self._recorded_digest = self.digest()
+        self._cached_digest = None
+        self._recorded_digest = None
         return entry
 
     def record_repeated(
@@ -535,7 +551,13 @@ class Ledger:
 
     def digest(self) -> str:
         """Return canonical SHA-256 root digest of all entries in this ledger."""
-        return _compute_ledger_digest(self._entries)
+        cached = self.__dict__.get("_cached_digest")
+        if cached is not None and self.__dict__.get("_cached_digest_len") == len(self._entries):
+            return cached
+        val = _compute_ledger_digest(self._entries)
+        self._cached_digest = val
+        self._cached_digest_len = len(self._entries)
+        return val
 
     def verify_integrity(self) -> IntegrityReport:
         """Verify entry-level SHA-256 hashes, derived formula consistency, and root digest."""
@@ -546,7 +568,9 @@ class Ledger:
             if not entry.is_hash_valid():
                 tampered.append(k)
         derived_errors = verify_derived_entries(self)
-        computed = self.digest()
+        computed = _compute_ledger_digest(self._entries)
+        self._cached_digest = computed
+        self._cached_digest_len = len(self._entries)
         digest_mismatch = (
             self._recorded_digest is not None and self._recorded_digest != computed
         )

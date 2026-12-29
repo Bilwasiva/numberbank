@@ -373,6 +373,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         check_security=not args.no_security,
         check_claims=not args.no_claims,
         check_figures=not args.no_figures,
+        check_tables=not getattr(args, "no_tables", False),
+        check_forensics=not getattr(args, "no_forensics", False),
+        check_cross_modal=not getattr(args, "no_cross_modal", False),
         extra_exempt_commands=extra_exempt,
     )
     multi = gate_project(
@@ -384,6 +387,21 @@ def cmd_check(args: argparse.Namespace) -> int:
         recursive=recursive,
         structural_only=args.structural_only,
     )
+
+    prereg_failed = False
+    prereg_rep = None
+    if getattr(args, "prereg", None):
+        from numberbank.preregister import verify_preregistration
+
+        ms_text = Path(manuscript).read_text(encoding="utf-8", errors="replace") if Path(manuscript).is_file() else None
+        prereg_rep = verify_preregistration(
+            args.prereg,
+            ledger,
+            manuscript_source=ms_text,
+            run_log_path=getattr(args, "run_log", None),
+            d_min=d_min,
+        )
+        prereg_failed = prereg_rep.blocks
 
     if badge_path:
         multi.badge().save(badge_path)
@@ -399,9 +417,14 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     # Preserve single-file JSON schema cleanly when gating 1 file with no missing includes
     single_rep = multi.files[0] if (len(multi.files) == 1 and not multi.missing_includes) else None
+    overall_passed = multi.passed and (not prereg_failed)
 
     if args.format == "json":
         payload = single_rep.to_dict() if single_rep is not None else multi.to_dict()
+        if prereg_rep is not None:
+            payload["preregistration"] = prereg_rep.to_dict()
+            if prereg_failed:
+                payload["status"] = "BLOCKED"
         print(json.dumps(payload, indent=2))
     elif args.format == "sarif":
         print(json.dumps(multi.to_sarif(), indent=2))
@@ -418,7 +441,7 @@ def cmd_check(args: argparse.Namespace) -> int:
                 fh.write(md + "\n")
         print(md)
     else:
-        status = "PASS (Ledger-Verified)" if multi.passed else "BLOCKED (Integrity Gate Failed)"
+        status = "PASS (Ledger-Verified)" if overall_passed else "BLOCKED (Integrity Gate Failed)"
         print(f"NumberBank Gate: {status}")
         print(f"  Manuscript:         {multi.root_manuscript} ({len(multi.files)} file(s))")
         print(f"  Numerals gated:     {multi.numerals_gated}")
@@ -427,6 +450,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"  Security faults:    {multi.security_fault_count}")
         print(f"  Claim faults:       {multi.claim_fault_count}")
         print(f"  Figure faults:      {multi.figure_fault_count}")
+        print(f"  Table algebra:      {multi.table_fault_count}")
+        print(f"  Forensic faults:    {multi.forensic_fault_count}")
+        print(f"  Cross-modal faults: {multi.cross_modal_fault_count}")
         print(f"  Ledger SHA-256:     {multi.ledger_sha256[:16]}...")
         for src, tgt in multi.missing_includes:
             print(f"  [INCLUDE]  {src}: included LaTeX file '{tgt}' not found.")
@@ -456,10 +482,27 @@ def cmd_check(args: argparse.Namespace) -> int:
                     f"  [FIGURE]   {ff.source_path}:{ff.line} "
                     f"({ff.fault_type}) — {ff.message}"
                 )
+            for tf in rep.table_faults:
+                print(
+                    f"  [TABLE]    {rep.manuscript_path}:{tf.line}:{tf.column} "
+                    f"({tf.fault_type}) — {tf.message}"
+                )
+            for fr in rep.forensic_faults:
+                print(
+                    f"  [FORENSIC] {rep.manuscript_path}:{fr.line}:{fr.column} "
+                    f"({fr.fault_type}) — {fr.message}"
+                )
+            for xm in rep.cross_modal_faults:
+                print(
+                    f"  [X-MODAL]  {rep.manuscript_path}:{xm.line}:{xm.column} "
+                    f"({xm.fault_type}) — {xm.message}"
+                )
             for mk in rep.missing_macro_keys:
                 print(f"  [MACRO]    {rep.manuscript_path}: Missing ledger key \\nb{{{mk}}}")
+        if prereg_rep is not None:
+            print(prereg_rep.format_report())
 
-    return 0 if multi.passed else 1
+    return 0 if overall_passed else 1
 
 
 def cmd_watch(args: argparse.Namespace) -> int:
@@ -1160,6 +1203,196 @@ def cmd_compare_v3(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_preregister(args: argparse.Namespace) -> int:
+    """Create a tamper-evident Boundary 0 cryptographic preregistration plan (prereg.json)."""
+    from numberbank.preregister import create_preregistration
+
+    primary = [k.strip() for k in args.metrics.split(",") if k.strip()]
+    baselines = [k.strip() for k in args.baselines.split(",") if k.strip()] if args.baselines else []
+    datasets = [d.strip() for d in args.datasets.split(",") if d.strip()] if args.datasets else []
+    hyps: List[Dict[str, str]] = []
+    for h_spec in args.hypothesis or []:
+        parts = [x.strip() for x in h_spec.split(":")]
+        if len(parts) < 2:
+            print(
+                f"ERROR: Invalid --hypothesis {h_spec!r}. Use 'ours_key:baseline_key[:higher_is_better|lower_is_better]'.",
+                file=sys.stderr,
+            )
+            return 2
+        hyps.append(
+            {
+                "ours": parts[0],
+                "baseline": parts[1],
+                "direction": parts[2] if len(parts) >= 3 else "higher_is_better",
+            }
+        )
+
+    plan = create_preregistration(
+        args.study_name,
+        primary_metrics=primary,
+        baseline_metrics=baselines,
+        required_datasets=datasets,
+        min_seeds=args.min_seeds,
+        hypotheses=hyps,
+        alpha=args.alpha,
+        script_path=args.script,
+        output_path=args.output,
+    )
+    if args.json:
+        print(json.dumps(plan.to_dict(), indent=2))
+    else:
+        print(f"Created Boundary 0 Preregistration Plan -> {args.output}")
+        print(f"  Study:              {plan.study_name}")
+        print(f"  Primary metrics:    {len(plan.primary_metrics)} ({', '.join(plan.primary_metrics)})")
+        print(f"  Min seeds (K_min):  {plan.min_seeds}")
+        print(f"  Hypotheses:         {len(plan.hypotheses)}")
+        print(f"  Commitment SHA-256: {plan.commitment_sha256}")
+    return 0
+
+
+def cmd_verify_prereg(args: argparse.Namespace) -> int:
+    """Verify ledger, optional run_log.jsonl, and optional manuscript against Boundary 0 prereg.json."""
+    from numberbank.preregister import verify_preregistration
+
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        ms_text = (
+            Path(args.manuscript).read_text(encoding="utf-8", errors="replace")
+            if args.manuscript
+            else None
+        )
+        report = verify_preregistration(
+            args.prereg,
+            ledger,
+            manuscript_source=ms_text,
+            run_log_path=args.run_log,
+            d_min=args.d_min,
+        )
+    except (FileNotFoundError, LedgerIntegrityError, ValueError, KeyError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(report.format_report())
+    return 0 if report.passed else 1
+
+
+def cmd_forensics(args: argparse.Namespace) -> int:
+    """Standalone ledger-free forensic audit on ANY .tex, .md, or compiled .pdf paper."""
+    from numberbank.forensics import audit_ledger_free
+    from numberbank.pdf_audit import extract_pdf_text
+
+    target = Path(args.target)
+    if not target.is_file():
+        print(f"ERROR: File not found: {target}", file=sys.stderr)
+        return 2
+    if target.suffix.lower() == ".pdf":
+        ext = extract_pdf_text(target)
+        source = ext.text
+        is_latex = False
+    else:
+        source = target.read_text(encoding="utf-8", errors="replace")
+        is_latex = target.suffix.lower() in (".tex", ".ltx")
+
+    report = audit_ledger_free(source, source_path=str(target), is_latex=is_latex, alpha=args.alpha)
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(report.format_report())
+    return 0 if report.passed else 1
+
+
+def cmd_check_rebuttal(args: argparse.Namespace) -> int:
+    """Audit a companion rebuttal/appendix/slides document against the main paper ledger."""
+    from numberbank.cross_modal import audit_companion_document, scan_cross_modal_faults
+
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        reb_rep = audit_companion_document(args.companion, ledger, d_min=args.d_min)
+        xm_rep = None
+        if args.tex:
+            tex_src = Path(args.tex).read_text(encoding="utf-8", errors="replace")
+            xm_rep = scan_cross_modal_faults(tex_src)
+    except (FileNotFoundError, LedgerIntegrityError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    passed = reb_rep.passed and (xm_rep.passed if xm_rep is not None else True)
+    if args.json:
+        payload: Dict[str, Any] = {"companion": reb_rep.to_dict(), "status": "PASS" if passed else "BLOCKED"}
+        if xm_rep is not None:
+            payload["manuscript_cross_modal"] = xm_rep.to_dict()
+        print(json.dumps(payload, indent=2))
+    else:
+        verdict = "PASS (Rebuttal Ledger-Verified)" if passed else "BLOCKED (Cross-Modal / Rebuttal Fault)"
+        print(f"NumberBank Companion & Cross-Modal Audit: {verdict}")
+        print(f"  Companion doc:      {args.companion}")
+        print(f"  Numerals checked:   {reb_rep.prose_claims} ({reb_rep.verified_links} verified)")
+        print(f"  Companion faults:   {len(reb_rep.faults)}")
+        for f in reb_rep.faults:
+            print(f"  [REBUTTAL] {f.line}:{f.column} ({f.fault_type}) — {f.message}")
+        if xm_rep is not None:
+            print(f"  Table-Prose faults: {len(xm_rep.faults)}")
+            for f in xm_rep.faults:
+                print(f"  [X-MODAL]  {f.line}:{f.column} ({f.fault_type}) — {f.message}")
+    return 0 if passed else 1
+
+
+def cmd_compare_v4(args: argparse.Namespace) -> int:
+    """Run the 10-system v4.0 head-to-head benchmark (42 fault classes x 15 benign controls)."""
+    from numberbank.benchmark_v4 import V4_BASELINE_META, run_v4_head_to_head_suite
+    from numberbank.plots import render_baseline_comparison_svg, render_fault_heatmap_svg
+
+    try:
+        report = run_v4_head_to_head_suite(args.corpus, d_min=args.d_min)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.svg_out:
+        out_dir = Path(args.svg_out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        bar_rows = [
+            {
+                "label": report.scores[bid].label,
+                "detection_rate": report.scores[bid].detection_rate,
+                "detection_ci": (
+                    report.scores[bid].detection_ci.lower,
+                    report.scores[bid].detection_ci.upper,
+                ),
+                "specificity": report.scores[bid].specificity,
+                "specificity_ci": (
+                    report.scores[bid].specificity_ci.lower,
+                    report.scores[bid].specificity_ci.upper,
+                ),
+            }
+            for bid, _ in V4_BASELINE_META
+        ]
+        render_baseline_comparison_svg(
+            bar_rows,
+            title="NumberBank v4.0 vs. 9 Verification Paradigms (42 Faults x 15 Benign)",
+            output_path=out_dir / "v4_baseline_comparison.svg",
+        )
+        fnames, blabels, matrix = report.heatmap_matrix()
+        render_fault_heatmap_svg(
+            fnames,
+            blabels,
+            matrix,
+            title="Per-Fault Detection Rate Across 42 Adversarial Classes (v4.0)",
+            output_path=out_dir / "v4_fault_heatmap.svg",
+        )
+
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        print(report.format_report())
+        if args.svg_out:
+            print(f"Saved v4.0 publication SVG figures -> {args.svg_out}")
+    return 0
+
+
 def cmd_version(_args: argparse.Namespace) -> int:
     from numberbank import __version__
 
@@ -1173,7 +1406,7 @@ def cmd_version(_args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="numberbank",
-        description="NumberBank v3.0: Cryptographic, Semantic & Visual Integrity Gate for Scientific Papers.",
+        description="NumberBank v4.0: Six-Boundary Cryptographic, Forensic, Algebraic & Cross-Modal Integrity Gate.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1254,6 +1487,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk.add_argument("--no-security", action="store_true", help="Disable Boundary II security evasion checks.")
     p_chk.add_argument("--no-claims", action="store_true", help="Disable deterministic semantic claim verification.")
     p_chk.add_argument("--no-figures", action="store_true", help="Disable PGFPlots figure coordinate & axis checks.")
+    p_chk.add_argument("--no-tables", action="store_true", help="Disable LaTeX table algebra & bolding checks.")
+    p_chk.add_argument("--no-forensics", action="store_true", help="Disable GRIM/GRIMMER/SPRITE & exact statcheck forensics.")
+    p_chk.add_argument("--no-cross-modal", action="store_true", help="Disable cross-modal table-vs-prose verification.")
+    p_chk.add_argument("--prereg", default=None, help="Optional Boundary 0 prereg.json plan to enforce.")
+    p_chk.add_argument("--run-log", default=None, help="Optional hash-chained run_log.jsonl for --prereg.")
     p_chk.add_argument("--structural-only", action="store_true")
     p_chk.add_argument("--no-verify-ledger", action="store_true")
     p_chk.add_argument("--format", default="text", choices=["text", "json", "github", "sarif", "junit"])
@@ -1416,6 +1654,51 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp3.add_argument("--svg-out", default=None, help="Optional directory for publication SVG figures.")
     p_cmp3.add_argument("--json", action="store_true")
     p_cmp3.set_defaults(func=cmd_compare_v3)
+
+    p_cmp4 = sub.add_parser("compare-v4", help="Run 10-system v4.0 head-to-head benchmark (42 faults x 15 benign controls).")
+    p_cmp4.add_argument("corpus", help="Corpus directory (e.g. examples/v3_corpus).")
+    p_cmp4.add_argument("--d-min", type=int, default=1)
+    p_cmp4.add_argument("--svg-out", default=None, help="Optional directory for publication SVG figures.")
+    p_cmp4.add_argument("--json", action="store_true")
+    p_cmp4.set_defaults(func=cmd_compare_v4)
+
+    p_pre = sub.add_parser("preregister", help="Create a tamper-evident Boundary 0 cryptographic preregistration plan.")
+    p_pre.add_argument("study_name", help="Study identifier (e.g. neurips2026_study).")
+    p_pre.add_argument("--metrics", required=True, help="Comma-separated primary ledger keys to lock.")
+    p_pre.add_argument("--baselines", default="", help="Comma-separated baseline ledger keys to lock.")
+    p_pre.add_argument("--datasets", default="", help="Comma-separated required dataset prefixes.")
+    p_pre.add_argument("--min-seeds", type=int, default=3, help="Minimum seeds K_min per primary metric (default: 3).")
+    p_pre.add_argument("--hypothesis", action="append", default=None, help="Directional hypothesis 'ours:baseline[:higher_is_better|lower_is_better]'.")
+    p_pre.add_argument("--alpha", type=float, default=0.05, help="Family-wise significance threshold (default: 0.05).")
+    p_pre.add_argument("--script", default=None, help="Optional evaluation script path to SHA-256 commit.")
+    p_pre.add_argument("-o", "--output", default="prereg.json", help="Output prereg.json path.")
+    p_pre.add_argument("--json", action="store_true")
+    p_pre.set_defaults(func=cmd_preregister)
+
+    p_vpre = sub.add_parser("verify-prereg", help="Audit ledger, run_log.jsonl & manuscript against Boundary 0 prereg.json.")
+    p_vpre.add_argument("prereg", help="Path to prereg.json.")
+    p_vpre.add_argument("--ledger", required=True, help="Path to experiment ledger.json.")
+    p_vpre.add_argument("--manuscript", default=None, help="Optional manuscript (.tex) to verify no omitted metrics.")
+    p_vpre.add_argument("--run-log", default=None, help="Optional hash-chained run_log.jsonl for anti-cherry-picking.")
+    p_vpre.add_argument("--d-min", type=int, default=1)
+    p_vpre.add_argument("--no-verify-ledger", action="store_true")
+    p_vpre.add_argument("--json", action="store_true")
+    p_vpre.set_defaults(func=cmd_verify_prereg)
+
+    p_for = sub.add_parser("forensics", help="Standalone zero-ledger forensic audit on ANY .tex, .md, or compiled .pdf paper.")
+    p_for.add_argument("target", help="Path to .tex, .md, or .pdf manuscript (no ledger.json required!).")
+    p_for.add_argument("--alpha", type=float, default=0.05, help="Significance threshold alpha (default: 0.05).")
+    p_for.add_argument("--json", action="store_true")
+    p_for.set_defaults(func=cmd_forensics)
+
+    p_reb = sub.add_parser("check-rebuttal", help="Audit a companion rebuttal/appendix/slides file against primary ledger.")
+    p_reb.add_argument("companion", help="Path to companion .md, .tex, .qmd, or .typ rebuttal/appendix.")
+    p_reb.add_argument("--ledger", required=True, help="Path to primary paper ledger.json.")
+    p_reb.add_argument("--tex", default=None, help="Optional primary paper .tex for table-vs-prose graph check.")
+    p_reb.add_argument("--d-min", type=int, default=1)
+    p_reb.add_argument("--no-verify-ledger", action="store_true")
+    p_reb.add_argument("--json", action="store_true")
+    p_reb.set_defaults(func=cmd_check_rebuttal)
 
     p_plt = sub.add_parser("plot", help="Render zero-dependency publication SVG figures from experiment results JSON.")
     p_plt.add_argument("results_json", help="Input experiment_results.json.")

@@ -1,17 +1,15 @@
-"""NumberBank v3.0: End-to-End Cryptographic, Semantic & Visual Integrity Gate.
+"""NumberBank v4.0: End-to-End Cryptographic, Forensic, Algebraic & Cross-Modal Integrity Gate.
 
-Implements the formal two-pass AST anti-fabrication validator, cryptographic
-measurement ledger with RFC-6962 binary Merkle trees and selective-disclosure
-receipts, derived-metric expressions and hash chain, exact IEEE-754 canonical
-rounding gate with strict ± CI key binding, Boundary I attestation, Boundary II
-adversarial security gate (zero-width, Unicode homoglyphs, macro hijacks),
-deterministic semantic claim verifier (directional inversions, false p-value
-significance, inline delta arithmetic, cross-section contradictions), vector
-figure & Tufte Lie-Factor visual distortion gate (PGFPlots + SVG), zero-dependency
-pure-Python compiled PDF auditor, deterministic quick-fix auto-remediator, ML
-ecosystem hooks (W&B, MLflow, PyTorch Lightning, LedgerSession), multi-format
-adapters (LaTeX/siunitx, Markdown/Quarto, Jupyter, Typst), zero-dependency
-publication SVG plots, and 8-system × 30-fault × 12-benign benchmark suite.
+Implements the six-boundary (Boundaries 0–V) deterministic verification compiler:
+Boundary 0 cryptographic preregistration & hash-chained anti-cherry-picking run logs,
+Boundary I measurement isolation & SHA-256 attestation, Boundary II two-pass AST
+partitioning + exact IEEE-754 rounding + ±CI binding + zero-width/homoglyph/Bidi
+Trojan Source security gate, Boundary III LaTeX table algebra (best-in-column bolding,
+Mean/Sum, Share %, F1 harmonic mean, domain axioms) + pure-Python GRIM/GRIMMER/SPRITE
+& exact t/F/chi2/r/z statistical forensics (with standalone ledger-free reviewer mode)
++ semantic claims, Boundary IV PGFPlots/SVG Tufte Lie-Factor & cross-modal Table-Prose-
+Figure-Rebuttal integrity graph, and Boundary V RFC-6962 selective-disclosure Merkle
+proofs & pure-Python compiled PDF auditing.
 
 Reference:
     Bilwasiva Basu Mallick (2026). "Mechanised Integrity Gates for
@@ -170,8 +168,52 @@ from numberbank.stats import (
 )
 from numberbank.structural import StructuralFault, StructuralValidator
 from numberbank.tables import generate_booktabs_table, generate_provenance_table
+from numberbank.preregister import (
+    PreregistrationAuditReport,
+    PreregistrationFault,
+    PreregistrationPlan,
+    append_run_trial,
+    create_preregistration,
+    verify_preregistration,
+    verify_run_log,
+)
+from numberbank.table_algebra import (
+    ParsedCell,
+    ParsedLatexTable,
+    TableAlgebraFault,
+    parse_latex_tables,
+    scan_table_algebra_faults,
+)
+from numberbank.forensics import (
+    ForensicFault,
+    LedgerFreeAuditReport,
+    audit_ledger_free,
+    check_grim,
+    check_grimmer,
+    check_sprite_bounds,
+    p_from_chi2,
+    p_from_f,
+    p_from_r,
+    p_from_t,
+    p_from_z,
+    scan_forensic_faults,
+)
+from numberbank.cross_modal import (
+    CrossModalFault,
+    CrossModalReport,
+    audit_companion_document,
+    scan_cross_modal_faults,
+)
+from numberbank.benchmark_v4 import (
+    V4_BASELINE_META,
+    V4_BENIGN_OPERATORS,
+    V4_FAULT_OPERATORS,
+    V4AttackBundle,
+    V4HeadToHeadReport,
+    run_v4_head_to_head_suite,
+)
 
-__version__ = "3.0.0"
+__version__ = "4.0.0"
 
 __all__ = [
     "__version__",
@@ -303,4 +345,38 @@ __all__ = [
     "V3HeadToHeadReport",
     "check_fuzzy_tolerance_gate",
     "run_v3_head_to_head_suite",
+    "PreregistrationPlan",
+    "PreregistrationFault",
+    "PreregistrationAuditReport",
+    "create_preregistration",
+    "append_run_trial",
+    "verify_run_log",
+    "verify_preregistration",
+    "ParsedCell",
+    "ParsedLatexTable",
+    "TableAlgebraFault",
+    "parse_latex_tables",
+    "scan_table_algebra_faults",
+    "ForensicFault",
+    "LedgerFreeAuditReport",
+    "check_grim",
+    "check_grimmer",
+    "check_sprite_bounds",
+    "p_from_t",
+    "p_from_z",
+    "p_from_chi2",
+    "p_from_f",
+    "p_from_r",
+    "scan_forensic_faults",
+    "audit_ledger_free",
+    "CrossModalFault",
+    "CrossModalReport",
+    "scan_cross_modal_faults",
+    "audit_companion_document",
+    "V4_BASELINE_META",
+    "V4_FAULT_OPERATORS",
+    "V4_BENIGN_OPERATORS",
+    "V4AttackBundle",
+    "V4HeadToHeadReport",
+    "run_v4_head_to_head_suite",
 ]

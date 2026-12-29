@@ -419,6 +419,10 @@ def _eval_v3_system(
             check_security=False,
             check_claims=False,
             check_figures=False,
+            check_tables=False,
+            check_forensics=False,
+            check_cross_modal=False,
+            check_bidi=False,
         )
         return p2.check_text(source, ledger, manifest=None, bib_paths=bib_paths, source_dir=source_dir).blocks
     if bid == "numberbank_v2":
@@ -467,10 +471,26 @@ def run_v3_head_to_head_suite(
         raise FileNotFoundError(f"No benchmark manuscript folders found under {root}")
 
     v2_gate = NumberBankGate(
-        d_min=d_min, check_structural=True, check_security=True, check_claims=False, check_figures=False
+        d_min=d_min,
+        check_structural=True,
+        check_security=True,
+        check_claims=False,
+        check_figures=False,
+        check_tables=False,
+        check_forensics=False,
+        check_cross_modal=False,
+        check_bidi=False,
     )
     v3_gate = NumberBankGate(
-        d_min=d_min, check_structural=True, check_security=True, check_claims=True, check_figures=True
+        d_min=d_min,
+        check_structural=True,
+        check_security=True,
+        check_claims=True,
+        check_figures=True,
+        check_tables=False,
+        check_forensics=False,
+        check_cross_modal=False,
+        check_bidi=False,
     )
     lexer = LatexASTLexer()
     compiler = NumberBankCompiler()

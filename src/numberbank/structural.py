@@ -34,6 +34,15 @@ ENV_TAG_RE = re.compile(r"\\(begin|end)\{([^{}]+)\}")
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|XXX|FIXME|TBA)\b|\[CITATION\s+NEEDED\]")
 
 VERBATIM_ENVS = {"verbatim", "Verbatim", "lstlisting", "minted", "comment"}
+_COMMENT_RE = re.compile(r"(?<!\\)((?:\\\\)*)(%[^\n]*)")
+_VERBATIM_BLOCK_RE = re.compile(
+    r"(\\begin\{(?P<env>verbatim|Verbatim|lstlisting|minted|comment)\})(.*?)(?P<end>\\end\{(?P=env)\})",
+    re.DOTALL,
+)
+_VERB_INLINE_RE = re.compile(r"\\verb\*?(.)(.*?)\1")
+_NON_NEWLINE_RE = re.compile(r"[^\n]")
+_BRACE_RE = re.compile(r"[{}]")
+_MATH_TOKEN_RE = re.compile(r"\$\$|\$|\\\(|\\\)|\\\[|\\\]|\n[ \t\r]*\n")
 
 
 @dataclass(frozen=True)
@@ -56,40 +65,42 @@ class StructuralFault:
         }
 
 
+def _blank_preserving_newlines(text: str) -> str:
+    return _NON_NEWLINE_RE.sub(" ", text)
+
+
 def _strip_comments_and_verbatim(source: str) -> str:
     """Replace comments and verbatim bodies with spaces, preserving line/column offsets."""
-    n = len(source)
-    chars = list(source)
-
-    # Strip unescaped % comments
-    i = 0
-    while i < n:
-        if chars[i] == "%" and not _is_escaped(source, i):
-            while i < n and chars[i] != "\n":
-                chars[i] = " "
-                i += 1
-        else:
-            i += 1
-
-    cleaned = "".join(chars)
-    # Strip verbatim environment interiors (keeping newlines)
-    for env in VERBATIM_ENVS:
-        pattern = re.compile(
-            rf"(\\begin\{{{re.escape(env)}\}})(.*?)(\\end\{{{re.escape(env)}\}})",
-            re.DOTALL,
+    if "%" in source:
+        parts: List[str] = []
+        n = len(source)
+        last = 0
+        i = 0
+        while True:
+            pos = source.find("%", i)
+            if pos == -1:
+                parts.append(source[last:])
+                break
+            if not _is_escaped(source, pos):
+                nl = source.find("\n", pos)
+                end = n if nl == -1 else nl
+                parts.append(source[last:pos])
+                parts.append(" " * (end - pos))
+                last = end
+                i = end + 1
+            else:
+                i = pos + 1
+        cleaned = "".join(parts)
+    else:
+        cleaned = source
+    if "\\begin{" in cleaned:
+        cleaned = _VERBATIM_BLOCK_RE.sub(
+            lambda m: m.group(1) + _blank_preserving_newlines(m.group(3)) + m.group("end"),
+            cleaned,
         )
-        for m in pattern.finditer(cleaned):
-            for idx in range(m.start(2), m.end(2)):
-                if chars[idx] != "\n":
-                    chars[idx] = " "
-
-    # Strip \verb|...|
-    for m in re.finditer(r"\\verb\*?(.)(.*?)\1", cleaned):
-        for idx in range(m.start(), m.end()):
-            if chars[idx] != "\n":
-                chars[idx] = " "
-
-    return "".join(chars)
+    if "\\verb" in cleaned:
+        cleaned = _VERB_INLINE_RE.sub(lambda m: _blank_preserving_newlines(m.group(0)), cleaned)
+    return cleaned
 
 
 def parse_bib_keys(bib_paths: Sequence[Union[str, Path]]) -> Set[str]:
@@ -136,7 +147,8 @@ class StructuralValidator:
         )
         faults.extend(self._check_placeholders(cleaned, line_starts))
 
-        faults.sort(key=lambda f: (f.line, f.column, f.fault_type))
+        if len(faults) > 1:
+            faults.sort(key=lambda f: (f.line, f.column, f.fault_type))
         return faults
 
     def _snippet(self, text: str, offset: int) -> str:
@@ -147,10 +159,13 @@ class StructuralValidator:
     def _check_braces(self, cleaned: str, line_starts: List[int]) -> List[StructuralFault]:
         faults: List[StructuralFault] = []
         stack: List[int] = []
-        for i, ch in enumerate(cleaned):
-            if ch == "{" and not _is_escaped(cleaned, i):
+        for m in _BRACE_RE.finditer(cleaned):
+            i = m.start()
+            if _is_escaped(cleaned, i):
+                continue
+            if m.group(0) == "{":
                 stack.append(i)
-            elif ch == "}" and not _is_escaped(cleaned, i):
+            else:
                 if not stack:
                     line, col = _offset_to_line_col(i, line_starts)
                     faults.append(
@@ -179,20 +194,16 @@ class StructuralValidator:
 
     def _check_inline_math(self, cleaned: str, line_starts: List[int]) -> List[StructuralFault]:
         faults: List[StructuralFault] = []
-        n = len(cleaned)
-        i = 0
         in_inline_dollar: Optional[int] = None
         in_display_dollar: Optional[int] = None
         in_paren_math: Optional[int] = None
         in_bracket_math: Optional[int] = None
 
-        while i < n:
-            # Blank line inside inline $...$ is a classic LaTeX unclosed inline math error
-            if in_inline_dollar is not None and cleaned[i] == "\n":
-                j = i + 1
-                while j < n and cleaned[j] in " \t\r":
-                    j += 1
-                if j < n and cleaned[j] == "\n":
+        for m in _MATH_TOKEN_RE.finditer(cleaned):
+            tok = m.group(0)
+            i = m.start()
+            if tok[0] == "\n":
+                if in_inline_dollar is not None:
                     line, col = _offset_to_line_col(in_inline_dollar, line_starts)
                     faults.append(
                         StructuralFault(
@@ -204,76 +215,58 @@ class StructuralValidator:
                         )
                     )
                     in_inline_dollar = None
-
-            if cleaned[i] == "$" and not _is_escaped(cleaned, i):
-                if i + 1 < n and cleaned[i + 1] == "$" and not _is_escaped(cleaned, i + 1):
-                    if in_display_dollar is None:
-                        in_display_dollar = i
-                    else:
-                        in_display_dollar = None
-                    i += 2
-                    continue
-                if in_inline_dollar is None:
-                    in_inline_dollar = i
-                else:
-                    in_inline_dollar = None
-                i += 1
                 continue
 
-            if cleaned[i] == "\\" and not _is_escaped(cleaned, i) and i + 1 < n:
-                nxt = cleaned[i + 1]
-                if nxt == "(":
-                    if in_paren_math is not None:
-                        line, col = _offset_to_line_col(in_paren_math, line_starts)
-                        faults.append(
-                            StructuralFault(
-                                fault_type="unclosed_inline_math",
-                                line=line,
-                                column=col,
-                                message="Nested or unclosed inline math delimiter '\\('.",
-                                snippet=self._snippet(cleaned, in_paren_math),
-                            )
+            if _is_escaped(cleaned, i):
+                continue
+
+            if tok == "$$":
+                in_display_dollar = i if in_display_dollar is None else None
+            elif tok == "$":
+                in_inline_dollar = i if in_inline_dollar is None else None
+            elif tok == r"\(":
+                if in_paren_math is not None:
+                    line, col = _offset_to_line_col(in_paren_math, line_starts)
+                    faults.append(
+                        StructuralFault(
+                            fault_type="unclosed_inline_math",
+                            line=line,
+                            column=col,
+                            message="Nested or unclosed inline math delimiter '\\('.",
+                            snippet=self._snippet(cleaned, in_paren_math),
                         )
-                    in_paren_math = i
-                    i += 2
-                    continue
-                if nxt == ")":
-                    if in_paren_math is None:
-                        line, col = _offset_to_line_col(i, line_starts)
-                        faults.append(
-                            StructuralFault(
-                                fault_type="unclosed_inline_math",
-                                line=line,
-                                column=col,
-                                message="Closing inline math '\\)' without matching '\\('.",
-                                snippet=self._snippet(cleaned, i),
-                            )
+                    )
+                in_paren_math = i
+            elif tok == r"\)":
+                if in_paren_math is None:
+                    line, col = _offset_to_line_col(i, line_starts)
+                    faults.append(
+                        StructuralFault(
+                            fault_type="unclosed_inline_math",
+                            line=line,
+                            column=col,
+                            message="Closing inline math '\\)' without matching '\\('.",
+                            snippet=self._snippet(cleaned, i),
                         )
-                    else:
-                        in_paren_math = None
-                    i += 2
-                    continue
-                if nxt == "[":
-                    in_bracket_math = i
-                    i += 2
-                    continue
-                if nxt == "]":
-                    if in_bracket_math is None:
-                        line, col = _offset_to_line_col(i, line_starts)
-                        faults.append(
-                            StructuralFault(
-                                fault_type="unclosed_inline_math",
-                                line=line,
-                                column=col,
-                                message="Closing display math '\\]' without matching '\\['.",
-                                snippet=self._snippet(cleaned, i),
-                            )
+                    )
+                else:
+                    in_paren_math = None
+            elif tok == r"\[":
+                in_bracket_math = i
+            elif tok == r"\]":
+                if in_bracket_math is None:
+                    line, col = _offset_to_line_col(i, line_starts)
+                    faults.append(
+                        StructuralFault(
+                            fault_type="unclosed_inline_math",
+                            line=line,
+                            column=col,
+                            message="Closing display math '\\]' without matching '\\['.",
+                            snippet=self._snippet(cleaned, i),
                         )
-                    else:
-                        in_bracket_math = None
-                    i += 2
-                    continue
-            i += 1
+                    )
+                else:
+                    in_bracket_math = None
 
         for pos, label in (
             (in_inline_dollar, "$"),

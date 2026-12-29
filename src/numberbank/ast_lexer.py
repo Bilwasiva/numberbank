@@ -205,7 +205,7 @@ LAYOUT_HEADER_ENVIRONMENTS: Dict[str, Tuple[int, int]] = {
 
 # TeX dimension units and length macros indicating a layout dimension (Definition 4(ii)).
 TEX_UNIT_RE = re.compile(
-    r"^(?:(?:pt|bp|pc|dd|cc|sp|in|cm|mm|em|ex|mu|px)(?![A-Za-z])"
+    r"(?:(?:pt|bp|pc|dd|cc|sp|in|cm|mm|em|ex|mu|px)(?![A-Za-z])"
     r"|\\(?:textwidth|linewidth|columnwidth|textheight|paperwidth|paperheight|"
     r"baselineskip|parskip|parindent|fill|hsize|vsize|tabcolsep|arraycolsep)\b)"
 )
@@ -242,6 +242,7 @@ NB_MACRO_RE = re.compile(
 # siunitx commands: optional [opts] and unit args are C_struct, while numeric values stay C_emp
 SIUNITX_VALUE_UNIT_COMMANDS: Set[str] = {"SI", "qty", "SIrange", "qtyrange"}
 SIUNITX_VALUE_ONLY_COMMANDS: Set[str] = {"num", "ang"}
+_SIUNITX_PCT_TAIL_RE = re.compile(r"\s*\}\s*(?:\{[^{}]*\}\s*)?\{\s*\\percent\s*\}")
 
 
 from bisect import bisect_right
@@ -319,30 +320,32 @@ class LatexASTLexer:
     def __init__(self, *, extra_exempt_commands: Optional[Set[str]] = None) -> None:
         self.extra_exempt_commands: Set[str] = set(extra_exempt_commands or ())
 
-    def compute_exempt_mask(self, source: str) -> Tuple[List[bool], Dict[int, str]]:
+    def compute_exempt_mask(self, source: str) -> Tuple[bytearray, Dict[int, str]]:
         """Return (is_exempt_char_mask, start_offset -> reason) for C_struct spans."""
         n = len(source)
-        exempt = [False] * n
+        exempt = bytearray(n)
         reasons: Dict[int, str] = {}
 
         def mark(start: int, end: int, reason: str) -> None:
-            s = max(0, start)
-            e = min(n, end)
+            s = 0 if start < 0 else start
+            e = n if end > n else end
             if s < e:
                 reasons[s] = reason
-                for idx in range(s, e):
-                    exempt[idx] = True
+                exempt[s:e] = b"\x01" * (e - s)
 
-        # 1. Mark all unescaped LaTeX comments first (Definition 4(i)).
+        # 1. Mark all unescaped LaTeX comments first (Definition 4(i)) via C-level find().
         i = 0
-        while i < n:
-            if source[i] == "%" and not _is_escaped(source, i):
-                nl = source.find("\n", i)
+        while True:
+            pos = source.find("%", i)
+            if pos == -1:
+                break
+            if not _is_escaped(source, pos):
+                nl = source.find("\n", pos)
                 end = n if nl == -1 else nl
-                mark(i, end, "comment")
+                mark(pos, end, "comment")
                 i = end + 1
             else:
-                i += 1
+                i = pos + 1
 
         # 2. Mark preamble (before \begin{document}) and postamble (from \end{document}).
         begin_doc = self._find_uncommented(source, r"\begin{document}", exempt)
@@ -352,26 +355,26 @@ class LatexASTLexer:
         if end_doc != -1:
             mark(end_doc, n, "postamble")
 
-        # 3. Walk AST tokens to exempt structural environments and command arguments.
-        i = 0
-        while i < n:
-            if exempt[i]:
-                i += 1
-                continue
-
-            if source[i] != "\\":
-                i += 1
+        # 3. Walk AST tokens to exempt structural environments and command arguments via C-level find('\\').
+        i = begin_doc + len(r"\begin{document}") if begin_doc != -1 else 0
+        scan_end = end_doc if end_doc != -1 else n
+        while i < scan_end:
+            bs = source.find("\\", i, scan_end)
+            if bs == -1:
+                break
+            if exempt[bs]:
+                i = bs + 1
                 continue
 
             # Parse control sequence name
-            cmd_start = i
-            j = i + 1
-            if j >= n:
+            cmd_start = bs
+            j = bs + 1
+            if j >= scan_end:
                 break
             if source[j].isalpha():
-                while j < n and source[j].isalpha():
+                while j < scan_end and source[j].isalpha():
                     j += 1
-                if j < n and source[j] == "*":
+                if j < scan_end and source[j] == "*":
                     j += 1
                 cmd_name = source[cmd_start + 1 : j]
             else:
@@ -554,19 +557,22 @@ class LatexASTLexer:
 
     def extract_macro_references(self, source: str) -> List[MacroReference]:
         """Extract all unexpanded \\nb{...}, \\nbval{...}, \\nbpct{...}, \\nbci{...} references."""
+        if "\\nb" not in source:
+            return []
         n = len(source)
-        # Only skip comments and preamble/postamble
-        comment_mask = [False] * n
+        comment_mask = bytearray(n)
         i = 0
-        while i < n:
-            if source[i] == "%" and not _is_escaped(source, i):
-                nl = source.find("\n", i)
+        while True:
+            pos = source.find("%", i)
+            if pos == -1:
+                break
+            if not _is_escaped(source, pos):
+                nl = source.find("\n", pos)
                 end = n if nl == -1 else nl
-                for k in range(i, end):
-                    comment_mask[k] = True
+                comment_mask[pos:end] = b"\x01" * (end - pos)
                 i = end + 1
             else:
-                i += 1
+                i = pos + 1
 
         line_starts = _line_col_table(source)
         refs: List[MacroReference] = []
@@ -595,43 +601,43 @@ class LatexASTLexer:
         occurrences: List[NumericOccurrence] = []
 
         # Collect LaTeX scientific notation spans first (e.g., 1.09 \times 10^{-18})
-        consumed = list(exempt)
-        sci_spans: List[Tuple[int, int, str, str]] = []
-        for m in LATEX_SCI_RE.finditer(source):
-            s, e = m.start(), m.end()
-            if any(consumed[k] for k in range(s, e)):
-                continue
-            sign = m.group("sign") or ""
-            if sign == "\u2212":
-                sign = "-"
-            mantissa = m.group("mantissa")
-            exp = m.group("exp")
-            sci_raw = f"{sign}{mantissa}e{exp}"
-            sci_spans.append((s, e, m.group(0), sci_raw))
-            for k in range(s, e):
-                consumed[k] = True
+        consumed = bytearray(exempt)
+        if "\\times" in source:
+            sci_spans: List[Tuple[int, int, str, str]] = []
+            for m in LATEX_SCI_RE.finditer(source):
+                s, e = m.start(), m.end()
+                if any(consumed[s:e]):
+                    continue
+                sign = m.group("sign") or ""
+                if sign == "\u2212":
+                    sign = "-"
+                mantissa = m.group("mantissa")
+                exp = m.group("exp")
+                sci_raw = f"{sign}{mantissa}e{exp}"
+                sci_spans.append((s, e, m.group(0), sci_raw))
+                consumed[s:e] = b"\x01" * (e - s)
 
-        for s, e, display_raw, sci_raw in sci_spans:
-            parsed = parse_numeric_token(sci_raw)
-            line, col = _offset_to_line_col(s, line_starts)
-            occurrences.append(
-                NumericOccurrence(
-                    raw=display_raw,
-                    parsed=parsed,
-                    start=s,
-                    end=e,
-                    line=line,
-                    column=col,
-                    context=ContextKind.EMPIRICAL,
-                    reason="latex_scientific_notation",
-                    snippet=self._snippet(source, s, e),
+            for s, e, display_raw, sci_raw in sci_spans:
+                parsed = parse_numeric_token(sci_raw)
+                line, col = _offset_to_line_col(s, line_starts)
+                occurrences.append(
+                    NumericOccurrence(
+                        raw=display_raw,
+                        parsed=parsed,
+                        start=s,
+                        end=e,
+                        line=line,
+                        column=col,
+                        context=ContextKind.EMPIRICAL,
+                        reason="latex_scientific_notation",
+                        snippet=self._snippet(source, s, e),
+                    )
                 )
-            )
 
         # Scan Eq. (2) numeric literals across all non-exempt, non-consumed spans
         for m in TOKEN_SCAN_RE.finditer(source):
             s, e = m.start(), m.end()
-            if any(consumed[k] for k in range(s, e)):
+            if consumed[s] or any(consumed[s:e]):
                 continue
 
             raw = m.group(0)
@@ -668,30 +674,19 @@ class LatexASTLexer:
             if s >= 2 and source[s - 1] == "@" and source[s - 2].isalpha():
                 continue
             if e < n and (source[e].isalpha() or source[e] == "_"):
-                # Could be a TeX unit (10pt, 3.2cm) or identifier suffix (2nd, 3rd, 1st, 4th, 2x)
-                if TEX_UNIT_RE.match(source[e:]):
-                    continue
-                # Ordinal suffixes (1st, 2nd, 3rd, 4th) are prose ordinals
-                tail_word = re.match(r"^[A-Za-z]+", source[e:])
-                if tail_word and tail_word.group(0).lower() in ("st", "nd", "rd", "th"):
-                    continue
-                # Trailing unit like 10x or 2d or 3D -> if pure alphanumeric identifier like `2D`
-                if tail_word and tail_word.group(0) in ("D", "d"):
-                    continue
-                # Otherwise an identifier like `5G` or `4disc`
+                # Could be a TeX unit (10pt, 3.2cm), ordinal (2nd, 3rd), or identifier (5G, 4disc)
                 continue
 
             # Check TeX length macro immediately following (e.g., 0.85\textwidth)
-            if e < n and TEX_UNIT_RE.match(source[e:]):
+            if e < n and source[e] == "\\" and TEX_UNIT_RE.match(source, e):
                 continue
 
             # Check structural counter prefix (Definition 4(v)): "Table 1", "Section 3", "Figure 2", "Eq. (3)"
-            prefix_window = source[max(0, s - 28) : s]
             if (
                 "." not in raw
                 and not raw.endswith("%")
                 and not raw.startswith(("-", "+"))
-                and STRUCTURAL_COUNTER_PREFIX_RE.search(prefix_window)
+                and STRUCTURAL_COUNTER_PREFIX_RE.search(source, max(0, s - 28), s)
             ):
                 continue
 
@@ -714,10 +709,9 @@ class LatexASTLexer:
             # Detect siunitx percent unit immediately following value argument:
             # e.g. \qty{84.21}{\percent}, \SI{84.21}{\percent}, \qtyrange{10.5}{20.5}{\percent}
             parse_str = raw
-            if not raw.endswith("%") and e < n and re.match(
-                r"^\s*\}\s*(?:\{[^{}]*\}\s*)?\{\s*\\percent\s*\}", source[e:]
-            ):
-                parse_str = raw + "%"
+            if not raw.endswith("%") and e < n and source[e] in "} \t\r\n":
+                if _SIUNITX_PCT_TAIL_RE.match(source, e):
+                    parse_str = raw + "%"
 
             try:
                 parsed = parse_numeric_token(parse_str)

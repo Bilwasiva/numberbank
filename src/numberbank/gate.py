@@ -26,9 +26,12 @@ from numberbank.matcher import (
     match_literal_to_entry,
 )
 from numberbank.claims import ClaimFault, scan_claim_faults
+from numberbank.cross_modal import CrossModalFault, scan_cross_modal_faults
 from numberbank.figure_gate import FigureFault, audit_pgfplots_in_latex
+from numberbank.forensics import ForensicFault, scan_forensic_faults
 from numberbank.security import SecurityFault, scan_security_faults
 from numberbank.structural import StructuralFault, StructuralValidator
+from numberbank.table_algebra import TableAlgebraFault, parse_latex_tables, scan_table_algebra_faults
 from xml.sax.saxutils import escape as _xml_escape
 
 _PM_PREFIX_RE = re.compile(r"(?:\\pm|\u00b1)\s*$")
@@ -143,6 +146,12 @@ class GateReport:
     claim_fault_count: int = 0
     figure_faults: Tuple[FigureFault, ...] = ()
     figure_fault_count: int = 0
+    table_faults: Tuple[TableAlgebraFault, ...] = ()
+    table_fault_count: int = 0
+    forensic_faults: Tuple[ForensicFault, ...] = ()
+    forensic_fault_count: int = 0
+    cross_modal_faults: Tuple[CrossModalFault, ...] = ()
+    cross_modal_fault_count: int = 0
 
     @property
     def passed(self) -> bool:
@@ -162,6 +171,9 @@ class GateReport:
                 "security_fault_count": self.security_fault_count,
                 "claim_fault_count": self.claim_fault_count,
                 "figure_fault_count": self.figure_fault_count,
+                "table_fault_count": self.table_fault_count,
+                "forensic_fault_count": self.forensic_fault_count,
+                "cross_modal_fault_count": self.cross_modal_fault_count,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -195,12 +207,18 @@ class GateReport:
             "security_fault_count": self.security_fault_count,
             "claim_fault_count": self.claim_fault_count,
             "figure_fault_count": self.figure_fault_count,
+            "table_fault_count": self.table_fault_count,
+            "forensic_fault_count": self.forensic_fault_count,
+            "cross_modal_fault_count": self.cross_modal_fault_count,
             "missing_macro_keys": list(self.missing_macro_keys),
             "untraced": [u.to_dict() for u in self.untraced],
             "structural_faults": [f.to_dict() for f in self.structural_faults],
             "security_faults": [sf.to_dict() for sf in self.security_faults],
             "claim_faults": [cf.to_dict() for cf in self.claim_faults],
             "figure_faults": [ff.to_dict() for ff in self.figure_faults],
+            "table_faults": [tf.to_dict() for tf in self.table_faults],
+            "forensic_faults": [fr.to_dict() for fr in self.forensic_faults],
+            "cross_modal_faults": [cm.to_dict() for cm in self.cross_modal_faults],
         }
 
     def format_github_annotations(self) -> str:
@@ -232,6 +250,21 @@ class GateReport:
             lines.append(
                 f"::error file={file_ref},line={ff.line},title=NumberBank Figure Integrity Fault::{msg}"
             )
+        for tf in self.table_faults:
+            msg = f"[{tf.fault_type}] {tf.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={tf.line},col={tf.column},title=NumberBank Table Algebra Fault::{msg}"
+            )
+        for fr in self.forensic_faults:
+            msg = f"[{fr.fault_type}] {fr.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={fr.line},col={fr.column},title=NumberBank Statistical Forensic Fault::{msg}"
+            )
+        for cm in self.cross_modal_faults:
+            msg = f"[{cm.fault_type}] {cm.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={cm.line},col={cm.column},title=NumberBank Cross-Modal Contradiction::{msg}"
+            )
         for mk in self.missing_macro_keys:
             lines.append(
                 f"::error file={file_ref},title=NumberBank Missing Macro Key::Template references unknown ledger key '{mk}'"
@@ -253,6 +286,9 @@ class GateReport:
             f"| Security / Evasion Faults | `{self.security_fault_count}` |",
             f"| Semantic Claim Faults | `{self.claim_fault_count}` |",
             f"| Vector Figure / Lie-Factor Faults | `{self.figure_fault_count}` |",
+            f"| Table Algebra / Bolding Faults | `{self.table_fault_count}` |",
+            f"| Statistical Forensic Faults | `{self.forensic_fault_count}` |",
+            f"| Cross-Modal Graph Faults | `{self.cross_modal_fault_count}` |",
             f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
             f"| Manuscript SHA-256 | `{self.manuscript_sha256[:16]}...` |",
             "",
@@ -303,6 +339,30 @@ class GateReport:
             lines.append("| :--- | :--- | :--- |")
             for ff in self.figure_faults:
                 lines.append(f"| `{ff.line}` | `{ff.fault_type}` | {ff.message} |")
+            lines.append("")
+        if self.table_faults:
+            lines.append("#### Table Algebra, Bolding & Axiom Faults")
+            lines.append("")
+            lines.append("| Line:Col | Table Fault Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for tf in self.table_faults:
+                lines.append(f"| `{tf.line}:{tf.column}` | `{tf.fault_type}` | {tf.message} |")
+            lines.append("")
+        if self.forensic_faults:
+            lines.append("#### Statistical Forensic Faults (GRIM / GRIMMER / SPRITE / statcheck)")
+            lines.append("")
+            lines.append("| Line:Col | Forensic Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for fr in self.forensic_faults:
+                lines.append(f"| `{fr.line}:{fr.column}` | `{fr.fault_type}` | {fr.message} |")
+            lines.append("")
+        if self.cross_modal_faults:
+            lines.append("#### Cross-Modal Consistency Faults")
+            lines.append("")
+            lines.append("| Line:Col | Cross-Modal Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for cm in self.cross_modal_faults:
+                lines.append(f"| `{cm.line}:{cm.column}` | `{cm.fault_type}` | {cm.message} |")
             lines.append("")
         return "\n".join(lines)
 
@@ -389,6 +449,22 @@ class GateReport:
                     ],
                 }
             )
+        for flt in (*self.table_faults, *self.forensic_faults, *self.cross_modal_faults):
+            results.append(
+                {
+                    "ruleId": f"numberbank/{flt.fault_type}",
+                    "level": "error",
+                    "message": {"text": flt.message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": self.manuscript_path},
+                                "region": {"startLine": flt.line, "startColumn": flt.column},
+                            }
+                        }
+                    ],
+                }
+            )
         return {
             "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
             "version": "2.1.0",
@@ -397,7 +473,7 @@ class GateReport:
                     "tool": {
                         "driver": {
                             "name": "NumberBank",
-                            "version": "3.0.0",
+                            "version": "4.0.0",
                             "informationUri": "https://github.com/Bilwasiva/numberbank",
                         }
                     },
@@ -414,6 +490,9 @@ class GateReport:
             + len(self.security_faults)
             + len(self.claim_faults)
             + len(self.figure_faults)
+            + len(self.table_faults)
+            + len(self.forensic_faults)
+            + len(self.cross_modal_faults)
             + len(self.missing_macro_keys)
         )
         tests = max(1, self.numerals_gated + failures)
@@ -456,6 +535,12 @@ class GateReport:
             lines.append(f'  <testcase classname="numberbank.figure" name="{name}">')
             lines.append(f'    <failure type="{_xml_escape(ff.fault_type)}" message="{msg}">{msg}</failure>')
             lines.append("  </testcase>")
+        for flt in (*self.table_faults, *self.forensic_faults, *self.cross_modal_faults):
+            name = _xml_escape(f"{self.manuscript_path}:{flt.line}:{flt.column} [{flt.fault_type}]")
+            msg = _xml_escape(flt.message)
+            lines.append(f'  <testcase classname="numberbank.v4" name="{name}">')
+            lines.append(f'    <failure type="{_xml_escape(flt.fault_type)}" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
         for mk in self.missing_macro_keys:
             name = _xml_escape(f"{self.manuscript_path} [missing_macro_key] {mk}")
             msg = _xml_escape(f"Unknown ledger key referenced by macro: {mk}")
@@ -466,8 +551,11 @@ class GateReport:
         return "\n".join(lines) + "\n"
 
 
+_GLOBAL_MATCHER_CACHE: Dict[Tuple[str, int], LedgerMatcherIndex] = {}
+
+
 class NumberBankGate:
-    """Unified Pass 2 AST + IEEE-754 + Structural + Security + Claim + Figure Gate."""
+    """Unified Pass 2 AST + IEEE-754 + Structural + Security + Claim + Figure + Table Algebra + Forensics + Cross-Modal Gate."""
 
     def __init__(
         self,
@@ -477,6 +565,10 @@ class NumberBankGate:
         check_security: bool = True,
         check_claims: bool = True,
         check_figures: bool = True,
+        check_tables: bool = True,
+        check_forensics: bool = True,
+        check_cross_modal: bool = True,
+        check_bidi: bool = True,
         extra_exempt_commands: Optional[Iterable[str]] = None,
     ) -> None:
         self.d_min = d_min
@@ -484,18 +576,22 @@ class NumberBankGate:
         self.check_security = check_security
         self.check_claims = check_claims
         self.check_figures = check_figures
+        self.check_tables = check_tables
+        self.check_forensics = check_forensics
+        self.check_cross_modal = check_cross_modal
+        self.check_bidi = check_bidi
         self.lexer = LatexASTLexer(
             extra_exempt_commands=set(extra_exempt_commands or ())
         )
         self.structural = StructuralValidator()
-        self._index_cache: Dict[Tuple[str, int], LedgerMatcherIndex] = {}
+        self._index_cache: Dict[Tuple[str, int], LedgerMatcherIndex] = _GLOBAL_MATCHER_CACHE
 
     def _get_matcher_index(self, ledger: Ledger, ledger_sha256: str) -> LedgerMatcherIndex:
         cache_key = (ledger_sha256, self.d_min)
         idx = self._index_cache.get(cache_key)
         if idx is None:
             idx = LedgerMatcherIndex(ledger.numeric_entries(), d_min=self.d_min)
-            if len(self._index_cache) >= 32:
+            if len(self._index_cache) >= 64:
                 self._index_cache.clear()
             self._index_cache[cache_key] = idx
         return idx
@@ -550,12 +646,20 @@ class NumberBankGate:
                 claim_fault_count=0,
                 figure_faults=(),
                 figure_fault_count=0,
+                table_faults=(),
+                table_fault_count=0,
+                forensic_faults=(),
+                forensic_fault_count=0,
+                cross_modal_faults=(),
+                cross_modal_fault_count=0,
             )
 
-        # 1b. Security & adversarial evasion gate (zero-width, Unicode homoglyphs, macro hijacks)
+        # 1b. Security & adversarial evasion gate (zero-width, Bidi Trojan Source, homoglyphs, macro hijacks)
         security_faults: List[SecurityFault] = []
         if self.check_security:
-            security_faults = scan_security_faults(source, is_latex=is_latex)
+            security_faults = scan_security_faults(
+                source, is_latex=is_latex, check_bidi=self.check_bidi
+            )
 
         # 1c. Claim-level semantic & statistical consistency verifier
         claim_faults: List[ClaimFault] = []
@@ -567,6 +671,25 @@ class NumberBankGate:
         if is_latex and self.check_figures and r"\begin{axis}" in source:
             fig_rep = audit_pgfplots_in_latex(source, ledger, source_path=manuscript_path, d_min=self.d_min)
             figure_faults = list(fig_rep.faults)
+
+        # 1e & 1g. Parse LaTeX tables ONCE and share across Table Algebra & Cross-Modal Graph (v4.0)
+        parsed_tables = (
+            parse_latex_tables(source)
+            if (is_latex and (self.check_tables or self.check_cross_modal) and r"\begin{tabular" in source)
+            else []
+        )
+        table_faults: List[TableAlgebraFault] = []
+        if self.check_tables and parsed_tables:
+            table_faults = scan_table_algebra_faults(source, tables=parsed_tables)
+
+        # 1f. Statistical Forensics: GRIM, GRIMMER, SPRITE bounds & exact t/z/F/chi2/r p-values (v4.0)
+        forensic_faults: List[ForensicFault] = []
+        if self.check_forensics:
+            forensic_faults = scan_forensic_faults(source, is_latex=is_latex)
+
+        cross_modal_faults: List[CrossModalFault] = []
+        if self.check_cross_modal and parsed_tables:
+            cross_modal_faults = list(scan_cross_modal_faults(source, tables=parsed_tables).faults)
 
         # 2. Verify any unexpanded Overleaf \nb{key} or {{nb:key}} references directly against ledger
         if custom_macro_keys is not None:
@@ -727,6 +850,9 @@ class NumberBankGate:
             or (len(security_faults) > 0)
             or (len(claim_faults) > 0)
             or (len(figure_faults) > 0)
+            or (len(table_faults) > 0)
+            or (len(forensic_faults) > 0)
+            or (len(cross_modal_faults) > 0)
         )
 
         return GateReport(
@@ -747,6 +873,12 @@ class NumberBankGate:
             claim_fault_count=len(claim_faults),
             figure_faults=tuple(figure_faults),
             figure_fault_count=len(figure_faults),
+            table_faults=tuple(table_faults),
+            table_fault_count=len(table_faults),
+            forensic_faults=tuple(forensic_faults),
+            forensic_fault_count=len(forensic_faults),
+            cross_modal_faults=tuple(cross_modal_faults),
+            cross_modal_fault_count=len(cross_modal_faults),
         )
 
     def check_file(

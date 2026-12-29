@@ -85,16 +85,47 @@ class SourceMapManifest:
     ledger_sha256: str
     bindings: Tuple[ManifestBinding, ...]
 
+    def _ensure_index(self) -> Tuple[List[int], Tuple[ManifestBinding, ...], Dict[int, List[ManifestBinding]]]:
+        cached = self.__dict__.get("_span_index")
+        if cached is not None:
+            return cached
+        ordered = tuple(sorted(self.bindings, key=lambda b: (b.start, b.end)))
+        starts = [b.start for b in ordered]
+        by_start: Dict[int, List[ManifestBinding]] = {}
+        for b in ordered:
+            by_start.setdefault(b.start, []).append(b)
+        cached = (starts, ordered, by_start)
+        object.__setattr__(self, "_span_index", cached)
+        return cached
+
     def lookup_span(
         self, start: int, end: int, source: Optional[str] = None
     ) -> Optional[ManifestBinding]:
-        """Find a keyed binding covering [start, end), verified by context if source shifted."""
-        for b in self.bindings:
-            if b.start <= start and end <= b.end:
+        """Find a keyed binding covering [start, end) in O(log |M_D|) with O(1) exact-start hit."""
+        if not self.bindings:
+            return None
+        from bisect import bisect_right
+
+        starts, ordered, by_start = self._ensure_index()
+        # 1. Fast O(1) exact-start hit
+        exact_list = by_start.get(start)
+        if exact_list is not None:
+            for b in exact_list:
+                if end <= b.end:
+                    return b
+        # 2. Binary search preceding spans where b.start <= start and end <= b.end
+        idx = bisect_right(starts, start) - 1
+        while idx >= 0:
+            b = ordered[idx]
+            if end <= b.end:
                 return b
-        if source is not None:
-            for b in self.bindings:
-                if b.start == start and b.context_before and b.context_after:
+            if start - b.start > 128:
+                break
+            idx -= 1
+        # 3. Context-anchored recovery when the literal shifted length at the same start
+        if source is not None and exact_list is not None:
+            for b in exact_list:
+                if b.context_before and b.context_after:
                     left = source[max(0, start - len(b.context_before)) : start]
                     right = source[end : end + len(b.context_after)]
                     if left == b.context_before and right == b.context_after:
@@ -118,12 +149,25 @@ class SourceMapManifest:
 
     @classmethod
     def load(cls, path: Union[str, Path]) -> "SourceMapManifest":
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
-        return cls(
+        p = Path(path).resolve()
+        st = p.stat()
+        ckey = (str(p), st.st_mtime_ns, st.st_size)
+        cached = _SOURCEMAP_LOAD_CACHE.get(ckey)
+        if cached is not None:
+            return cached
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        manifest = cls(
             manuscript_sha256=str(raw["manuscript_sha256"]),
             ledger_sha256=str(raw["ledger_sha256"]),
             bindings=tuple(ManifestBinding.from_dict(b) for b in raw.get("bindings", [])),
         )
+        if len(_SOURCEMAP_LOAD_CACHE) >= 32:
+            _SOURCEMAP_LOAD_CACHE.clear()
+        _SOURCEMAP_LOAD_CACHE[ckey] = manifest
+        return manifest
+
+
+_SOURCEMAP_LOAD_CACHE: Dict[Tuple[str, int, int], SourceMapManifest] = {}
 
 
 @dataclass(frozen=True)
