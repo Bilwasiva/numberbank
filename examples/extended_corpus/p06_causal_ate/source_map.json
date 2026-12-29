@@ -1,0 +1,918 @@
+{
+  "schema_version": "1.0",
+  "manuscript_sha256": "665a27cb267efa3234b799114a97a5eec9858c679f10b869a557d0d2dbd3de58",
+  "ledger_sha256": "9521a13198dcf9836bd3df2f6707cd96af2e2adcd23dbeb28dc136b620ab3b7a",
+  "binding_count": 65,
+  "bindings": [
+    {
+      "span": [
+        275,
+        280
+      ],
+      "key": "derived/total_examples",
+      "rendered": "28460",
+      "value": 28460,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2a999ad021349140d344b784eae9dd0c4fabcc13c756a8d0d0d6c578f343aaef",
+      "context_before": "00 across ",
+      "context_after": " total exa"
+    },
+    {
+      "span": [
+        297,
+        302
+      ],
+      "key": "dataset/n_train",
+      "rendered": "20100",
+      "value": 20100,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6f94676747e24abefb22be41871890d666a8589aef927804687ed64e1da5b4d6",
+      "context_before": "examples\n(",
+      "context_after": " train, 35"
+    },
+    {
+      "span": [
+        310,
+        314
+      ],
+      "key": "dataset/n_val",
+      "rendered": "3500",
+      "value": 3500,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "cdea806ee1a24484b9e976b2b3aec8fba05a313fdbe0e38bc3a8802ba67b2c46",
+      "context_before": "00 train, ",
+      "context_after": " validatio"
+    },
+    {
+      "span": [
+        331,
+        335
+      ],
+      "key": "dataset/n_test",
+      "rendered": "4860",
+      "value": 4860,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "df0329e05739d4e971c6c61d6c40efe8747aa69c5237dc05e072c709665b2ae7",
+      "context_before": "tion, and ",
+      "context_after": " test)\nave"
+    },
+    {
+      "span": [
+        356,
+        357
+      ],
+      "key": "protocol/n_seeds",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a297e78711fe0b09639709cf263c4958d298a55d97a29b6572916ccfb2ca91d6",
+      "context_before": "aged over ",
+      "context_after": " random se"
+    },
+    {
+      "span": [
+        376,
+        380
+      ],
+      "key": "model/params_m",
+      "rendered": "36.7",
+      "value": 36.7,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "96e4a6c105ca01d3dc5402752548f5fb60bbbe4edb8090eca2d81a1bb971e360",
+      "context_before": "eeds.\nOur ",
+      "context_after": "M-paramete"
+    },
+    {
+      "span": [
+        406,
+        411
+      ],
+      "key": "methods/ours/m1",
+      "rendered": "0.853",
+      "value": 0.8533,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "974f2418dac5fa70e6209e1813c9724c10bab59f398317d9ed6bbce44f471d2f",
+      "context_before": "l reaches ",
+      "context_after": " PEHE-Inv\n"
+    },
+    {
+      "span": [
+        422,
+        429
+      ],
+      "key": "methods/ours/pct",
+      "rendered": "85.33\\%",
+      "value": 0.8533,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e98d45e045d2c7fda4aa5d2ac48b8efbc788245eba128137455bea6797a54da8",
+      "context_before": "PEHE-Inv\n(",
+      "context_after": ") and 0.84"
+    },
+    {
+      "span": [
+        435,
+        440
+      ],
+      "key": "methods/ours/m2",
+      "rendered": "0.840",
+      "value": 0.83998,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "dd9c559afb3f3562f10b32876f4613a22bf964e09513613846e5171068a7059d",
+      "context_before": "33\\%) and ",
+      "context_after": " Coverage,"
+    },
+    {
+      "span": [
+        482,
+        487
+      ],
+      "key": "derived/uplift_m1",
+      "rendered": "0.130",
+      "value": 0.1296,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "68c066ebf406a2d1ea5e13699321ceb791081b14033792f2476857c66a378384",
+      "context_before": "plift of +",
+      "context_after": " over the "
+    },
+    {
+      "span": [
+        507,
+        512
+      ],
+      "key": "methods/baseline/m1",
+      "rendered": "0.724",
+      "value": 0.7237,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0717763139da3fec9bb5c4156bd6f3f14f4ecebdbd931fc01f8e33aca1ad444f",
+      "context_before": "baseline (",
+      "context_after": ")\nand +0.0"
+    },
+    {
+      "span": [
+        519,
+        524
+      ],
+      "key": "derived/uplift_strong",
+      "rendered": "0.053",
+      "value": 0.0532600000000001,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "196b0ff4c76eb8e34166663cfc3c97b168957bc6dd7d0ade8a1046c53d370654",
+      "context_before": "724)\nand +",
+      "context_after": " over the "
+    },
+    {
+      "span": [
+        551,
+        556
+      ],
+      "key": "methods/strong/m1",
+      "rendered": "0.800",
+      "value": 0.8000399999999999,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "fa53e42968f9a4709c4467c947ad6cb664481cc0317f3412049d2b5ffb8bf857",
+      "context_before": "baseline (",
+      "context_after": "),\nwith a "
+    },
+    {
+      "span": [
+        592,
+        596
+      ],
+      "key": "derived/speedup_ratio",
+      "rendered": "1.01",
+      "value": 1.011426705843944,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d9a1c62292c9c456e3dafb0a8470cc393e6c046894c8e645bda89e449a596d91",
+      "context_before": "factor of ",
+      "context_after": " ($p = 3.0"
+    },
+    {
+      "span": [
+        958,
+        963
+      ],
+      "key": "dataset/n_train",
+      "rendered": "20100",
+      "value": 20100,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6f94676747e24abefb22be41871890d666a8589aef927804687ed64e1da5b4d6",
+      "context_before": " train on ",
+      "context_after": "\nsamples, "
+    },
+    {
+      "span": [
+        997,
+        1001
+      ],
+      "key": "dataset/n_val",
+      "rendered": "3500",
+      "value": 3500,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "cdea806ee1a24484b9e976b2b3aec8fba05a313fdbe0e38bc3a8802ba67b2c46",
+      "context_before": "meters on ",
+      "context_after": " samples, "
+    },
+    {
+      "span": [
+        1031,
+        1032
+      ],
+      "key": "protocol/n_seeds",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a297e78711fe0b09639709cf263c4958d298a55d97a29b6572916ccfb2ca91d6",
+      "context_before": "te across ",
+      "context_after": "\nseeds on "
+    },
+    {
+      "span": [
+        1042,
+        1046
+      ],
+      "key": "dataset/n_test",
+      "rendered": "4860",
+      "value": 4860,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "df0329e05739d4e971c6c61d6c40efe8747aa69c5237dc05e072c709665b2ae7",
+      "context_before": "\nseeds on ",
+      "context_after": " held-out "
+    },
+    {
+      "span": [
+        1101,
+        1103
+      ],
+      "key": "pilot/n_raters",
+      "rendered": "40",
+      "value": 40,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3fa50dd6802298c7e47cdcaf317c2f8fb4716f79bf88d2bb54c30de52270c470",
+      "context_before": "tudy (N = ",
+      "context_after": "),\nraters "
+    },
+    {
+      "span": [
+        1135,
+        1139
+      ],
+      "key": "pilot/mean_rating",
+      "rendered": "4.05",
+      "value": 4.05,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "fd0894a14b397d4fdba0e761ef156ce9ffd627966cde919802ac4c1925c67d1c",
+      "context_before": "ts at M = ",
+      "context_after": " (z = 2.58"
+    },
+    {
+      "span": [
+        1145,
+        1149
+      ],
+      "key": "stats/z_score",
+      "rendered": "2.58",
+      "value": 2.58,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "00ce8f94585942bdd66c863d8374e9eaf1e06b16b0332579993c642561d5d060",
+      "context_before": "4.05 (z = ",
+      "context_after": ", p = 0.00"
+    },
+    {
+      "span": [
+        1155,
+        1161
+      ],
+      "key": "stats/z_pvalue",
+      "rendered": "0.0099",
+      "value": 0.0099,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "5930af95296f9afe5de940fa1b73c3b03b978c88181f0c4a04067f49f0468874",
+      "context_before": "2.58, p = ",
+      "context_after": ").\n\n\\secti"
+    },
+    {
+      "span": [
+        1317,
+        1318
+      ],
+      "key": "protocol/n_seeds",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a297e78711fe0b09639709cf263c4958d298a55d97a29b6572916ccfb2ca91d6",
+      "context_before": "ls across ",
+      "context_after": " seeds. Ou"
+    },
+    {
+      "span": [
+        1402,
+        1407
+      ],
+      "key": "methods/baseline/m1",
+      "rendered": "0.724",
+      "value": 0.7237,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0717763139da3fec9bb5c4156bd6f3f14f4ecebdbd931fc01f8e33aca1ad444f",
+      "context_before": "cision=3]{",
+      "context_after": "} to\n\\num["
+    },
+    {
+      "span": [
+        1454,
+        1459
+      ],
+      "key": "methods/ours/m1",
+      "rendered": "0.853",
+      "value": 0.8533,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "974f2418dac5fa70e6209e1813c9724c10bab59f398317d9ed6bbce44f471d2f",
+      "context_before": "cision=3]{",
+      "context_after": "}\n(\\qty[ro"
+    },
+    {
+      "span": [
+        1550,
+        1555
+      ],
+      "key": "methods/baseline/latency_ms",
+      "rendered": "30.98",
+      "value": 30.98,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "83cf2454595a63743bf1efa1b2d5666539a4dbbd405271834ec8cf54b82c8ffd",
+      "context_before": "ency from ",
+      "context_after": " ms\nto 30."
+    },
+    {
+      "span": [
+        1562,
+        1567
+      ],
+      "key": "methods/ours/latency_ms",
+      "rendered": "30.63",
+      "value": 30.63,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "50f51e618c4f6e8faf7eb82864b6b2a9e71910897f16562cf20d590dbeb0ba19",
+      "context_before": ".98 ms\nto ",
+      "context_after": " ms (speed"
+    },
+    {
+      "span": [
+        1580,
+        1584
+      ],
+      "key": "derived/speedup_ratio",
+      "rendered": "1.01",
+      "value": 1.011426705843944,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "d9a1c62292c9c456e3dafb0a8470cc393e6c046894c8e645bda89e449a596d91",
+      "context_before": " (speedup ",
+      "context_after": ").\n\n\\begin"
+    },
+    {
+      "span": [
+        1671,
+        1672
+      ],
+      "key": "protocol/n_seeds",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a297e78711fe0b09639709cf263c4958d298a55d97a29b6572916ccfb2ca91d6",
+      "context_before": "ts across ",
+      "context_after": " seeds.}\\l"
+    },
+    {
+      "span": [
+        1823,
+        1838
+      ],
+      "key": "methods/baseline/m1",
+      "rendered": "0.724 \\pm 0.004",
+      "value": 0.7237,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0717763139da3fec9bb5c4156bd6f3f14f4ecebdbd931fc01f8e33aca1ad444f",
+      "context_before": "seline & $",
+      "context_after": "$ & $0.701"
+    },
+    {
+      "span": [
+        1843,
+        1858
+      ],
+      "key": "methods/baseline/m2",
+      "rendered": "0.701 \\pm 0.004",
+      "value": 0.70134,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "87173a149cfad5eb923e56e6da68508b947d9408d9eea9192697d5d0601087e3",
+      "context_before": "0.004$ & $",
+      "context_after": "$ & 72.37\\"
+    },
+    {
+      "span": [
+        1862,
+        1869
+      ],
+      "key": "methods/baseline/pct",
+      "rendered": "72.37\\%",
+      "value": 0.7237,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "3409f8cdffdb1711c711e82e2946f17970d328f59edf5e4107a53b1be40d042e",
+      "context_before": " 0.004$ & ",
+      "context_after": " & 30.98 \\"
+    },
+    {
+      "span": [
+        1872,
+        1877
+      ],
+      "key": "methods/baseline/latency_ms",
+      "rendered": "30.98",
+      "value": 30.98,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "83cf2454595a63743bf1efa1b2d5666539a4dbbd405271834ec8cf54b82c8ffd",
+      "context_before": "72.37\\% & ",
+      "context_after": " \\\\\nAblati"
+    },
+    {
+      "span": [
+        1893,
+        1908
+      ],
+      "key": "methods/ablation/m1",
+      "rendered": "0.769 \\pm 0.005",
+      "value": 0.7691399999999999,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "13691dc3d178a363aa647d9e82d31d4ffa65c0a6127214982d9f51a5c01fe061",
+      "context_before": "lation & $",
+      "context_after": "$ & $0.752"
+    },
+    {
+      "span": [
+        1913,
+        1928
+      ],
+      "key": "methods/ablation/m2",
+      "rendered": "0.752 \\pm 0.005",
+      "value": 0.75182,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "aff182a61b98b2b50c96e4e0994595a2f146000102d2749c9daf91b48287a8b0",
+      "context_before": "0.005$ & $",
+      "context_after": "$ & 76.91\\"
+    },
+    {
+      "span": [
+        1932,
+        1939
+      ],
+      "key": "methods/ablation/pct",
+      "rendered": "76.91\\%",
+      "value": 0.7691,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "6148362363dbf0a951a84ab52fd73d6c8b4943c2998b4bd6c21a37e11080c58b",
+      "context_before": " 0.005$ & ",
+      "context_after": " & 22.47 \\"
+    },
+    {
+      "span": [
+        1942,
+        1947
+      ],
+      "key": "methods/ablation/latency_ms",
+      "rendered": "22.47",
+      "value": 22.47,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9a098c337fd667f045f8d2bd450a04a23ac830ffff82f47e1ecfe51808d88d06",
+      "context_before": "76.91\\% & ",
+      "context_after": " \\\\\nStrong"
+    },
+    {
+      "span": [
+        1963,
+        1978
+      ],
+      "key": "methods/strong/m1",
+      "rendered": "0.800 \\pm 0.002",
+      "value": 0.8000399999999999,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "fa53e42968f9a4709c4467c947ad6cb664481cc0317f3412049d2b5ffb8bf857",
+      "context_before": "rong   & $",
+      "context_after": "$ & $0.786"
+    },
+    {
+      "span": [
+        1983,
+        1998
+      ],
+      "key": "methods/strong/m2",
+      "rendered": "0.786 \\pm 0.004",
+      "value": 0.78594,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f796b689b4d78f7677b2fe9488e6ad0932cba9ec8875a78628d2e4aabafe9335",
+      "context_before": "0.002$ & $",
+      "context_after": "$ & 80.00\\"
+    },
+    {
+      "span": [
+        2002,
+        2009
+      ],
+      "key": "methods/strong/pct",
+      "rendered": "80.00\\%",
+      "value": 0.8,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "b7596e6f33f7ed8df530bc425cba8a6021992b012d18d9bb8e1418e8a176f9ef",
+      "context_before": " 0.004$ & ",
+      "context_after": " & 32.25 \\"
+    },
+    {
+      "span": [
+        2012,
+        2017
+      ],
+      "key": "methods/strong/latency_ms",
+      "rendered": "32.25",
+      "value": 32.25,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e8724dd4d741806fe3500fbda6d5d3b8fdb88ebfaa9e7091eb8e165352752483",
+      "context_before": "80.00\\% & ",
+      "context_after": " \\\\\nOurs  "
+    },
+    {
+      "span": [
+        2033,
+        2048
+      ],
+      "key": "methods/ours/m1",
+      "rendered": "0.853 \\pm 0.002",
+      "value": 0.8533,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "974f2418dac5fa70e6209e1813c9724c10bab59f398317d9ed6bbce44f471d2f",
+      "context_before": "rs     & $",
+      "context_after": "$ & $0.840"
+    },
+    {
+      "span": [
+        2053,
+        2068
+      ],
+      "key": "methods/ours/m2",
+      "rendered": "0.840 \\pm 0.002",
+      "value": 0.83998,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "dd9c559afb3f3562f10b32876f4613a22bf964e09513613846e5171068a7059d",
+      "context_before": "0.002$ & $",
+      "context_after": "$ & 85.33\\"
+    },
+    {
+      "span": [
+        2072,
+        2079
+      ],
+      "key": "methods/ours/pct",
+      "rendered": "85.33\\%",
+      "value": 0.8533,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "e98d45e045d2c7fda4aa5d2ac48b8efbc788245eba128137455bea6797a54da8",
+      "context_before": " 0.002$ & ",
+      "context_after": " & 30.63 \\"
+    },
+    {
+      "span": [
+        2082,
+        2087
+      ],
+      "key": "methods/ours/latency_ms",
+      "rendered": "30.63",
+      "value": 30.63,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "50f51e618c4f6e8faf7eb82864b6b2a9e71910897f16562cf20d590dbeb0ba19",
+      "context_before": "85.33\\% & ",
+      "context_after": " \\\\\n\\botto"
+    },
+    {
+      "span": [
+        2386,
+        2391
+      ],
+      "key": "methods/baseline/m1",
+      "rendered": "0.724",
+      "value": 0.7237,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0717763139da3fec9bb5c4156bd6f3f14f4ecebdbd931fc01f8e33aca1ad444f",
+      "context_before": "Baseline (",
+      "context_after": ") and Abla"
+    },
+    {
+      "span": [
+        2407,
+        2412
+      ],
+      "key": "methods/ablation/m1",
+      "rendered": "0.769",
+      "value": 0.7691399999999999,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "13691dc3d178a363aa647d9e82d31d4ffa65c0a6127214982d9f51a5c01fe061",
+      "context_before": "Ablation (",
+      "context_after": ").\n\n\\begin"
+    },
+    {
+      "span": [
+        2598,
+        2603
+      ],
+      "key": "slices/s1/score",
+      "rendered": "0.830",
+      "value": 0.8296,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "37ad0b103d8451010e67c6de21b3ac0b99b9fe9a7ce4bbf56ecee21d2441ba54",
+      "context_before": "ratum A & ",
+      "context_after": " & +0.107 "
+    },
+    {
+      "span": [
+        2607,
+        2612
+      ],
+      "key": "slices/s1/delta",
+      "rendered": "0.107",
+      "value": 0.1071,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "41ac41cb4284b81599e5e3b119f27b70868f0c18feb1088de65de7bf0129f520",
+      "context_before": " 0.830 & +",
+      "context_after": " \\\\\nStratu"
+    },
+    {
+      "span": [
+        2628,
+        2633
+      ],
+      "key": "slices/s2/score",
+      "rendered": "0.839",
+      "value": 0.8386,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "9fe6e48e4fbb1b91c578623c5d9396f8395002599cf84092db865e1cf8f5d36f",
+      "context_before": "ratum B & ",
+      "context_after": " & +0.116 "
+    },
+    {
+      "span": [
+        2637,
+        2642
+      ],
+      "key": "slices/s2/delta",
+      "rendered": "0.116",
+      "value": 0.1161,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "f8f276c6fca422d26752e28831f8b7eb4a23f4be99ebcae15da8e2c41d648fa8",
+      "context_before": " 0.839 & +",
+      "context_after": " \\\\\nStratu"
+    },
+    {
+      "span": [
+        2658,
+        2663
+      ],
+      "key": "slices/s3/score",
+      "rendered": "0.848",
+      "value": 0.8476,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2850754d02d27256dc045fcfe586754f351f713e8b8b483215cd07fa41694b73",
+      "context_before": "ratum C & ",
+      "context_after": " & +0.125 "
+    },
+    {
+      "span": [
+        2667,
+        2672
+      ],
+      "key": "slices/s3/delta",
+      "rendered": "0.125",
+      "value": 0.1251,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "ae1454868ac60458b42c0cfae57e26ba27bec6a551124415104688dc79d4b69f",
+      "context_before": " 0.848 & +",
+      "context_after": " \\\\\nStratu"
+    },
+    {
+      "span": [
+        2688,
+        2693
+      ],
+      "key": "slices/s4/score",
+      "rendered": "0.857",
+      "value": 0.8566,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "b19e1f3b2172232d63ea9a3d0e98269353a890a7773f765948099ce3ce2498fa",
+      "context_before": "ratum D & ",
+      "context_after": " & +0.134 "
+    },
+    {
+      "span": [
+        2697,
+        2702
+      ],
+      "key": "slices/s4/delta",
+      "rendered": "0.134",
+      "value": 0.1341,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "72b8bf7c2aeb94389b573f74a95640f54e6215fe905959367ef66d5d9033ebbe",
+      "context_before": " 0.857 & +",
+      "context_after": " \\\\\nStratu"
+    },
+    {
+      "span": [
+        2718,
+        2723
+      ],
+      "key": "slices/s5/score",
+      "rendered": "0.866",
+      "value": 0.8656,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "785e8ffb216afc739bd1f4ee7bec530176f3377831cf6025407412a940ee7a48",
+      "context_before": "ratum E & ",
+      "context_after": " & +0.143 "
+    },
+    {
+      "span": [
+        2727,
+        2732
+      ],
+      "key": "slices/s5/delta",
+      "rendered": "0.143",
+      "value": 0.1431,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "974b8d952c1ed4165e5ef3669bfd1edb97e6ebd564fe500eac2c9f135fb8c3e0",
+      "context_before": " 0.866 & +",
+      "context_after": " \\\\\nStratu"
+    },
+    {
+      "span": [
+        2748,
+        2753
+      ],
+      "key": "slices/s6/score",
+      "rendered": "0.875",
+      "value": 0.8746,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "707476a46cae29f1199741149c372c7e242302b2ee215467b33198722f6bfeb8",
+      "context_before": "ratum F & ",
+      "context_after": " & +0.152 "
+    },
+    {
+      "span": [
+        2757,
+        2762
+      ],
+      "key": "slices/s6/delta",
+      "rendered": "0.152",
+      "value": 0.1521,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "0ccaee49a08839b7de04ab036bafc685c7b67ccc7ea5680ddd7f5224b58e0753",
+      "context_before": " 0.875 & +",
+      "context_after": " \\\\\n\\botto"
+    },
+    {
+      "span": [
+        2859,
+        2864
+      ],
+      "key": "derived/total_examples",
+      "rendered": "28460",
+      "value": 28460,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "2a999ad021349140d344b784eae9dd0c4fabcc13c756a8d0d0d6c578f343aaef",
+      "context_before": "cross all ",
+      "context_after": " examples "
+    },
+    {
+      "span": [
+        2878,
+        2879
+      ],
+      "key": "protocol/n_seeds",
+      "rendered": "5",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "a297e78711fe0b09639709cf263c4958d298a55d97a29b6572916ccfb2ca91d6",
+      "context_before": "mples and ",
+      "context_after": " seeds, ou"
+    },
+    {
+      "span": [
+        2906,
+        2911
+      ],
+      "key": "methods/ours/m1",
+      "rendered": "0.853",
+      "value": 0.8533,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "974f2418dac5fa70e6209e1813c9724c10bab59f398317d9ed6bbce44f471d2f",
+      "context_before": " achieves\n",
+      "context_after": " PEHE-Inv "
+    },
+    {
+      "span": [
+        2925,
+        2930
+      ],
+      "key": "methods/ours/m2",
+      "rendered": "0.840",
+      "value": 0.83998,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "dd9c559afb3f3562f10b32876f4613a22bf964e09513613846e5171068a7059d",
+      "context_before": "E-Inv and ",
+      "context_after": " Coverage,"
+    },
+    {
+      "span": [
+        2968,
+        2973
+      ],
+      "key": "derived/uplift_m1",
+      "rendered": "0.130",
+      "value": 0.1296,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "68c066ebf406a2d1ea5e13699321ceb791081b14033792f2476857c66a378384",
+      "context_before": "eline by\n+",
+      "context_after": " and Stron"
+    },
+    {
+      "span": [
+        2989,
+        2994
+      ],
+      "key": "derived/uplift_strong",
+      "rendered": "0.053",
+      "value": 0.0532600000000001,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "entry_hash": "196b0ff4c76eb8e34166663cfc3c97b168957bc6dd7d0ade8a1046c53d370654",
+      "context_before": "trong by +",
+      "context_after": " with\n$p ="
+    }
+  ]
+}

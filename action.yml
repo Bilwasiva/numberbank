@@ -1,5 +1,5 @@
 name: "NumberBank Integrity Gate"
-description: "Build-blocking anti-fabrication and IEEE-754 rounding-drift validator for single- and multi-file LaTeX/Overleaf manuscripts."
+description: "Build-blocking anti-fabrication, IEEE-754 rounding-drift, derived-metric, and adversarial security validator for LaTeX, siunitx, Markdown/Quarto, Jupyter, and Typst manuscripts."
 author: "Bilwasiva Basu Mallick"
 branding:
   icon: "shield"
@@ -7,7 +7,7 @@ branding:
 
 inputs:
   manuscript:
-    description: "Path to the root LaTeX manuscript (.tex) to audit (optional if set in numberbank.toml)."
+    description: "Path to the root manuscript (.tex, .md, .qmd, .ipynb, .typ) to audit (optional if set in numberbank.toml)."
     required: false
     default: ""
   ledger:
@@ -42,6 +42,10 @@ inputs:
     description: "Also enforce structural LaTeX & reference checks (true/false)."
     required: false
     default: "true"
+  check-security:
+    description: "Enforce Boundary II security evasion checks (zero-width, Unicode homoglyphs, macro hijacks) (true/false)."
+    required: false
+    default: "true"
   generate-badge:
     description: "Emit Tier-2 cryptographic Reviewer Audit Badge JSON (true/false)."
     required: false
@@ -54,6 +58,10 @@ inputs:
     description: "Optional output path for SARIF 2.1.0 report."
     required: false
     default: "numberbank.sarif"
+  junit-path:
+    description: "Optional output path for JUnit XML report (GitLab/Jenkins/CI test tabs)."
+    required: false
+    default: ""
   comment-pr:
     description: "Post or update a pull request comment with the verification summary (true/false)."
     required: false
@@ -76,12 +84,18 @@ outputs:
   structural-faults:
     description: "Count of structural LaTeX or reference faults."
     value: ${{ steps.run-gate.outputs.structural_faults }}
+  security-faults:
+    description: "Count of adversarial security or evasion faults."
+    value: ${{ steps.run-gate.outputs.security_faults }}
   badge-path:
     description: "Path to generated Tier-2 Reviewer Audit Badge JSON."
     value: ${{ inputs.badge-path }}
   sarif-path:
     description: "Path to generated SARIF 2.1.0 report."
     value: ${{ inputs.sarif-path }}
+  junit-path:
+    description: "Path to generated JUnit XML report."
+    value: ${{ inputs.junit-path }}
 
 runs:
   using: "composite"
@@ -136,6 +150,9 @@ runs:
         if [[ "${{ inputs.check-structural }}" != "true" ]]; then
           COMMON_ARGS+=(--no-structural)
         fi
+        if [[ "${{ inputs.check-security }}" != "true" ]]; then
+          COMMON_ARGS+=(--no-security)
+        fi
 
         ARGS=(
           check "${COMMON_ARGS[@]}"
@@ -146,6 +163,9 @@ runs:
         if [[ "${{ inputs.generate-badge }}" == "true" ]]; then
           ARGS+=(--badge "${{ inputs.badge-path }}")
         fi
+        if [[ -n "${{ inputs.junit-path }}" ]]; then
+          ARGS+=(--junit-out "${{ inputs.junit-path }}")
+        fi
 
         numberbank "${ARGS[@]}"
         GATE_EXIT=$?
@@ -155,6 +175,7 @@ runs:
         echo "numerals_gated=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["numerals_gated"])')" >> "$GITHUB_OUTPUT"
         echo "untraced_count=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["untraced_count"])')" >> "$GITHUB_OUTPUT"
         echo "structural_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin)["structural_fault_count"])')" >> "$GITHUB_OUTPUT"
+        echo "security_faults=$(echo "$JSON_OUT" | python -c 'import json,sys; print(json.load(sys.stdin).get("security_fault_count", 0))')" >> "$GITHUB_OUTPUT"
         echo "gate_exit=$GATE_EXIT" >> "$GITHUB_OUTPUT"
         exit 0
 
@@ -182,6 +203,6 @@ runs:
       shell: bash
       run: |
         if [[ "${{ steps.run-gate.outputs.gate_exit }}" != "0" ]]; then
-          echo "::error::NumberBank Integrity Gate BLOCKED this manuscript (untraced=${{ steps.run-gate.outputs.untraced_count }}, structural=${{ steps.run-gate.outputs.structural_faults }})."
+          echo "::error::NumberBank Integrity Gate BLOCKED this manuscript (untraced=${{ steps.run-gate.outputs.untraced_count }}, structural=${{ steps.run-gate.outputs.structural_faults }}, security=${{ steps.run-gate.outputs.security_faults }})."
           exit 1
         fi

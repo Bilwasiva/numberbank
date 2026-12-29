@@ -158,8 +158,25 @@ def verify_attestation(
     ledger_valid = True
 
     if check_files:
+        def _resolve_entry_path(rec: Dict[str, Any]) -> Path:
+            raw_p = rec.get("path", "")
+            res_p = rec.get("resolved_path", "")
+            candidates: List[Path] = []
+            if raw_p:
+                p = Path(raw_p)
+                candidates.append(p)
+                if not p.is_absolute():
+                    candidates.append(ap.parent / p)
+                    candidates.append(ap.parent.parent / p)
+            if res_p:
+                candidates.append(Path(res_p))
+            for cand in candidates:
+                if cand.is_file():
+                    return cand
+            return candidates[0] if candidates else Path("")
+
         ledger_info = body.get("ledger", {})
-        lp = Path(ledger_info.get("resolved_path") or ledger_info.get("path", ""))
+        lp = _resolve_entry_path(ledger_info)
         if not lp.is_file():
             missing.append(str(lp))
             ledger_valid = False
@@ -178,7 +195,7 @@ def verify_attestation(
 
         for group in ("scripts", "datasets"):
             for item in body.get(group, ()):
-                fp = Path(item.get("resolved_path") or item.get("path", ""))
+                fp = _resolve_entry_path(item)
                 if not fp.is_file():
                     missing.append(str(fp))
                 elif _sha256_file(fp) != item.get("sha256"):

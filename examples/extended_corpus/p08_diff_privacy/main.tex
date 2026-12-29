@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Adaptive Clipping in Differentially Private SGD}
+\author{Benchmark Corpus Paper 8}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on CIFAR-10-DP across 32280 total examples
+(22800 train, 4000 validation, and 5480 test)
+averaged over 5 random seeds.
+Our 44.1M-parameter model reaches 0.883 Private-Acc
+(88.34\%) and 0.873 Utility, yielding a verified
+uplift of +0.129 over the baseline (0.754)
+and +0.054 over the strong baseline (0.829),
+with a latency speedup factor of 0.86 ($p = 3.68 \times 10^{-13}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 22800
+samples, tune hyperparameters on 4000 samples, and evaluate across 5
+seeds on 5480 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary CIFAR-10-DP benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Private-Acc from
+\num[round-mode=places,round-precision=3]{0.754} to
+\num[round-mode=places,round-precision=3]{0.883}
+(\qty[round-mode=places,round-precision=2]{88.34}{\percent}) while reducing latency from 26.68 ms
+to 31.19 ms (speedup 0.86).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary CIFAR-10-DP evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Private-Acc (CI) & Utility (CI) & Private-Acc (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.754 \pm 0.003$ & $0.729 \pm 0.001$ & 75.45\% & 26.68 \\
+Ablation & $0.796 \pm 0.004$ & $0.781 \pm 0.002$ & 79.62\% & 29.99 \\
+Strong   & $0.829 \pm 0.005$ & $0.818 \pm 0.002$ & 82.94\% & 21.18 \\
+Ours     & $0.883 \pm 0.005$ & $0.873 \pm 0.003$ & 88.34\% & 31.19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Private-Acc and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.754) and Ablation (0.796).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on CIFAR-10-DP.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Private-Acc & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.861 & +0.109 \\
+Stratum B & 0.870 & +0.118 \\
+Stratum C & 0.879 & +0.127 \\
+Stratum D & 0.888 & +0.136 \\
+Stratum E & 0.897 & +0.145 \\
+Stratum F & 0.906 & +0.154 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 32280 examples and 5 seeds, our model achieves
+0.883 Private-Acc and 0.873 Utility, outperforming Baseline by
++0.129 and Strong by +0.054 with
+$p = 3.68 \times 10^{-13}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Calibration of Instruction-Tuned Language Models}
+\author{Benchmark Corpus Paper 1}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on MMLU-Pro across 18910 total examples
+(13350 train, 2250 validation, and 3310 test)
+averaged over 5 random seeds.
+Our 18.2M-parameter model reaches 0.825 Accuracy
+(82.47\%) and 0.812 ECE, yielding a verified
+uplift of +0.137 over the baseline (0.688)
+and +0.053 over the strong baseline (0.772),
+with a latency speedup factor of 1.34 ($p = 1.51 \times 10^{-12}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 13350
+samples, tune hyperparameters on 2250 samples, and evaluate across 5
+seeds on 3310 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary MMLU-Pro benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Accuracy from
+\num[round-mode=places,round-precision=3]{0.688} to
+\num[round-mode=places,round-precision=3]{0.825}
+(\qty[round-mode=places,round-precision=2]{82.47}{\percent}) while reducing latency from 32.07 ms
+to 23.89 ms (speedup 1.34).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary MMLU-Pro evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Accuracy (CI) & ECE (CI) & Accuracy (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.688 \pm 0.004$ & $0.668 \pm 0.003$ & 68.82\% & 32.07 \\
+Ablation & $0.736 \pm 0.005$ & $0.717 \pm 0.005$ & 73.55\% & 32.15 \\
+Strong   & $0.772 \pm 0.004$ & $0.755 \pm 0.005$ & 77.20\% & 27.37 \\
+Ours     & $0.825 \pm 0.005$ & $0.812 \pm 0.003$ & 82.47\% & 23.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Accuracy and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.688) and Ablation (0.736).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on MMLU-Pro.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Accuracy & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.803 & +0.114 \\
+Stratum B & 0.812 & +0.123 \\
+Stratum C & 0.821 & +0.132 \\
+Stratum D & 0.830 & +0.141 \\
+Stratum E & 0.839 & +0.150 \\
+Stratum F & 0.848 & +0.159 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 18910 examples and 5 seeds, our model achieves
+0.825 Accuracy and 0.812 ECE, outperforming Baseline by
++0.137 and Strong by +0.053 with
+$p = 1.51 \times 10^{-12}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

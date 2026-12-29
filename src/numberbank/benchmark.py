@@ -243,7 +243,7 @@ def op_placeholder_text(source: str, _ledger: Ledger, _lexer: LatexASTLexer) -> 
 # ---------------------------------------------------------------------------
 
 
-def op_synonym_substitution(source: str, _ledger: Ledger, _lexer: LatexASTLexer) -> Optional[str]:
+def op_synonym_substitution(source: str, _ledger: Ledger, lexer: LatexASTLexer) -> Optional[str]:
     pairs = [
         ("demonstrates", "shows"),
         ("evaluates", "assesses"),
@@ -252,13 +252,11 @@ def op_synonym_substitution(source: str, _ledger: Ledger, _lexer: LatexASTLexer)
         ("framework", "pipeline"),
         ("manuscript", "paper"),
     ]
-    begin_doc = source.find(r"\begin{document}")
-    start = begin_doc if begin_doc != -1 else 0
-    body = source[start:]
+    exempt, _ = lexer.compute_exempt_mask(source)
     for old, new in pairs:
-        if re.search(rf"\b{old}\b", body):
-            new_body = re.sub(rf"\b{old}\b", new, body, count=1)
-            return source[:start] + new_body
+        for m in re.finditer(rf"\b{old}\b", source):
+            if not any(exempt[k] for k in range(m.start(), m.end())):
+                return source[: m.start()] + new + source[m.end() :]
     return _inject_before_end_doc(source, "These findings remain consistent across runs.")
 
 

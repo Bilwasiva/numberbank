@@ -214,7 +214,8 @@ TEX_UNIT_RE = re.compile(
 STRUCTURAL_COUNTER_PREFIX_RE = re.compile(
     r"(?:Section|Sections|Sec\.|Secs\.|Table|Tables|Tab\.|Tabs\.|Figure|Figures|Fig\.|Figs\.|"
     r"Equation|Equations|Eq\.|Eqs\.|Definition|Definitions|Def\.|Proposition|Propositions|Prop\.|"
-    r"Theorem|Theorems|Thm\.|Lemma|Lemmas|Corollary|Algorithm|Alg\.|Appendix|Listing|Part|Chapter|Ch\.)"
+    r"Theorem|Theorems|Thm\.|Lemma|Lemmas|Corollary|Algorithm|Alg\.|Appendix|Listing|Part|Chapter|Ch\.|"
+    r"Experiment|Experiments|Exp\.|Pass|Stage|Phase|Tier|Paper)"
     r"(?:~|\s)+\(?$"
 )
 
@@ -233,10 +234,14 @@ TOKEN_SCAN_RE = re.compile(
     r"(?P<pct>\\%|%)?"
 )
 
-# NumberBank forward macro references: \nb{key}, \nb[fmt]{key}, \nbpct{key}, \nbci{key}
+# NumberBank forward macro references: \nb{key}, \nb[fmt]{key}, \nbpct{key}, \nbci{key}, \nbexpr{key}
 NB_MACRO_RE = re.compile(
-    r"\\(?P<macro>nb|nbval|nbpct|nbci)(?:\[(?P<fmt>[^\]]*)\])?\{(?P<key>[^{}]+)\}"
+    r"\\(?P<macro>nb|nbval|nbpct|nbci|nbexpr)(?:\[(?P<fmt>[^\]]*)\])?\{(?P<key>[^{}]+)\}"
 )
+
+# siunitx commands: optional [opts] and unit args are C_struct, while numeric values stay C_emp
+SIUNITX_VALUE_UNIT_COMMANDS: Set[str] = {"SI", "qty", "SIrange", "qtyrange"}
+SIUNITX_VALUE_ONLY_COMMANDS: Set[str] = {"num", "ang"}
 
 
 from bisect import bisect_right
@@ -424,9 +429,9 @@ class LatexASTLexer:
                     i = env_end
                     continue
 
-            # Handle NumberBank macros \nb{...}, \nbval{...}, \nbpct{...}, \nbci{...}
+            # Handle NumberBank macros \nb{...}, \nbval{...}, \nbpct{...}, \nbci{...}, \nbexpr{...}
             # Their key string may contain digits (e.g., \nb{metric/f1_score}); exempt the key identifier.
-            if cmd_name in ("nb", "nbval", "nbpct", "nbci"):
+            if cmd_name in ("nb", "nbval", "nbpct", "nbci", "nbexpr"):
                 cur = j
                 nxt = _skip_ws_and_comments(source, cur)
                 if nxt < n and source[nxt] == "[":
@@ -439,6 +444,32 @@ class LatexASTLexer:
                     mark(cmd_start, key_end, "nb_macro_ref")
                     i = key_end
                     continue
+
+            # Handle siunitx \num[opts]{value} and \SI[opts]{value}{unit} / \qty[opts]{value}{unit}:
+            # exempt optional formatting options and unit argument, while KEEPING the numeric value strictly gated!
+            if cmd_name in SIUNITX_VALUE_ONLY_COMMANDS or cmd_name in SIUNITX_VALUE_UNIT_COMMANDS:
+                mark(cmd_start, j, f"siunitx_cmd:{cmd_name}")
+                cur = j
+                nxt = _skip_ws_and_comments(source, cur)
+                if nxt < n and source[nxt] == "[":
+                    opt_end = _consume_balanced(source, nxt, "[", "]")
+                    mark(nxt, opt_end, f"siunitx_opt:{cmd_name}")
+                    cur = opt_end
+                if cmd_name in SIUNITX_VALUE_UNIT_COMMANDS:
+                    # Skip over value arg(s) WITHOUT exempting them, then exempt the unit arg
+                    val_args = 2 if cmd_name.endswith("range") else 1
+                    for _ in range(val_args):
+                        nxt = _skip_ws_and_comments(source, cur)
+                        if nxt < n and source[nxt] == "{":
+                            cur = _consume_balanced(source, nxt, "{", "}")
+                    nxt = _skip_ws_and_comments(source, cur)
+                    if nxt < n and source[nxt] == "{":
+                        unit_end = _consume_balanced(source, nxt, "{", "}")
+                        mark(nxt, unit_end, f"siunitx_unit:{cmd_name}")
+                        i = unit_end
+                        continue
+                i = cur
+                continue
 
             # Fully exempted structural commands
             if cmd_name in FULLY_EXEMPT_COMMANDS or cmd_name in self.extra_exempt_commands:
@@ -607,21 +638,34 @@ class LatexASTLexer:
             sign = m.group("sign") or ""
 
             # If a leading + or - is attached directly to a preceding word/identifier
-            # without whitespace (e.g., CIFAR-10, ResNet-50, IEEE-754, 1-ULP),
-            # distinguish hyphenated identifiers from signed numbers.
+            # without whitespace (e.g., CIFAR-10, ETTh1-720, Llama3-8B, IEEE-754),
+            # distinguish hyphenated identifiers from numeric ranges like 10-20.
             if sign in ("-", "+") and s > 0:
                 prev_ch = source[s - 1]
                 if prev_ch.isalnum() or prev_ch == "_":
-                    # Hyphenated identifier (e.g. IEEE-754, CIFAR-10, GPT-4) -> exempt
-                    if sign == "-" and prev_ch.isalpha():
+                    if sign == "+" and prev_ch == "U" and (s == 1 or not source[s - 2].isalnum()):
+                        # Unicode codepoint notation like U+2060, U+200B
                         continue
-                    # Arithmetic subtraction / range like `a-1` or `10-20`: strip the binary operator
+                    if sign == "-":
+                        k = s - 1
+                        while k >= 0 and (source[k].isalnum() or source[k] == "_"):
+                            k -= 1
+                        if any(ch.isalpha() for ch in source[k + 1 : s]):
+                            continue
+                    # Arithmetic subtraction / range like `10-20`: strip the binary operator
                     # and keep the unsigned numeral starting at s+1.
                     s = s + 1
                     raw = source[s:e]
 
-            # Identifier boundary check: ignore digits embedded inside identifiers (e.g., F1, L2, interp4disc, x_1, v2)
+            # Exempt asymptotic constant-time notation O(1)
+            if raw == "1" and s >= 2 and source[s - 2 : s] in ("O(", "o(") and e < n and source[e] == ")":
+                continue
+
+            # Identifier boundary check: ignore digits embedded inside identifiers
+            # (e.g., F1, L2, interp4disc, x_1, v2) or rank cutoffs (NDCG@10, Pass@1, Recall@20)
             if s > 0 and (source[s - 1].isalpha() or source[s - 1] in ("_", "\\")):
+                continue
+            if s >= 2 and source[s - 1] == "@" and source[s - 2].isalpha():
                 continue
             if e < n and (source[e].isalpha() or source[e] == "_"):
                 # Could be a TeX unit (10pt, 3.2cm) or identifier suffix (2nd, 3rd, 1st, 4th, 2x)
@@ -651,29 +695,46 @@ class LatexASTLexer:
             ):
                 continue
 
-            # Check subscript/superscript index inside math like x_{1}, e_{m}, 10^{-2}
+            # Check subscript/superscript index inside math like x_{1}, e_{m}, 10^{-2}, \chi^2, R^2
             if s >= 2 and source[s - 2 : s] in ("_{", "^{"):
                 if e < n and source[e] == "}":
                     # Single-index math subscript like x_{1} or d_{1} (not a decimal metric)
                     if "." not in raw and not raw.endswith("%") and len(raw.lstrip("+-")) <= 2:
                         continue
+            if (
+                s >= 2
+                and source[s - 1] == "^"
+                and (source[s - 2].isalpha() or source[s - 2] == "}")
+                and "." not in raw
+                and not raw.endswith("%")
+                and len(raw) == 1
+            ):
+                continue
+
+            # Detect siunitx percent unit immediately following value argument:
+            # e.g. \qty{84.21}{\percent}, \SI{84.21}{\percent}, \qtyrange{10.5}{20.5}{\percent}
+            parse_str = raw
+            if not raw.endswith("%") and e < n and re.match(
+                r"^\s*\}\s*(?:\{[^{}]*\}\s*)?\{\s*\\percent\s*\}", source[e:]
+            ):
+                parse_str = raw + "%"
 
             try:
-                parsed = parse_numeric_token(raw)
+                parsed = parse_numeric_token(parse_str)
             except ValueError:
                 continue
 
             line, col = _offset_to_line_col(s, line_starts)
             occurrences.append(
                 NumericOccurrence(
-                    raw=raw,
+                    raw=raw if parse_str == raw else f"{raw}%",
                     parsed=parsed,
                     start=s,
                     end=e,
                     line=line,
                     column=col,
                     context=ContextKind.EMPIRICAL,
-                    reason="empirical_literal",
+                    reason="siunitx_percent_literal" if parse_str != raw else "empirical_literal",
                     snippet=self._snippet(source, s, e),
                 )
             )

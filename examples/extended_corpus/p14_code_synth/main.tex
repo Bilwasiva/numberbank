@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Execution-Guided Program Repair with Static Oracles}
+\author{Benchmark Corpus Paper 14}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on SWE-Mini across 43740 total examples
+(30900 train, 5500 validation, and 7340 test)
+averaged over 5 random seeds.
+Our 66.3M-parameter model reaches 0.922 Pass@1
+(92.21\%) and 0.911 Compile-Rate, yielding a verified
+uplift of +0.136 over the baseline (0.786)
+and +0.054 over the strong baseline (0.868),
+with a latency speedup factor of 1.35 ($p = 5.54 \times 10^{-13}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 30900
+samples, tune hyperparameters on 5500 samples, and evaluate across 5
+seeds on 7340 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary SWE-Mini benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Pass@1 from
+\num[round-mode=places,round-precision=3]{0.786} to
+\num[round-mode=places,round-precision=3]{0.922}
+(\qty[round-mode=places,round-precision=2]{92.21}{\percent}) while reducing latency from 39.46 ms
+to 29.20 ms (speedup 1.35).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary SWE-Mini evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Pass@1 (CI) & Compile-Rate (CI) & Pass@1 (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.786 \pm 0.004$ & $0.763 \pm 0.001$ & 78.56\% & 39.46 \\
+Ablation & $0.833 \pm 0.006$ & $0.813 \pm 0.004$ & 83.33\% & 23.38 \\
+Strong   & $0.868 \pm 0.005$ & $0.852 \pm 0.004$ & 86.84\% & 37.91 \\
+Ours     & $0.922 \pm 0.006$ & $0.911 \pm 0.004$ & 92.21\% & 29.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Pass@1 and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.786) and Ablation (0.833).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on SWE-Mini.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Pass@1 & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.902 & +0.115 \\
+Stratum B & 0.911 & +0.124 \\
+Stratum C & 0.920 & +0.133 \\
+Stratum D & 0.929 & +0.142 \\
+Stratum E & 0.938 & +0.151 \\
+Stratum F & 0.947 & +0.160 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 43740 examples and 5 seeds, our model achieves
+0.922 Pass@1 and 0.911 Compile-Rate, outperforming Baseline by
++0.136 and Strong by +0.054 with
+$p = 5.54 \times 10^{-13}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -25,7 +25,9 @@ from numberbank.matcher import (
     match_ci_to_entry,
     match_literal_to_entry,
 )
+from numberbank.security import SecurityFault, scan_security_faults
 from numberbank.structural import StructuralFault, StructuralValidator
+from xml.sax.saxutils import escape as _xml_escape
 
 _PM_PREFIX_RE = re.compile(r"(?:\\pm|\u00b1)\s*$")
 
@@ -71,15 +73,22 @@ class AuditBadge:
     structural_fault_count: int
     issued_at_utc: str
     certificate_sha256: str
+    security_fault_count: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
+        block_parts = [
+            f"{self.untraced_count} untraced",
+            f"{self.structural_fault_count} structural",
+        ]
+        if self.security_fault_count > 0:
+            block_parts.append(f"{self.security_fault_count} security")
         return {
             "schemaVersion": 1,
             "label": "NumberBank",
             "message": (
                 f"Ledger-Verified ({self.numerals_gated}/{self.numerals_gated} numerals)"
                 if self.status == "VERIFIED"
-                else f"BLOCKED ({self.untraced_count} untraced, {self.structural_fault_count} structural)"
+                else f"BLOCKED ({', '.join(block_parts)})"
             ),
             "color": "brightgreen" if self.status == "VERIFIED" else "red",
             "audit": {
@@ -90,6 +99,7 @@ class AuditBadge:
                 "numerals_gated": self.numerals_gated,
                 "untraced_count": self.untraced_count,
                 "structural_fault_count": self.structural_fault_count,
+                "security_fault_count": self.security_fault_count,
                 "issued_at_utc": self.issued_at_utc,
                 "certificate_sha256": self.certificate_sha256,
             },
@@ -117,6 +127,8 @@ class GateReport:
     untraced: Tuple[UntracedDiagnostic, ...]
     structural_faults: Tuple[StructuralFault, ...]
     verified_bindings: Tuple[Tuple[str, str], ...]  # (raw_literal, matched_ledger_key)
+    security_faults: Tuple[SecurityFault, ...] = ()
+    security_fault_count: int = 0
 
     @property
     def passed(self) -> bool:
@@ -133,6 +145,7 @@ class GateReport:
                 "numerals_gated": self.numerals_gated,
                 "untraced_count": self.untraced_count,
                 "structural_fault_count": self.structural_fault_count,
+                "security_fault_count": self.security_fault_count,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -146,6 +159,7 @@ class GateReport:
             numerals_gated=self.numerals_gated,
             untraced_count=self.untraced_count,
             structural_fault_count=self.structural_fault_count,
+            security_fault_count=self.security_fault_count,
             issued_at_utc=issued,
             certificate_sha256=cert_hash,
         )
@@ -160,9 +174,11 @@ class GateReport:
             "numerals_gated": self.numerals_gated,
             "untraced_count": self.untraced_count,
             "structural_fault_count": self.structural_fault_count,
+            "security_fault_count": self.security_fault_count,
             "missing_macro_keys": list(self.missing_macro_keys),
             "untraced": [u.to_dict() for u in self.untraced],
             "structural_faults": [f.to_dict() for f in self.structural_faults],
+            "security_faults": [sf.to_dict() for sf in self.security_faults],
         }
 
     def format_github_annotations(self) -> str:
@@ -178,6 +194,11 @@ class GateReport:
             msg = f"[{sf.fault_type}] {sf.message}".replace("\n", " ")
             lines.append(
                 f"::error file={file_ref},line={sf.line},col={sf.column},title=NumberBank Structural Fault::{msg}"
+            )
+        for sec in self.security_faults:
+            msg = f"[{sec.fault_type}] {sec.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={sec.line},col={sec.column},title=NumberBank Security Fault::{msg}"
             )
         for mk in self.missing_macro_keys:
             lines.append(
@@ -197,6 +218,7 @@ class GateReport:
             f"| Gated Empirical Numerals | `{self.numerals_gated}` |",
             f"| Untraced / Drifted Numerals | `{self.untraced_count}` |",
             f"| Structural LaTeX Faults | `{self.structural_fault_count}` |",
+            f"| Security / Evasion Faults | `{self.security_fault_count}` |",
             f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
             f"| Manuscript SHA-256 | `{self.manuscript_sha256[:16]}...` |",
             "",
@@ -223,6 +245,14 @@ class GateReport:
             lines.append("| :--- | :--- | :--- |")
             for sf in self.structural_faults:
                 lines.append(f"| `{sf.line}:{sf.column}` | `{sf.fault_type}` | {sf.message} |")
+            lines.append("")
+        if self.security_faults:
+            lines.append("#### Adversarial Security & Evasion Faults")
+            lines.append("")
+            lines.append("| Line:Col | Security Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for sec in self.security_faults:
+                lines.append(f"| `{sec.line}:{sec.column}` | `{sec.fault_type}` | {sec.message} |")
             lines.append("")
         return "\n".join(lines)
 
@@ -267,6 +297,25 @@ class GateReport:
                     ],
                 }
             )
+        for sec in self.security_faults:
+            results.append(
+                {
+                    "ruleId": f"numberbank/{sec.fault_type}",
+                    "level": "error",
+                    "message": {"text": sec.message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": self.manuscript_path},
+                                "region": {
+                                    "startLine": sec.line,
+                                    "startColumn": sec.column,
+                                },
+                            }
+                        }
+                    ],
+                }
+            )
         return {
             "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
             "version": "2.1.0",
@@ -275,7 +324,7 @@ class GateReport:
                     "tool": {
                         "driver": {
                             "name": "NumberBank",
-                            "version": "1.0.0",
+                            "version": "2.0.0",
                             "informationUri": "https://github.com/Bilwasiva/numberbank",
                         }
                     },
@@ -284,19 +333,66 @@ class GateReport:
             ],
         }
 
+    def to_junit_xml(self) -> str:
+        """Emit JUnit XML report for GitLab CI, Jenkins, CircleCI, and Azure Pipelines."""
+        failures = (
+            len(self.untraced)
+            + len(self.structural_faults)
+            + len(self.security_faults)
+            + len(self.missing_macro_keys)
+        )
+        tests = max(1, self.numerals_gated + failures)
+        suite_name = _xml_escape(f"NumberBank:{self.manuscript_path}")
+        lines = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            f'<testsuite name="{suite_name}" tests="{tests}" failures="{failures}" errors="0">',
+        ]
+        if failures == 0:
+            lines.append(
+                f'  <testcase classname="numberbank.gate" name="{_xml_escape(self.manuscript_path)} ({self.numerals_gated} numerals verified)" />'
+            )
+        for u in self.untraced:
+            name = _xml_escape(f"{self.manuscript_path}:{u.line}:{u.column} [{u.diagnosis.category}] {u.raw}")
+            msg = _xml_escape(u.diagnosis.detail)
+            lines.append(f'  <testcase classname="numberbank.numeral" name="{name}">')
+            lines.append(f'    <failure type="{_xml_escape(u.diagnosis.category)}" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
+        for sf in self.structural_faults:
+            name = _xml_escape(f"{self.manuscript_path}:{sf.line}:{sf.column} [{sf.fault_type}]")
+            msg = _xml_escape(sf.message)
+            lines.append(f'  <testcase classname="numberbank.structural" name="{name}">')
+            lines.append(f'    <failure type="{_xml_escape(sf.fault_type)}" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
+        for sec in self.security_faults:
+            name = _xml_escape(f"{self.manuscript_path}:{sec.line}:{sec.column} [{sec.fault_type}]")
+            msg = _xml_escape(sec.message)
+            lines.append(f'  <testcase classname="numberbank.security" name="{name}">')
+            lines.append(f'    <failure type="{_xml_escape(sec.fault_type)}" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
+        for mk in self.missing_macro_keys:
+            name = _xml_escape(f"{self.manuscript_path} [missing_macro_key] {mk}")
+            msg = _xml_escape(f"Unknown ledger key referenced by macro: {mk}")
+            lines.append(f'  <testcase classname="numberbank.macro" name="{name}">')
+            lines.append(f'    <failure type="missing_macro_key" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
+        lines.append("</testsuite>")
+        return "\n".join(lines) + "\n"
+
 
 class NumberBankGate:
-    """Unified Pass 2 AST + IEEE-754 + Structural LaTeX Verification Gate."""
+    """Unified Pass 2 AST + IEEE-754 + Structural + Security Verification Gate."""
 
     def __init__(
         self,
         *,
         d_min: int = 1,
         check_structural: bool = True,
+        check_security: bool = True,
         extra_exempt_commands: Optional[Iterable[str]] = None,
     ) -> None:
         self.d_min = d_min
         self.check_structural = check_structural
+        self.check_security = check_security
         self.lexer = LatexASTLexer(
             extra_exempt_commands=set(extra_exempt_commands or ())
         )
@@ -325,6 +421,9 @@ class NumberBankGate:
         known_bib_keys: Optional[Iterable[str]] = None,
         extra_defined_labels: Optional[Iterable[str]] = None,
         structural_only: bool = False,
+        is_latex: bool = True,
+        custom_occurrences: Optional[List[NumericOccurrence]] = None,
+        custom_macro_keys: Optional[Sequence[str]] = None,
     ) -> GateReport:
         """Run full NumberBank verification on manuscript source D."""
         manuscript_sha256 = hashlib.sha256(source.encode("utf-8")).hexdigest()
@@ -332,7 +431,7 @@ class NumberBankGate:
 
         # 1. Structural LaTeX gate (Table 4 Group B)
         structural_faults: List[StructuralFault] = []
-        if self.check_structural or structural_only:
+        if is_latex and (self.check_structural or structural_only):
             structural_faults = self.structural.validate(
                 source,
                 bib_paths=bib_paths,
@@ -354,16 +453,30 @@ class NumberBankGate:
                 untraced=(),
                 structural_faults=tuple(structural_faults),
                 verified_bindings=(),
+                security_faults=(),
+                security_fault_count=0,
             )
 
-        # 2. Verify any unexpanded Overleaf \nb{key} references directly against ledger
-        macro_refs = self.lexer.extract_macro_references(source)
-        missing_macros = tuple(
-            ref.key for ref in macro_refs if ref.key not in ledger
-        )
+        # 1b. Security & adversarial evasion gate (zero-width, Unicode homoglyphs, macro hijacks)
+        security_faults: List[SecurityFault] = []
+        if self.check_security:
+            security_faults = scan_security_faults(source, is_latex=is_latex)
 
-        # 3. Extract X_emp(D) via Pass 2 AST lexer
-        occurrences: List[NumericOccurrence] = self.lexer.extract_empirical_numerals(source)
+        # 2. Verify any unexpanded Overleaf \nb{key} or {{nb:key}} references directly against ledger
+        if custom_macro_keys is not None:
+            macro_keys_all = list(custom_macro_keys)
+        elif is_latex:
+            macro_keys_all = [ref.key for ref in self.lexer.extract_macro_references(source)]
+        else:
+            macro_keys_all = []
+        missing_macros = tuple(k for k in macro_keys_all if k not in ledger)
+
+        # 3. Extract X_emp(D) via Pass 2 AST lexer (or multi-format adapter)
+        occurrences: List[NumericOccurrence] = (
+            custom_occurrences
+            if custom_occurrences is not None
+            else self.lexer.extract_empirical_numerals(source)
+        )
         numeric_entries = ledger.numeric_entries()
         matcher_index = self._get_matcher_index(ledger, ledger_sha256)
 
@@ -373,17 +486,23 @@ class NumberBankGate:
         exact_span_mode = manifest_usable and (manifest.manuscript_sha256 == manuscript_sha256)
 
         unique_context_bindings: Dict[Tuple[str, str], Any] = {}
+        unique_left_bindings: Dict[str, Any] = {}
         context_lengths: Tuple[int, int] = (10, 10)
         if manifest_usable and manifest is not None and not exact_span_mode:
             counts: Dict[Tuple[str, str], int] = {}
+            left_counts: Dict[str, int] = {}
             for cand in manifest.bindings:
                 if cand.context_before and cand.context_after:
                     ctx_key = (cand.context_before, cand.context_after)
                     counts[ctx_key] = counts.get(ctx_key, 0) + 1
+                if len(cand.context_before) >= 6:
+                    left_counts[cand.context_before] = left_counts.get(cand.context_before, 0) + 1
             for cand in manifest.bindings:
                 ctx_key = (cand.context_before, cand.context_after)
                 if counts.get(ctx_key) == 1:
                     unique_context_bindings[ctx_key] = cand
+                if len(cand.context_before) >= 6 and left_counts.get(cand.context_before) == 1:
+                    unique_left_bindings[cand.context_before] = cand
 
         untraced: List[UntracedDiagnostic] = []
         verified_bindings: List[Tuple[str, str]] = []
@@ -395,14 +514,12 @@ class NumberBankGate:
             if manifest_usable and manifest is not None:
                 if exact_span_mode:
                     binding = manifest.lookup_span(occ.start, occ.end)
-                elif unique_context_bindings:
+                elif unique_context_bindings or unique_left_bindings:
                     # Fast O(1) lookup for standard 10-char context anchors, with fallback for edges
                     lb, la = context_lengths
-                    quick_key = (
-                        source[max(0, occ.start - lb) : occ.start],
-                        source[occ.end : occ.end + la],
-                    )
-                    binding = unique_context_bindings.get(quick_key)
+                    left_win = source[max(0, occ.start - lb) : occ.start]
+                    right_win = source[occ.end : occ.end + la]
+                    binding = unique_context_bindings.get((left_win, right_win))
                     if binding is None and (occ.start < lb or len(source) - occ.end < la):
                         for (cb, ca), cand in unique_context_bindings.items():
                             left = source[max(0, occ.start - len(cb)) : occ.start]
@@ -410,6 +527,10 @@ class NumberBankGate:
                             if left == cb and right == ca:
                                 binding = cand
                                 break
+                    if binding is None and left_win in unique_left_bindings:
+                        cand = unique_left_bindings[left_win]
+                        if abs(cand.start - occ.start) <= 64:
+                            binding = cand
             if binding is not None and binding.key in ledger:
                 # Keyed Pass 1 span binding: MUST match the specific ledger entry v_k (or sigma_k after \pm)
                 entry = ledger[binding.key]
@@ -444,16 +565,23 @@ class NumberBankGate:
             else:
                 # Pass 2 value-set verification via O(1)-bucketed LedgerMatcherIndex
                 matched_key: Optional[str] = None
+                ci_bound_failed = False
                 if is_pm_ci and last_verified_key and last_verified_key in ledger:
-                    ci_res = match_ci_to_entry(occ.parsed, ledger[last_verified_key], d_min=self.d_min)
-                    if ci_res.matched:
-                        matched_key = ci_res.entry_key
-                if matched_key is None:
+                    prev_entry = ledger[last_verified_key]
+                    if prev_entry.ci_half_width is not None:
+                        ci_res = match_ci_to_entry(occ.parsed, prev_entry, d_min=self.d_min)
+                        if ci_res.matched:
+                            matched_key = ci_res.entry_key
+                        else:
+                            # Strictly bound to the preceding metric's CI: do NOT allow a
+                            # tampered half-width to accidentally collide with another key!
+                            ci_bound_failed = True
+                if matched_key is None and not ci_bound_failed:
                     matched_entry = matcher_index.find_match(occ.parsed)
                     if matched_entry is not None:
                         matched_key = matched_entry.key
                         last_verified_key = matched_entry.key
-                if matched_key is None and is_pm_ci:
+                if matched_key is None and is_pm_ci and not ci_bound_failed:
                     for cand_entry in numeric_entries:
                         if cand_entry.ci_half_width is not None:
                             ci_res = match_ci_to_entry(occ.parsed, cand_entry, d_min=self.d_min)
@@ -467,7 +595,7 @@ class NumberBankGate:
                     diag = diagnose_untraced_token(
                         occ.parsed,
                         numeric_entries,
-                        bound_key=None,
+                        bound_key=last_verified_key if ci_bound_failed else None,
                         d_min=self.d_min,
                     )
                     untraced.append(
@@ -477,17 +605,17 @@ class NumberBankGate:
                             column=occ.column,
                             start=occ.start,
                             end=occ.end,
-                            bound_key=None,
+                            bound_key=last_verified_key if ci_bound_failed else None,
                             diagnosis=diag,
                             snippet=occ.snippet,
                         )
                     )
 
         # Include verified Overleaf \nb{...} macro invocations in total gated count
-        verified_macros = len(macro_refs) - len(missing_macros)
+        verified_macros = len(macro_keys_all) - len(missing_macros)
         total_gated = len(occurrences) + verified_macros
         untraced_total = len(untraced) + len(missing_macros)
-        blocks = (untraced_total > 0) or (len(structural_faults) > 0)
+        blocks = (untraced_total > 0) or (len(structural_faults) > 0) or (len(security_faults) > 0)
 
         return GateReport(
             manuscript_path=manuscript_path,
@@ -501,6 +629,8 @@ class NumberBankGate:
             untraced=tuple(untraced),
             structural_faults=tuple(structural_faults),
             verified_bindings=tuple(verified_bindings),
+            security_faults=tuple(security_faults),
+            security_fault_count=len(security_faults),
         )
 
     def check_file(
@@ -513,6 +643,11 @@ class NumberBankGate:
         structural_only: bool = False,
     ) -> GateReport:
         path = Path(manuscript_path)
+        suffix = path.suffix.lower()
+        if suffix in (".md", ".qmd", ".ipynb", ".typ"):
+            from numberbank.formats import gate_multiformat_file
+
+            return gate_multiformat_file(path, ledger, gate=self)
         source = path.read_text(encoding="utf-8")
         manifest = SourceMapManifest.load(sourcemap_path) if sourcemap_path is not None else None
         return self.check_text(

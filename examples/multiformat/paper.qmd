@@ -1,0 +1,19 @@
+---
+title: "Quarto Integrity Demo"
+date: 2026-12-28
+format: html
+---
+
+## 1. Experimental Summary
+
+Evaluated on 4500 held-out samples (@mallick2026numberbank; see Table 1).
+Our model achieved 0.894 ± 0.004 accuracy and 88.15% macro-F1.
+
+```python
+# Exempted code block with arbitrary constants
+epochs = 250
+lr = 0.0005
+seed = 4242
+```
+
+For reference, `batch_size = 128` is exempted inline code.

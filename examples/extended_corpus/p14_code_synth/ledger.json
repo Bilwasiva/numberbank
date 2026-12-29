@@ -1,0 +1,756 @@
+{
+  "schema_version": "1.0",
+  "name": "p14_code_synth_ledger",
+  "created_at_utc": "2026-12-29T02:09:39+00:00",
+  "ledger_sha256": "443cc411b36c62dbb17499a54afe27af35775e880346635f7a272efad1f443cd",
+  "provenance_counts": {
+    "REAL_DATA": 0,
+    "SYNTH_GT": 42,
+    "SIMULATED": 0
+  },
+  "entries": {
+    "dataset/n_test": {
+      "key": "dataset/n_test",
+      "value": 7340,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.001956,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Held-out test split size"
+      },
+      "entry_hash": "f1c07c9c7a58cf59b960d81c22cdb3c0a2107e3e7c452f08bdb2b7b7faf96831"
+    },
+    "dataset/n_train": {
+      "key": "dataset/n_train",
+      "value": 30900,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.000613,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Training split size"
+      },
+      "entry_hash": "b4508acb01cf80840091fb5d09168ab04f0fd85750381f86e78a552723006cbe"
+    },
+    "dataset/n_val": {
+      "key": "dataset/n_val",
+      "value": 5500,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.001318,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Validation split size"
+      },
+      "entry_hash": "f3ad8dd85c954465b458326e84607dc326e6469b037f406d9ff7e3711277e868"
+    },
+    "derived/speedup_ratio": {
+      "key": "derived/speedup_ratio",
+      "value": 1.3513698630136985,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.017473,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Inference speedup ratio of Ours vs Baseline",
+        "derived_formula": "`methods/baseline/latency_ms` / `methods/ours/latency_ms`",
+        "depends_on": [
+          "methods/baseline/latency_ms",
+          "methods/ours/latency_ms"
+        ]
+      },
+      "entry_hash": "ff785698600dcf6f52f2259a12548b392b58e71d1dcf9e86a126cc32fe9de531"
+    },
+    "derived/total_examples": {
+      "key": "derived/total_examples",
+      "value": 43740,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.018312,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Total dataset instances across all splits",
+        "derived_formula": "`dataset/n_train` + `dataset/n_val` + `dataset/n_test`",
+        "depends_on": [
+          "dataset/n_test",
+          "dataset/n_train",
+          "dataset/n_val"
+        ]
+      },
+      "entry_hash": "912f900c7e20991fb735afdf2b8d049ed9a7442cb3d185fb1c8edfb8be2f5120"
+    },
+    "derived/uplift_m1": {
+      "key": "derived/uplift_m1",
+      "value": 0.1364799999999998,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.015878,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Absolute m1 uplift of Ours over Baseline",
+        "derived_formula": "`methods/ours/m1` - `methods/baseline/m1`",
+        "depends_on": [
+          "methods/baseline/m1",
+          "methods/ours/m1"
+        ]
+      },
+      "entry_hash": "d09f6ad7b30ef53a55d1f4d0aa83f7dc25e3ca7de4f727d6c0f2faf41be9a5b8"
+    },
+    "derived/uplift_strong": {
+      "key": "derived/uplift_strong",
+      "value": 0.0536199999999999,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.016645,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Absolute m1 uplift of Ours over Strong Baseline",
+        "derived_formula": "`methods/ours/m1` - `methods/strong/m1`",
+        "depends_on": [
+          "methods/ours/m1",
+          "methods/strong/m1"
+        ]
+      },
+      "entry_hash": "3002f1e01f8bfa1f6aa6b12308f704812e970ec5d51001754c3f5509901c69ec"
+    },
+    "methods/ablation/latency_ms": {
+      "key": "methods/ablation/latency_ms",
+      "value": 23.38,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.009013,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ablation inference latency"
+      },
+      "entry_hash": "44bbdfc1c274127ba01fbfd0beb3d50a86fe998d7dc202b20f4c75bc7cfed91f"
+    },
+    "methods/ablation/m1": {
+      "key": "methods/ablation/m1",
+      "value": 0.83332,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.005564261991174626,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.006848,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ablation Pass@1",
+        "n_seeds": 5
+      },
+      "entry_hash": "6ce5a7bc3eabd6642d657a44a83e4cab58bdbd6c34586c00197ed4e4bc39e191"
+    },
+    "methods/ablation/m2": {
+      "key": "methods/ablation/m2",
+      "value": 0.81274,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.004205741596309383,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.007492,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ablation Compile-Rate",
+        "n_seeds": 5
+      },
+      "entry_hash": "7db6cb44250777cfc798eaefd8139fe735818de7619cea7621f010a68328a46d"
+    },
+    "methods/ablation/pct": {
+      "key": "methods/ablation/pct",
+      "value": 0.8333,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.008285,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ablation Pass@1 pct"
+      },
+      "entry_hash": "be5a6fff9036d86ba38e6208ea8dd1537c3cc4944e8882c7dc00f695790e5c81"
+    },
+    "methods/baseline/latency_ms": {
+      "key": "methods/baseline/latency_ms",
+      "value": 39.46,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.006144,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "baseline inference latency"
+      },
+      "entry_hash": "91f4f4649984e8e6cf13a6659e71505aa76d9369e159644dab05462c924fa1bf"
+    },
+    "methods/baseline/m1": {
+      "key": "methods/baseline/m1",
+      "value": 0.7855800000000001,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.00383752524881942,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.003945,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "baseline Pass@1",
+        "n_seeds": 5
+      },
+      "entry_hash": "bf5b45eb6a6aab9c2d70993eaa3a90a27d4d182c34212a38f0b846073e0f139d"
+    },
+    "methods/baseline/m2": {
+      "key": "methods/baseline/m2",
+      "value": 0.7633,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.0012723269857458286,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.004555,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "baseline Compile-Rate",
+        "n_seeds": 5
+      },
+      "entry_hash": "03fb684da9069fa8a66b599637d60c6a9fdb5d09c2ef4b11f7477d4dd2b7be69"
+    },
+    "methods/baseline/pct": {
+      "key": "methods/baseline/pct",
+      "value": 0.7856,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.005405,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "baseline Pass@1 pct"
+      },
+      "entry_hash": "ae78800bd62ab46383e0ca797ebf4792eaa5bd0618451ed132c1d4d2c6fa06bd"
+    },
+    "methods/ours/latency_ms": {
+      "key": "methods/ours/latency_ms",
+      "value": 29.2,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.014922,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ours inference latency"
+      },
+      "entry_hash": "0268f95506e5066bfeaaf78e63e67b560ee6a847e0d84d8e4cac05a95e2ac78c"
+    },
+    "methods/ours/m1": {
+      "key": "methods/ours/m1",
+      "value": 0.9220599999999999,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.005811730340011474,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.012532,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ours Pass@1",
+        "n_seeds": 5
+      },
+      "entry_hash": "80f541a1e7dd1a81084b14017061f6001ed30dccc2dd449d3c703dac78ec6062"
+    },
+    "methods/ours/m2": {
+      "key": "methods/ours/m2",
+      "value": 0.91134,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.0036819053975679695,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.013259,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ours Compile-Rate",
+        "n_seeds": 5
+      },
+      "entry_hash": "29a8fe5d1fa391c5362d7b033237543aa12d40173638cbccd09338e832d4231a"
+    },
+    "methods/ours/pct": {
+      "key": "methods/ours/pct",
+      "value": 0.9221,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.014186,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "ours Pass@1 pct"
+      },
+      "entry_hash": "98761fa598fe6edbf06725fd873484b78792a12a71dfde91e36895cd651f16c2"
+    },
+    "methods/strong/latency_ms": {
+      "key": "methods/strong/latency_ms",
+      "value": 37.91,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.011877,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "strong inference latency"
+      },
+      "entry_hash": "de8230c11ca0b84db0c02e792c086236fc60b8a887e79cb514ea65891f060258"
+    },
+    "methods/strong/m1": {
+      "key": "methods/strong/m1",
+      "value": 0.86844,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.004522794136315358,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.009634,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "strong Pass@1",
+        "n_seeds": 5
+      },
+      "entry_hash": "0f0e4edd6cb538d14a1c774660f602972e65ff85b506fc37fdec733bfab3d1aa"
+    },
+    "methods/strong/m2": {
+      "key": "methods/strong/m2",
+      "value": 0.8518000000000001,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.0036686916467755307,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.010352,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "strong Compile-Rate",
+        "n_seeds": 5
+      },
+      "entry_hash": "88814f57020624d16348d329f654e7e2e9e09865f2d9168f4c618f1fb8b5adca"
+    },
+    "methods/strong/pct": {
+      "key": "methods/strong/pct",
+      "value": 0.8684,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.011074,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "strong Pass@1 pct"
+      },
+      "entry_hash": "ad3c93129aa8323d7a6aba2cbc2595c1f1e651ea5352d137fbe722d135a8312a"
+    },
+    "model/params_m": {
+      "key": "model/params_m",
+      "value": 66.3,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.003169,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Parameter count (M)"
+      },
+      "entry_hash": "63c565ade0b5b3b6e662d940e4f1033205e0fadafce08a2c2681b7be8209d98e"
+    },
+    "pilot/mean_rating": {
+      "key": "pilot/mean_rating",
+      "value": 4.05,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.022122,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Pilot rating mean (162/40)"
+      },
+      "entry_hash": "4fbf8e09f41e4feb6986318b3ac67b3a23657f03d2ba55296b6039843e5aae3c"
+    },
+    "pilot/n_raters": {
+      "key": "pilot/n_raters",
+      "value": 40,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.021293,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Human pilot sample size"
+      },
+      "entry_hash": "0812ff5d714a188d3941f71d1eb81d0f92b734b5703d7fd865c458ca190d9e69"
+    },
+    "protocol/n_seeds": {
+      "key": "protocol/n_seeds",
+      "value": 5,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.002536,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Random seeds evaluated"
+      },
+      "entry_hash": "7c81e86c3cb925d431df30b57c19dfb3e72751b05946e9915749a68ef7978a1b"
+    },
+    "slices/s1/delta": {
+      "key": "slices/s1/delta",
+      "value": 0.1152,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.023505,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 1 gain"
+      },
+      "entry_hash": "29376ca1075967962e762c1e5b5a36b8c72111a4e000f53e54e04ae2ecb0f26f"
+    },
+    "slices/s1/score": {
+      "key": "slices/s1/score",
+      "value": 0.9022,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.022837,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 1 score"
+      },
+      "entry_hash": "83b7a3023c16ed37a0adaa1232481a4546e60f834234e0cdca54f579866d2dc8"
+    },
+    "slices/s2/delta": {
+      "key": "slices/s2/delta",
+      "value": 0.1242,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.025153,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 2 gain"
+      },
+      "entry_hash": "399fc7fca3e2e5776c473cb3d9f1d59f526ee5fe6f9bbcfb20c5c5e3d7729cdd"
+    },
+    "slices/s2/score": {
+      "key": "slices/s2/score",
+      "value": 0.9112,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.024342,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 2 score"
+      },
+      "entry_hash": "0b1549dc58e343a606bc160c0d539480df6078bbeefa57d1782d7dadb04f34ea"
+    },
+    "slices/s3/delta": {
+      "key": "slices/s3/delta",
+      "value": 0.1332,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.026589,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 3 gain"
+      },
+      "entry_hash": "bdac3f36917791fba0feb66951f4eb8b691ddaaf56a45708fb2db30b180ab157"
+    },
+    "slices/s3/score": {
+      "key": "slices/s3/score",
+      "value": 0.9202,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.025894,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 3 score"
+      },
+      "entry_hash": "0a512e7c7d01c9282da5d12ed6470d8d557d923bbd6e3e64d02837989f049e42"
+    },
+    "slices/s4/delta": {
+      "key": "slices/s4/delta",
+      "value": 0.1422,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.028099,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 4 gain"
+      },
+      "entry_hash": "896db4e7e1076d3b891cc956d7ef9deebd36f25325a0b09613c3761bc3ac82ce"
+    },
+    "slices/s4/score": {
+      "key": "slices/s4/score",
+      "value": 0.9292,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.027301,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 4 score"
+      },
+      "entry_hash": "f304d526a58202638633417e4e518b846698253f53bce20044cfb49509df95e7"
+    },
+    "slices/s5/delta": {
+      "key": "slices/s5/delta",
+      "value": 0.1512,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.029424,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 5 gain"
+      },
+      "entry_hash": "f9c7a9669bf147b4553d530689d6e591a915244af87bd9da77ab72eaf43027f9"
+    },
+    "slices/s5/score": {
+      "key": "slices/s5/score",
+      "value": 0.9382,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.02874,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 5 score"
+      },
+      "entry_hash": "2f4e0f88b2b0bf6acd7c20c4429e2a3fe0c7aaa918968f3ea3a61cd6d4c0645e"
+    },
+    "slices/s6/delta": {
+      "key": "slices/s6/delta",
+      "value": 0.1602,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.030981,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 6 gain"
+      },
+      "entry_hash": "4df6e591a011f40d919c47bddf93c687864071ff6bc9c6a2763260a205396144"
+    },
+    "slices/s6/score": {
+      "key": "slices/s6/score",
+      "value": 0.9472,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.030292,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Slice 6 score"
+      },
+      "entry_hash": "6feead4acd1b42770b82daf5a340ff56f2282b5c24b9b01fee9fd48c245b6779"
+    },
+    "stats/perm_pvalue": {
+      "key": "stats/perm_pvalue",
+      "value": 5.54e-13,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.01906,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Permutation test p-value"
+      },
+      "entry_hash": "88d0ddd517689abf0cc9786556f13c3ceb12fe0e27de57dc22e4489ecf9c20cc"
+    },
+    "stats/z_pvalue": {
+      "key": "stats/z_pvalue",
+      "value": 0.0099,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.02051,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Exact two-sided p for z=2.58"
+      },
+      "entry_hash": "7659bb18410bd5bc9de6c68e127f8e920a4079f911a2556ab16478e40a8c264d"
+    },
+    "stats/z_score": {
+      "key": "stats/z_score",
+      "value": 2.58,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.019831,
+        "recorded_at_utc": "2026-12-29T02:09:39+00:00",
+        "llm_env_isolated": true,
+        "description": "Two-sided z-statistic"
+      },
+      "entry_hash": "f5010b1b1853c1c5a6a9028b78db8277303fc0cf293215214e42c26d9a66b912"
+    }
+  }
+}

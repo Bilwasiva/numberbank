@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "numberbank"
-version = "1.1.0"
-description = "Mechanised integrity gate and anti-fabrication validator for LaTeX research papers."
+version = "2.0.0"
+description = "Zero-dependency cryptographic integrity gate and anti-fabrication validator for LaTeX, siunitx, Markdown/Quarto, Jupyter, and Typst research papers."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -17,6 +17,10 @@ maintainers = [
 ]
 keywords = [
   "latex",
+  "siunitx",
+  "quarto",
+  "jupyter",
+  "typst",
   "reproducibility",
   "research-integrity",
   "anti-fabrication",

@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Byzantine-Robust Federated Aggregation Under Non-IID}
+\author{Benchmark Corpus Paper 12}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on FEMNIST across 39920 total examples
+(28200 train, 5000 validation, and 6720 test)
+averaged over 5 random seeds.
+Our 58.9M-parameter model reaches 0.903 Global-Acc
+(90.27\%) and 0.890 Fairness, yielding a verified
+uplift of +0.133 over the baseline (0.769)
+and +0.052 over the strong baseline (0.851),
+with a latency speedup factor of 1.20 ($p = 4.92 \times 10^{-11}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 28200
+samples, tune hyperparameters on 5000 samples, and evaluate across 5
+seeds on 6720 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary FEMNIST benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Global-Acc from
+\num[round-mode=places,round-precision=3]{0.769} to
+\num[round-mode=places,round-precision=3]{0.903}
+(\qty[round-mode=places,round-precision=2]{90.27}{\percent}) while reducing latency from 38.65 ms
+to 32.18 ms (speedup 1.20).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary FEMNIST evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Global-Acc (CI) & Fairness (CI) & Global-Acc (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.769 \pm 0.003$ & $0.748 \pm 0.003$ & 76.94\% & 38.65 \\
+Ablation & $0.815 \pm 0.002$ & $0.799 \pm 0.004$ & 81.51\% & 30.70 \\
+Strong   & $0.851 \pm 0.003$ & $0.834 \pm 0.004$ & 85.10\% & 24.68 \\
+Ours     & $0.903 \pm 0.003$ & $0.890 \pm 0.003$ & 90.27\% & 32.18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Global-Acc and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.769) and Ablation (0.815).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on FEMNIST.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Global-Acc & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.880 & +0.110 \\
+Stratum B & 0.889 & +0.120 \\
+Stratum C & 0.898 & +0.128 \\
+Stratum D & 0.907 & +0.138 \\
+Stratum E & 0.916 & +0.146 \\
+Stratum F & 0.925 & +0.156 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 39920 examples and 5 seeds, our model achieves
+0.903 Global-Acc and 0.890 Fairness, outperforming Baseline by
++0.133 and Strong by +0.052 with
+$p = 4.92 \times 10^{-11}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

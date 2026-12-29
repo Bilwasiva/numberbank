@@ -334,6 +334,7 @@ class NumberBankCompiler:
             r"  }{\@nameuse{nb@val@#2}}%",
             r"}",
             r"\newcommand{\nbval}[2][]{\nb[#1]{#2}}",
+            r"\newcommand{\nbexpr}[2][]{\nb[#1]{#2}}",
             r"\newcommand{\nbpct}[2][]{%",
             r"  \@ifundefined{nb@pct@#2}{%",
             r"    \PackageError{numberbank}{Untraced NumberBank percentage key '#2' not found in ledger}{Run `numberbank export-macros` after recording '#2'.}%",

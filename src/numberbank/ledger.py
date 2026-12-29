@@ -303,6 +303,7 @@ class IntegrityReport:
     recorded_sha256: Optional[str]
     tampered_keys: Tuple[str, ...] = ()
     invalid_provenance_keys: Tuple[str, ...] = ()
+    derived_discrepancies: Tuple[str, ...] = ()
     message: str = ""
 
 
@@ -447,6 +448,46 @@ class Ledger:
             allow_overwrite=True,
         )
 
+    def define_derived(
+        self,
+        key: str,
+        formula: str,
+        *,
+        dtype: Union[str, DType] = DType.FLOAT,
+        description: str = "",
+        provenance: Optional[Union[str, Provenance]] = None,
+        allow_overwrite: bool = False,
+    ) -> LedgerEntry:
+        """Deterministically evaluate and record an algebraic formula over existing keys.
+
+        Closes Section 6.2 ("Derived In-Prose Arithmetic"): every ratio, speedup,
+        sum, or uplift becomes a cryptographically verified, auditable ledger key.
+        """
+        from numberbank.expressions import evaluate_derived_expression
+
+        ev = evaluate_derived_expression(formula, self)
+        parsed_dt = DType.parse(dtype)
+        val: ScalarValue = int(ev.value) if parsed_dt == DType.INT else float(ev.value)
+        prov = Provenance.parse(provenance) if provenance is not None else ev.provenance
+        return self.record(
+            key,
+            val,
+            prov,
+            dtype=parsed_dt,
+            description=description or f"Derived: {ev.formula}",
+            extra_meta={
+                "derived_formula": ev.formula,
+                "depends_on": list(ev.depends_on),
+            },
+            allow_overwrite=allow_overwrite,
+        )
+
+    def hash_chain(self) -> str:
+        """Return ordered SHA-256 hash chain across all entries."""
+        from numberbank.security import compute_ledger_hash_chain
+
+        return compute_ledger_hash_chain([(k, e.entry_hash) for k, e in self._entries.items()])
+
     def __contains__(self, key: str) -> bool:
         return key in self._entries
 
@@ -480,16 +521,19 @@ class Ledger:
         return _compute_ledger_digest(self._entries)
 
     def verify_integrity(self) -> IntegrityReport:
-        """Verify entry-level SHA-256 hashes and the ledger root digest."""
+        """Verify entry-level SHA-256 hashes, derived formula consistency, and root digest."""
+        from numberbank.expressions import verify_derived_entries
+
         tampered: List[str] = []
         for k, entry in sorted(self._entries.items()):
             if not entry.is_hash_valid():
                 tampered.append(k)
+        derived_errors = verify_derived_entries(self)
         computed = self.digest()
         digest_mismatch = (
             self._recorded_digest is not None and self._recorded_digest != computed
         )
-        valid = len(tampered) == 0 and not digest_mismatch
+        valid = len(tampered) == 0 and not digest_mismatch and len(derived_errors) == 0
         if valid:
             msg = f"Ledger integrity verified ({len(self._entries)} entries, sha256={computed[:12]}...)."
         else:
@@ -500,6 +544,8 @@ class Ledger:
                 parts.append(
                     f"root digest mismatch (recorded={self._recorded_digest[:12]}..., computed={computed[:12]}...)"
                 )
+            if derived_errors:
+                parts.append(f"derived formula mismatch(es): {'; '.join(derived_errors)}")
             msg = "Ledger integrity verification FAILED: " + "; ".join(parts)
         return IntegrityReport(
             valid=valid,
@@ -507,6 +553,7 @@ class Ledger:
             ledger_sha256=computed,
             recorded_sha256=self._recorded_digest,
             tampered_keys=tuple(tampered),
+            derived_discrepancies=tuple(derived_errors),
             message=msg,
         )
 

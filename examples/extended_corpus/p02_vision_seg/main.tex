@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Dense Semantic Segmentation Under Distribution Shift}
+\author{Benchmark Corpus Paper 2}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on Cityscapes-C across 20820 total examples
+(14700 train, 2500 validation, and 3620 test)
+averaged over 5 random seeds.
+Our 21.9M-parameter model reaches 0.836 mIoU
+(83.62\%) and 0.826 Boundary-F1, yielding a verified
+uplift of +0.134 over the baseline (0.702)
+and +0.054 over the strong baseline (0.782),
+with a latency speedup factor of 1.86 ($p = 1.82 \times 10^{-13}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 14700
+samples, tune hyperparameters on 2500 samples, and evaluate across 5
+seeds on 3620 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary Cityscapes-C benchmark results with exact confidence
+intervals across 5 seeds. Our method improves mIoU from
+\num[round-mode=places,round-precision=3]{0.702} to
+\num[round-mode=places,round-precision=3]{0.836}
+(\qty[round-mode=places,round-precision=2]{83.62}{\percent}) while reducing latency from 34.26 ms
+to 18.44 ms (speedup 1.86).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary Cityscapes-C evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & mIoU (CI) & Boundary-F1 (CI) & mIoU (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.702 \pm 0.004$ & $0.680 \pm 0.005$ & 70.19\% & 34.26 \\
+Ablation & $0.752 \pm 0.005$ & $0.736 \pm 0.003$ & 75.24\% & 22.51 \\
+Strong   & $0.782 \pm 0.005$ & $0.767 \pm 0.002$ & 78.21\% & 24.63 \\
+Ours     & $0.836 \pm 0.004$ & $0.826 \pm 0.003$ & 83.62\% & 18.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice mIoU and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.702) and Ablation (0.752).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on Cityscapes-C.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & mIoU & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.816 & +0.114 \\
+Stratum B & 0.825 & +0.123 \\
+Stratum C & 0.834 & +0.132 \\
+Stratum D & 0.843 & +0.141 \\
+Stratum E & 0.852 & +0.150 \\
+Stratum F & 0.861 & +0.159 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 20820 examples and 5 seeds, our model achieves
+0.836 mIoU and 0.826 Boundary-F1, outperforming Baseline by
++0.134 and Strong by +0.054 with
+$p = 1.82 \times 10^{-13}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

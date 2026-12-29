@@ -1,32 +1,26 @@
 # Changelog
 
-All notable changes to **NumberBank** are documented in this file.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to **NumberBank** are documented here.
+
+## [2.0.0] — 2026-12-28
+
+### Major Additions & Research Milestones
+- **Derived-Metric Algebraic Expression Engine (`expressions.py`, `numberbank derive`, `\nbexpr{key}`):** Closes Section 6.2 (*Derived In-Prose Arithmetic*) with a safe AST-evaluated pure-math engine (`+ - * /`, `abs`, `min`, `max`, `round_even`, `sum_prefix`, `mean_prefix`, `count_prefix`), conservative provenance inheritance (`SIMULATED > SYNTH_GT > REAL_DATA`), and automatic formula re-verification inside `Ledger.verify_integrity()`.
+- **Boundary II Adversarial Security Gate (`security.py`, `Ledger.hash_chain()`):** Blocks zero-width split-token smuggling (`U+200B`–`U+200D`, `U+2060`, `U+00AD`, interior `U+FEFF`), non-ASCII Unicode numeric homoglyphs (`０-９`, fullwidth `％`), and inline TeX macro hijacking (`\renewcommand{\nb}`, `\def\nb`, `\let`).
+- **Strict `±` Confidence-Interval Key Binding & Stronger Pass 1 Anchors (`gate.py`):** Prevents tampered `\pm` half-widths from falling back to collide with unrelated ledger keys and strengthens Pass 1 context anchors to catch multi-cell table row swaps.
+- **Full `siunitx` & Multi-Format Scientific Pipeline Adapters (`ast_lexer.py`, `formats.py`):** Native support for LaTeX `siunitx` (`\num`, `\qty`, `\SI`, `\qtyrange`, automatic `{\percent}` scaling), Markdown/Quarto (`.md`, `.qmd` with `{{nb:key}}`), Jupyter Notebooks (`.ipynb`, gating Markdown cells while exempting code cells), Typst (`.typ` with `#nb("key")`), plus ML identifier exemptions (`ETTh1-720`, `NDCG@10`, `Pass@1`, `\chi^2`, `O(1)`, `U+2060`).
+- **Zero-Dependency Publication SVG Figure Generator (`plots.py`, `numberbank plot`):** Generates colorblind-safe vector charts (`baseline_comparison.svg`, `scaling_curve.svg`, `fault_heatmap.svg`) directly from verified experiment ledgers.
+- **6-System Head-to-Head Evaluation & 21-Fault × 10-Benign Benchmark (`baselines.py`, `numberbank compare-baselines`):** Benchmarks `NumberBank v2.0` (`315/315 = 100.0%` recall, `0/150 = 0.0%` FAR, `100.0%` F1-Integrity) against 5 executable baselines & ablations across a 15-paper multi-domain `SYNTH_GT` corpus (`examples/extended_corpus/`, 1,125 gated numerals) — outperforming `Pass-2 AST Only` (`86.5%` F1-Integrity, McNemar $\chi^2 = 75.0$), `Structural LaTeX Gate` & `Literate Forward-Only` (`44.4%`), and `statcheck + GRIM` & `Naive Regex` (`0.0%`).
+- **JUnit XML Export (`--format junit`, `--junit-out`, `junit-path` in Action):** Native test-tab integration for GitLab CI, Jenkins, CircleCI, and Azure Pipelines alongside SARIF 2.1.0 and GitHub annotations.
+- **Self-Gated Main-Track Extended Manuscript (`paper_v2/`):** Complete LaTeX template compiled from `paper_v2/experiment_ledger.json` (181 keys, Boundary I attested) and self-gated to **206/206 verified numerals, 0 untraced, 0 structural, 0 security faults**.
+- **5-Tab Live Web Workbench (`docs/index.html`):** Adds live Head-to-Head 6-System Benchmark + Adversarial Security Evasion Lab (`U+200B`, fullwidth homoglyphs, `\renewcommand{\nb}`).
 
 ## [1.1.0] — 2026-12-28
 
 ### Added
-- **Multi-File LaTeX Project Resolver (`numberbank.project`)**: Recursively resolves `\input`, `\include`, and `\subfile` graphs with cycle protection, cross-file `\label`/`\ref` and `.bib` resolution, and exact per-file `path:line:col` diagnostics in text, JSON, SARIF 2.1.0, and GitHub Actions PR comments.
-- **`numberbank.toml` Project Configuration (`numberbank.config`)**: Zero-dependency configuration auto-discovery (`tomllib` on Python 3.11+ with Python 3.10 fallback) so `numberbank check` works with zero CLI flags.
-- **Stage I Onboarding Migrator & Workspace Repo Auditor (`numberbank.migrate`)**: `numberbank migrate` rewrites hand-typed numerals in existing drafts into keyed `\nb{key}`/`\nbpct{key}` macros with unified diffs and drift diagnostics; `numberbank audit-repo` scans multi-paper lab workspaces (wired + unwired).
-- **LaTeX Table & Appendix A Provenance Generators (`numberbank.tables`)**: `numberbank table` emits publication-ready `booktabs` tables with automatic best-in-column bolding (aware of lower-is-better metrics like latency/loss) and optional `±` 95% CIs; `numberbank provenance-table` generates Appendix A provenance tables directly from `ledger.json`.
-- **ML Workflow Importers (`numberbank.importers`)**: `numberbank import` and `record_dict()` ingest CSV, TSV, JSON, JSONL, and Hugging Face `trainer_state.json`, with `--aggregate-seeds` computing mean ± exact 95% CI across repeated seed rows.
-- **Boundary I Cryptographic Attestation & Ledger Diffing (`numberbank.attestation`)**: `numberbank attest` / `verify-attestation` seal ledger, experiment script, dataset, and git HEAD SHA-256 digests; `numberbank diff-ledger` computes exact numeric deltas and relative `%` shifts across rebuttal re-runs.
-- **`\pm` 95% Confidence Interval Verification (`match_ci_to_entry`)**: Verifies `± sigma_m` half-width literals emitted by `\nbci{...}` or `numberbank table --ci` under exact IEEE-754 rounding while blocking fabricated error bars.
-- **Live Watch Mode & Throughput Benchmark**: `numberbank watch` re-gates multi-file papers on save; `numberbank perf` benchmarks matcher throughput.
-- **4-Tab Interactive Browser Workbench (`docs/index.html`)**: Upgraded GitHub Pages live demo with Live 60s Gate, Auto-Migrator, Booktabs/Ledger Diff Studio, and Interactive Exact Clopper-Pearson Calculator.
-
-### Performance
-- **~54× Matcher Speedup (`LedgerMatcherIndex`)**: Pre-indexed O(1) integer map + tenths-bucketed cached `Decimal` index + C-level `bisect_right` line/column lookup + per-ledger index caching in `NumberBankGate`.
+- Multi-file recursive LaTeX resolver (`project.py`), `numberbank.toml` config (`config.py`), Stage I draft migrator & workspace auditor (`migrate.py`), `booktabs` + Appendix A provenance table generators (`tables.py`), CSV/JSON/JSONL/HuggingFace importers (`importers.py`), Boundary I cryptographic attestation & ledger diff (`attestation.py`), `±` CI verification, `LedgerMatcherIndex` O(1) acceleration, `watch` & `perf` commands, and 4-tab web workbench.
 
 ## [1.0.0] — 2026-12-28
 
 ### Added
-- **Definition 1 — Cryptographic Measurement Ledger (`numberbank.ledger`)**: Strictly typed 6-tuple records with mandatory provenance (`REAL_DATA`, `SYNTH_GT`, `SIMULATED`), write-once enforcement, SHA-256 entry and root digest verification, optional LLM environment isolation (`forbid_llm_env=True`), and dual JSON/SQLite storage.
-- **Definition 2 — Two-Pass Verification (`numberbank.compiler`, `numberbank.ast_lexer`)**: Pass 1 forward macro expansion (`\nb{k}`, `\nbpct{k}`, `\nbci{k}`) with context-anchored Source-Map Manifest $\mathcal{M}_D$, pure-LaTeX Overleaf macro exporter (`numberbank_macros.tex`), and Pass 2 full LaTeX AST lexer.
-- **Definition 3 — IEEE-754 Canonical Rounding Gate (`numberbank.matcher`)**: Exact arbitrary-precision `Decimal` `ROUND_HALF_EVEN` equivalence (`Eq. 3`) and automated drift diagnostics (1-ULP rounding drift, digit transposition, sign flip, stale drift, unbacked literal).
-- **Definition 4 — Syntactic Context Partitioning (`numberbank.ast_lexer`)**: Deterministic separation of $\mathcal{C}_{\text{struct}}$ (comments, preamble, layout widths, citations, labels, bibliography, structural counters) from $\mathcal{C}_{\text{emp}}$ (prose, tables, captions, math) guaranteeing zero false alarms on benign edits.
-- **Structural LaTeX Validator (`numberbank.structural`)**: Zero-dependency detector covering all 6 structural fault classes (`unbalanced_brace`, `unclosed_inline_math`, `env_mismatch`, `missing_bib_key`, `undefined_ref`, `placeholder_text`).
-- **Unified Gate & Integrations (`numberbank.gate`, `action.yml`, `.pre-commit-hooks.yaml`)**: Reusable composite GitHub Action (`Bilwasiva/numberbank@v1`), SARIF 2.1.0 output, inline GitHub Actions annotations, PR audit comment tables, and cryptographic Tier-2 *Ledger-Verified Numerals* badges.
-- **Adversarial Benchmark & Exact Statistics (`numberbank.benchmark`, `numberbank.stats`)**: All 13 adversarial fault operators, 7 benign edit controls, structural-only baseline, 5-manuscript `SYNTH_GT` reproduction corpus (404 gated numerals), exact Clopper-Pearson 95% CIs, Fisher's exact test, McNemar $\chi^2$, and Newcombe-Wilson uplift CIs.
-- **60-Second Live Demo (`numberbank demo`, `docs/index.html`)**: Instant terminal demo and standalone GitHub Pages interactive web playground.
+- Initial open-source release implementing `arXiv:2612.08443`: cryptographic measurement ledger, Pass 1 forward macro compiler & Overleaf macros, Pass 2 LaTeX AST context partitioner & IEEE-754 gate, 6-class structural validator, exact Table 7 statistics, 13-fault × 7-benign adversarial benchmark, 60-second CLI demo, GitHub Action, and GitHub Pages interactive demo.

@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{siunitx}
+\usepackage{hyperref}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+
+\title{NumberBank~v2: Cryptographic Provenance, Derived-Metric Verification, and Adversarially Hardened Integrity Gates Across Scientific Authoring Pipelines}
+\author{Bilwasiva Basu Mallick \\
+Fisher College of Business, The Ohio State University \\
+\texttt{basumallick.2@osu.edu} \\
+\url{https://github.com/Bilwasiva/numberbank}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous and LLM-assisted scientific writing pipelines routinely fabricate numbers, misattribute metrics across tables and prose, narrow confidence intervals, and introduce single-digit rounding drift---defects that neither peer review nor post-hoc statistical screeners reliably intercept~\cite{paperrecon2026,misattributed2026,verificationgap2026}. Building on our accepted NeurIPS workshop system~\cite{mallick2026numberbank}, we present \textbf{NumberBank~v2}, a zero-dependency, cryptographically attested build-time integrity gate for scientific manuscripts across LaTeX, \texttt{siunitx}, Markdown/Quarto, Jupyter Notebooks, and Typst. NumberBank~v2 closes five open vulnerabilities in prior provenance gates: (i) a safe AST-evaluated \emph{derived-expression engine} that replaces unverified in-prose mental arithmetic with re-verifiable algebraic ledger entries; (ii) \emph{strict confidence-interval binding} preventing tampered $\pm$ half-widths from colliding with unrelated entries; (iii) a \emph{Boundary II adversarial security gate} blocking zero-width token splitting, Unicode numeric homoglyphs, and TeX macro hijacking; (iv) \emph{multi-format AST context partitioning}; and (v) an $O(1)$-bucketed \texttt{LedgerMatcherIndex} achieving exact IEEE-754 equivalence with linear scanning at up to 7484.3$\times$ speedup. In a controlled head-to-head benchmark spanning 15 multi-domain manuscripts (1125 gated numerals, 21 adversarial fault classes, 10 benign negative-control edits), NumberBank~v2 catches 315/315 injected faults (100.0\%) with 0/150 false alarms (100.0\% specificity, 100.0\% F1-Integrity), outperforming structural gating (44.4\%), forward-only literate macros (44.4\%), post-hoc \texttt{statcheck}+GRIM (0.0\%), naive unpartitioned regex gating (0.0\%), and a Pass-2 AST-only ablation (86.5\%, McNemar $\chi^2 = 75.0$). Every empirical numeral in this manuscript is itself compiled from and self-gated against our cryptographic experiment ledger with zero untraced literals.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+The rapid adoption of agentic research systems---including The AI Scientist~\cite{lu2024aiscientist}, AI Scientist-v2~\cite{yamada2025aiscientistv2}, Curie~\cite{kon2025curie}, and LLM-assisted co-authoring workflows---has exposed a structural \emph{verification gap} between experiment execution and manuscript presentation~\cite{verificationgap2026}. Recent empirical audits document systematic numerical misattribution in agent-written papers~\cite{misattributed2026}, pervasive presentation hallucinations that even automated reviewers reward~\cite{paperrecon2026}, and subtle table-to-text inconsistencies~\cite{microperturb2026}.
+
+Classical scientific-integrity tools operate \emph{post hoc} on already-published prose. Tools such as \texttt{statcheck}~\cite{nuijten2016statcheck}, GRIM~\cite{brown2017grim}, GRIMMER~\cite{anaya2016grimmer}, and SPRITE~\cite{heathers2018sprite} detect internal arithmetic contradictions in APA-formatted $p$-values or integer-scale means, while ML reproducibility frameworks such as REFORMS~\cite{kapoor2024reforms} and leakage audits~\cite{kapoor2023leakage} target methodological checklists. Complementary LLM-as-a-judge benchmarks such as SciClaimEval~\cite{sciclaimeval2026}, RefVerifier~\cite{refverifier2026}, and SciTrue~\cite{scitrue2026} evaluate factual claims probabilistically, introducing both latency and non-determinism. None of these methods can deterministically intercept a fabricated continuous ML metric, a single-ULP rounding error, a swapped table cell, a tightened $\pm$ confidence interval, or a Unicode-obfuscated numeral at build time.
+
+Our workshop predecessor~\cite{mallick2026numberbank} introduced \emph{NumberBank}, a deterministic two-pass provenance gate separating \emph{measurement} (Boundary I) from \emph{presentation} (Boundary II). However, deploying NumberBank across diverse real-world research codebases exposed five critical gaps:
+\begin{enumerate}
+  \item \textbf{Derived in-prose arithmetic:} Authors routinely write ratios, speedups, sums, and uplifts in prose; without a deterministic formula engine, mental-arithmetic drift escapes verification.
+  \item \textbf{Confidence-interval collision:} Value-set fallbacks on $\pm$ half-widths can allow a tampered CI bound on one metric to accidentally match an unrelated entry's half-width.
+  \item \textbf{Adversarial lexer evasion:} Zero-width characters (e.g., splitting a fabricated decimal across two valid ledger integers), Unicode numeric homoglyphs, and inline TeX macro redefinitions bypass naive regex and unhardened AST gates.
+  \item \textbf{Authoring-format lock-in:} Modern empirical workflows span LaTeX with \texttt{siunitx}, Quarto/Markdown, Jupyter notebooks, and Typst.
+  \item \textbf{Quadratic matching overhead:} Naive $O(|L_D|\cdot|X_{\text{emp}}|)$ decimal matching degrades on large multi-experiment ledgers containing thousands of keys.
+\end{enumerate}
+
+\textbf{Contributions.} NumberBank~v2 closes all five gaps in a single zero-dependency Python package and GitHub Action:
+\begin{itemize}
+  \item We formalize Definitions~\ref{def:ledger}--\ref{def:security} and Propositions~\ref{prop:soundness}--\ref{prop:complexity}, adding a safe pure-math AST derived-expression engine, strict $\pm$ CI key binding, cryptographic Boundary I attestation, and a Boundary II security evasion gate.
+  \item We engineer multi-format AST partitioners covering LaTeX/\texttt{siunitx}, Markdown/Quarto, Jupyter notebooks, and Typst, backed by an $O(1)$-bucketed \texttt{LedgerMatcherIndex} verified to match linear scanning with 0 discrepancies across all tested scales.
+  \item We execute four reproducible experiments: (Exp.~1) exact reproduction of Paper 1 (404 numerals, 62/62 faults caught, 0/35 false alarms); (Exp.~2) a six-system head-to-head evaluation across 15 multi-domain manuscripts (1125 numerals, 21 fault classes, 10 benign controls); (Exp.~3) scaling benchmarks from 37.755 ms to 16871.24 ms linear latency plus a 50-paper workspace audit (3755 numerals in 0.715 s); and (Exp.~4) an 8-attack Boundary I/II security study and 3-format cross-pipeline validation.
+\end{itemize}
+
+\section{Formal Architecture of NumberBank~v2}\label{sec:method}
+
+\begin{definition}[Cryptographic Ledger with Derived Expressions and Hash Chain]\label{def:ledger}
+A NumberBank~v2 ledger $L_D$ is a finite map of hierarchical keys $k$ to strictly typed six-tuples $(k, v_k, \tau_k, \pi_k, \sigma_k, \mu_k)$ where $\tau_k \in \{\texttt{int}, \texttt{float}, \texttt{pct}, \texttt{bool}, \texttt{str}\}$, provenance $\pi_k \in \{\texttt{REAL\_DATA}, \texttt{SYNTH\_GT}, \texttt{SIMULATED}\}$ is mandatory, $\sigma_k$ is an optional confidence-interval half-width, and $\mu_k$ carries runtime metadata plus an optional pure-math algebraic formula $f_k$ over existing keys $k' \in L_D$. Every entry stores a canonical SHA-256 digest $h_k$; the ledger stores both a canonical root digest $H(L_D)$ and an ordered hash chain $C(L_D)$. Derived entries inherit the most conservative provenance among their operands ($\texttt{SIMULATED} \succ \texttt{SYNTH\_GT} \succ \texttt{REAL\_DATA}$) and are deterministically re-evaluated during \texttt{verify\_integrity()}.
+\end{definition}
+
+\begin{definition}[Pass 1 Forward Resolution and Context-Anchored Manifest $\mathcal{M}_D$]\label{def:pass1}
+Given a template manuscript $T$ containing keyed macros $\backslash\texttt{nb}\{k\}$, $\backslash\texttt{nbpct}\{k\}$, $\backslash\texttt{nbci}\{k\}$, or $\backslash\texttt{nbexpr}\{k\}$, Pass 1 fails immediately if any $k \notin L_D$, formats values via exact decimal IEEE-754 \texttt{ROUND\_HALF\_EVEN}, and emits a Source-Map Manifest $\mathcal{M}_D$ storing span coordinates $[a_i, b_i]$, bound key $k$, entry digest $h_k$, and surrounding context anchors $(c_{\text{left}}, c_{\text{right}})$ that survive non-numeric prose reflows while catching single-cell collisions and multi-row table swaps.
+\end{definition}
+
+\begin{definition}[Strict IEEE-754 Matching and $\pm$ CI Key Binding]\label{def:matcher}
+A parsed empirical literal $x_j$ with $d_j$ decimal places matches entry $e_k$ iff (i) for $\tau_k = \texttt{int}$, $x_j = v_k$ with zero fractional digits; (ii) for $\tau_k \in \{\texttt{float}, \texttt{pct}\}$, $d_j \ge d_{\min}$ and $\text{round\_even}(s \cdot v_k, d_j) = x_j$ under unit or percentage scale factor $s$. Whenever $x_j$ immediately follows $\backslash\texttt{pm}$ or $\pm$ after a verified metric $k^*$ with recorded $\sigma_{k^*} \neq \bot$, $x_j$ is strictly bound to $\sigma_{k^*}$ and cannot fall back to collide with any unrelated entry $k' \neq k^*$.
+\end{definition}
+
+\begin{definition}[Multi-Format Two-Tier AST Context Partitioning]\label{def:ast}
+For authoring format $F \in \{\text{LaTeX}/\texttt{siunitx}, \text{Markdown/Quarto}, \text{Jupyter}, \text{Typst}\}$, a format-specific AST lexer partitions source characters into structural/non-empirical spans $\mathcal{C}_{\text{struct}}(D)$ (preambles, comments, YAML frontmatter, code cells/listings, TikZ graphics, citation keys, labels, units, layout lengths, and alphanumeric identifiers such as \texttt{ETTh1-720} or \texttt{NDCG@10}) and empirical spans $\mathcal{C}_{\text{emp}}(D)$. Inside \texttt{siunitx} commands (\texttt{\textbackslash num}, \texttt{\textbackslash qty}, \texttt{\textbackslash SI}), optional formatting keys and unit arguments belong to $\mathcal{C}_{\text{struct}}$ while numeric arguments remain strictly gated in $\mathcal{C}_{\text{emp}}$.
+\end{definition}
+
+\begin{definition}[Boundary II Security Evasion Gate and Unified Blocking Predicate]\label{def:security}
+The security gate $\mathcal{S}(D)$ scans uncommented source for three adversarial evasion classes: (i) invisible zero-width code points (\texttt{U+200B}--\texttt{U+200D}, \texttt{U+2060}, \texttt{U+00AD}, interior \texttt{U+FEFF}); (ii) non-ASCII Unicode decimal digit or fullwidth percent homoglyphs; and (iii) inline redefinitions of NumberBank macros (\texttt{\textbackslash renewcommand}, \texttt{\textbackslash def}, \texttt{\textbackslash let}). The unified build gate blocks iff $\text{untraced}(D) > 0 \lor \text{structural\_faults}(D) > 0 \lor |\mathcal{S}(D)| > 0$.
+\end{definition}
+
+\begin{proposition}[Exactness and Complexity of \texttt{LedgerMatcherIndex}]\label{prop:complexity}
+By partitioning integer entries into an $O(1)$ hash map and continuous entries into tenths-quantized decimal buckets (with adjacent-bucket boundary spillover to preserve exact rounding near half-way ties), \texttt{LedgerMatcherIndex} returns a match iff exact linear scanning over $L_D$ returns a match, reducing verification complexity from $O(|L_D| \cdot |X_{\text{emp}}|)$ to $O(|L_D| + |X_{\text{emp}}|)$ amortized time.
+\end{proposition}
+
+\begin{proposition}[Soundness Against Fabrication, Collision, and Evasion]\label{prop:soundness}
+Under an attested Boundary I ledger $L_D$ and manifest $\mathcal{M}_D$, any unbacked empirical literal, single-ULP rounding drift, digit transposition, sign flip, tightened $\pm$ CI bound, Pass-1 bound-span value collision, row-swapped table cell, derived-formula tampering, zero-width split token, Unicode digit homoglyph, or inline macro hijack triggers $\text{blocks}(D) = \texttt{true}$ deterministically.
+\end{proposition}
+
+\begin{proposition}[Zero-False-Alarm Completeness on Structural Edits]\label{prop:completeness}
+Any meaning-preserving edit restricted to $\mathcal{C}_{\text{struct}}(D)$ or prose tokens outside $X_{\text{emp}}(D)$---including comments, whitespace reflow, section reordering, layout tuning, citation reordering, \texttt{siunitx} wrapping, code listings, and TikZ diagrams---preserves $\text{blocks}(D) = \texttt{false}$.
+\end{proposition}
+
+\section{Experimental Design and Verification Protocol}\label{sec:experiments}
+We evaluate NumberBank~v2 across four fully automated, ledger-recorded experiments executed via \texttt{scripts/run\_v2\_experiments.py}. All synthetic benchmark manuscripts and ground-truth ledgers are explicitly tagged \texttt{SYNTH\_GT}; wall-clock performance measurements on this host are tagged \texttt{REAL\_DATA}; total harness runtime is tagged \texttt{SIMULATED}. Every metric is cryptographically hashed in \texttt{paper\_v2/experiment\_ledger.json} and Boundary I attested in \texttt{paper\_v2/attestation.json}.
+
+\textbf{Experiment 1 (Workshop Reproduction).} We re-execute the exact 5-manuscript, thirteen-fault by seven-benign suite from~\cite{mallick2026numberbank} (404 gated numerals, mean 80.800 numerals/paper).
+
+\textbf{Experiment 2 (Six-System Head-to-Head Evaluation).} We construct a 15-paper multi-domain \texttt{SYNTH\_GT} corpus spanning LLM evaluation, computer vision, tabular boosting, graph transformers, RL, causal inference, clinical survival, differential privacy, time-series forecasting, robotics, recommendation, federated learning, molecular modeling, code synthesis, and speech recognition (1125 gated numerals, 630 ledger keys, mean 75.0 numerals/paper). Every paper includes multi-seed $\pm$ confidence intervals, \texttt{siunitx} formatting, derived algebraic metrics, scientific $p$-values, and valid APA $z$/GRIM statistics. We evaluate 21 adversarial fault classes (seven numeric, six structural, and eight hard semantic/span-collision/security attacks) and 10 benign edit controls across six executable systems:
+\begin{enumerate}
+  \item \textbf{Structural LaTeX Gate:} Syntax, brace/math/environment balance, cross-reference, bibliography, and placeholder validation only.
+  \item \textbf{Post-Hoc \texttt{statcheck} + GRIM:} Executable APA $z$/$\chi^2$ $p$-value recomputation~\cite{nuijten2016statcheck} and GRIM integer-mean granularity verification~\cite{brown2017grim}.
+  \item \textbf{Naive Regex Ledger Gate:} Raw regex numeral matching against $L_D$ without AST context partitioning, Pass 1 manifest $\mathcal{M}_D$, or security checks.
+  \item \textbf{Literate Forward-Only:} Forward macro key-existence validation plus structural gating (modeling Sweave/Quarto pipelines lacking Pass 2 reverse AST checks).
+  \item \textbf{Pass-2 AST Only (Ablation):} NumberBank's LaTeX AST partitioner and structural checker \emph{without} Pass 1 span binding ($\mathcal{M}_D$) and \emph{without} the Boundary II security gate.
+  \item \textbf{NumberBank~v2 (Ours):} Complete bidirectional Pass 1 $\mathcal{M}_D$ + Pass 2 AST + strict $\pm$ CI binding + derived expressions + structural + security gate.
+\end{enumerate}
+
+\textbf{Experiment 3 (Scaling and Workspace Hygiene).} We benchmark \texttt{LedgerMatcherIndex} against exact linear scanning over 400 mixed hit/miss queries as $|L_D|$ scales across seven orders from ten to five thousand keys, verifying exact equivalence. We additionally audit a 50-paper repository (45 clean, 5 injected dirty, 3755 gated numerals).
+
+\textbf{Experiment 4 (Boundary I/II Security and Multi-Format Validation).} We test 8 cryptographic tamper and obfuscation attacks (ledger value tamper, root-digest tamper, rehashed derived-formula tamper, Boundary I script and dataset tamper, zero-width smuggling, Unicode homoglyphs, and TeX macro hijacking) and verify clean pass / mutated block across 3 non-LaTeX formats (Quarto \texttt{.qmd}, Jupyter \texttt{.ipynb}, and Typst \texttt{.typ}).
+
+\section{Results}\label{sec:results}
+
+\subsection{Workshop Benchmark Reproduction (Experiment 1)}
+On the original 5-manuscript corpus (404 numerals), NumberBank~v2 reproduces every published invariant: 62/62 overall faults caught (100.0\%; 32/32 numeric, 30/30 structural), 0/35 benign false alarms, and McNemar $\chi^2 = 32.0$ against structural-only gating.
+
+\subsection{Six-System Head-to-Head Evaluation (Experiment 2)}
+Table~\ref{tab:head2head} summarizes exact detection recall, Clopper-Pearson confidence intervals, false-alarm rate (FAR), benign specificity, and F1-Integrity (harmonic mean of recall and specificity) across all six systems on the 15-paper corpus. Vector visualizations generated directly from our ledger are provided in \texttt{figures/baseline\_comparison.svg} and \texttt{figures/fault\_heatmap.svg}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Six-system head-to-head evaluation across 15 multi-domain manuscripts (1125 gated numerals, 21 adversarial fault classes, 10 benign controls). Best values in \textbf{bold}.}\label{tab:head2head}
+\begin{tabular}{lccccc}
+\toprule
+Verification System & Recall & Clopper-Pearson CI & Benign FAR & Specificity & F1-Integrity \\
+\midrule
+Structural LaTeX Gate & 90/315 (28.6\%) & [23.6\%, 33.9\%] & 0/150 (0.0\%) & 100.0\% & 44.4\% \\
+Post-Hoc \texttt{statcheck}+GRIM & 0/315 (0.0\%) & [0.0\%, 1.2\%] & 0/150 (0.0\%) & 100.0\% & 0.0\% \\
+Naive Regex Ledger Gate & 315/315 (100.0\%) & [98.8\%, 100.0\%] & 150/150 (100.0\%) & 0.0\% & 0.0\% \\
+Literate Forward-Only & 90/315 (28.6\%) & [23.6\%, 33.9\%] & 0/150 (0.0\%) & 100.0\% & 44.4\% \\
+Pass-2 AST Only (Ablation) & 240/315 (76.2\%) & [71.1\%, 80.8\%] & 0/150 (0.0\%) & 100.0\% & 86.5\% \\
+\textbf{NumberBank~v2 (Ours)} & \textbf{315/315 (100.0\%)} & \textbf{[98.8\%, 100.0\%]} & \textbf{0/150 (0.0\%)} & \textbf{100.0\%} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every competing paradigm exhibits a fatal structural failure mode:
+\begin{itemize}
+  \item \textbf{Post-hoc \texttt{statcheck}+GRIM} catches 0/315 continuous ML fabrications and drifts because accuracy, F1, latency, and CI bounds lie outside APA $p$-value and integer-mean granularity domains.
+  \item \textbf{Naive Regex Ledger Gating} triggers 150/150 false alarms (0.0\% specificity) on benign structural numerals, making it unusable in CI and proving AST context partitioning is indispensable.
+  \item \textbf{Structural LaTeX Gating} and \textbf{Literate Forward-Only} both catch 90/90 structural defects but miss 105/105 numeric fabrications and 120/120 hard semantic/security attacks (McNemar $\chi^2 = 225.0$ vs.\ NumberBank~v2).
+  \item \textbf{Pass-2 AST Only (Ablation)} achieves 100.0\% specificity and catches all 105/105 basic numeric and 90/90 structural faults, but misses 45/120 hard attacks (failing on bound-span value collisions, table row swaps, split-token zero-width evasion, Unicode homoglyphs, and macro hijacks). NumberBank~v2 closes all remaining gaps with an F1-Integrity uplift of +13.5\% over the strongest ablation (McNemar $\chi^2 = 75.0$).
+\end{itemize}
+
+\subsection{Scaling, Throughput, and Workspace Audit (Experiment 3)}
+Table~\ref{tab:scaling} reports wall-clock query latency for 400 mixed queries as ledger cardinality grows across three orders of magnitude (\texttt{figures/scaling\_curve.svg}). \texttt{LedgerMatcherIndex} matches exact linear scanning with 0 discrepancies across all scales while keeping lookup latency at 2.25 ms even at five thousand keys---a 7484.3$\times$ speedup over linear scanning (16871.2 ms). In the 50-paper workspace hygiene audit (3755 total gated numerals), NumberBank~v2 completed in 0.715 s (14.3 ms/paper), cleanly separating all 45 compliant papers from all 5 corrupted manuscripts.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Pass 2 matcher latency (400 queries) comparing exact linear scanning against $O(1)$-bucketed \texttt{LedgerMatcherIndex} (0 equivalence mismatches).}\label{tab:scaling}
+\begin{tabular}{lcccc}
+\toprule
+Ledger Size $|L_D|$ & Index Build (ms) & Linear Scan (ms) & Indexed Lookup (ms) & Speedup \\
+\midrule
+Ten keys & 0.066 & 37.76 & 1.661 & 22.7$\times$ \\
+Fifty keys & 0.312 & 173.30 & 1.662 & 104.2$\times$ \\
+One hundred keys & 0.698 & 335.30 & 1.574 & 213.0$\times$ \\
+Five hundred keys & 4.113 & 1672.0 & 1.677 & 997.1$\times$ \\
+One thousand keys & 6.634 & 3223.1 & 2.851 & 1130.4$\times$ \\
+Two thousand five hundred keys & 19.52 & 8572.3 & 1.907 & 4495.5$\times$ \\
+Five thousand keys & 51.04 & 16871.2 & 2.254 & \textbf{7484.3$\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Boundary I/II Security and Multi-Format Pipelines (Experiment 4)}
+In Experiment 4, NumberBank~v2 intercepted 8/8 (100.0\%) cryptographic and adversarial attacks: direct entry tampering, root-digest tampering, rehashed derived-formula manipulation, post-run script and dataset tampering via Boundary I attestation, zero-width split-token smuggling, Unicode fullwidth homoglyphs, and inline TeX macro hijacking. Across all 3 non-LaTeX formats (Quarto \texttt{.qmd}, Jupyter \texttt{.ipynb}, and Typst \texttt{.typ}), 3/3 clean manuscripts passed with zero false alarms over embedded code cells and layout directives, while 3/3 single-digit and zero-width mutations were deterministically blocked. The complete four-experiment verification harness executed in 85.34 s on standard CPU hardware with zero external dependencies.
+
+\section{Limitations and Scope}\label{sec:limitations}
+NumberBank~v2 provides deterministic mathematical verification across Boundary II (ledger-to-manuscript presentation) and cryptographic tamper evidence across Boundary I (hashing measurement scripts, datasets, git commits, and derived formulas). It does \emph{not} replace methodological peer review of experimental design, prevent an adversary who deliberately writes malicious data-generation code prior to attestation, or parse rasterized bitmap images lacking underlying ledger-backed SVG/code generators. We therefore recommend pairing NumberBank~v2 with public code/data artifacts, our ledger-driven SVG plot generator, and standard scientific peer review.
+
+\section{Conclusion}\label{sec:conclusion}
+We presented NumberBank~v2, closing the derived-arithmetic, confidence-interval collision, adversarial-evasion, multi-format, and algorithmic-scaling gaps of earlier provenance gates. Across 15 multi-domain manuscripts (1125 gated numerals), NumberBank~v2 achieves 100.0\% fault detection at 0.0\% false alarms, strictly dominating five competing verification paradigms and ablations while scaling to thousands of ledger keys in milliseconds.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

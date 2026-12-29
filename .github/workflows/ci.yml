@@ -1,4 +1,4 @@
-name: CI — Tests, Demo, Performance & Adversarial Benchmark
+name: CI — Tests, Demo, Performance, Multi-Format & Self-Gated Paper v2
 
 on:
   push:
@@ -22,12 +22,22 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run 60-second live demo (fast verification)
         run: numberbank demo --fast --no-color
-      - name: Run 13-fault + 7-benign adversarial benchmark
+      - name: Run 13-fault + 7-benign Paper 1 adversarial benchmark
         run: numberbank benchmark examples/benchmark_corpus --seeds 3 --output-ledger /tmp/bench_ledger.json
-      - name: Verify generated benchmark ledger SHA-256
-        run: numberbank verify-ledger /tmp/bench_ledger.json
-      - name: Audit benchmark workspace repository
-        run: numberbank audit-repo examples/benchmark_corpus
+      - name: Verify benchmark & paper_v2 ledgers + Boundary I attestation
+        run: |
+          numberbank verify-ledger /tmp/bench_ledger.json
+          numberbank verify-ledger paper_v2/experiment_ledger.json
+          numberbank verify-attestation paper_v2/attestation.json
+      - name: Verify multi-format manuscripts (Quarto, Jupyter, Typst)
+        run: |
+          numberbank check examples/multiformat/paper.qmd --ledger examples/multiformat/ledger.json --format junit --junit-out /tmp/qmd.xml
+          numberbank check examples/multiformat/analysis.ipynb --ledger examples/multiformat/ledger.json
+          numberbank check examples/multiformat/paper.typ --ledger examples/multiformat/ledger.json
+      - name: Audit benchmark & extended workspace repositories
+        run: |
+          numberbank audit-repo examples/benchmark_corpus
+          numberbank audit-repo examples/extended_corpus
       - name: Run LedgerMatcherIndex performance micro-benchmark
         run: numberbank perf --keys 1000 --queries 400
 
@@ -36,6 +46,18 @@ jobs:
     needs: test-matrix
     steps:
       - uses: actions/checkout@v4
+      - name: Self-gate NumberBank v2 main paper with Boundary I attestation
+        uses: ./
+        with:
+          manuscript: paper_v2/main.tex
+          ledger: paper_v2/experiment_ledger.json
+          sourcemap: paper_v2/source_map.json
+          bib: paper_v2/references.bib
+          attestation: paper_v2/attestation.json
+          generate-badge: "true"
+          badge-path: /tmp/paper_v2_badge.json
+          junit-path: /tmp/paper_v2_junit.xml
+          comment-pr: "false"
       - name: Gate quickstart manuscript with local composite action
         uses: ./
         with:

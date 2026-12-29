@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Calibrated Deep Survival Models for ICU Triage}
+\author{Benchmark Corpus Paper 7}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on MIMIC-IV across 30370 total examples
+(21450 train, 3750 validation, and 5170 test)
+averaged over 5 random seeds.
+Our 40.4M-parameter model reaches 0.879 C-Index
+(87.91\%) and 0.866 IBS, yielding a verified
+uplift of +0.136 over the baseline (0.743)
+and +0.058 over the strong baseline (0.821),
+with a latency speedup factor of 1.98 ($p = 3.37 \times 10^{-12}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 21450
+samples, tune hyperparameters on 3750 samples, and evaluate across 5
+seeds on 5170 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary MIMIC-IV benchmark results with exact confidence
+intervals across 5 seeds. Our method improves C-Index from
+\num[round-mode=places,round-precision=3]{0.743} to
+\num[round-mode=places,round-precision=3]{0.879}
+(\qty[round-mode=places,round-precision=2]{87.91}{\percent}) while reducing latency from 33.41 ms
+to 16.91 ms (speedup 1.98).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary MIMIC-IV evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & C-Index (CI) & IBS (CI) & C-Index (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.743 \pm 0.006$ & $0.722 \pm 0.003$ & 74.33\% & 33.41 \\
+Ablation & $0.788 \pm 0.005$ & $0.771 \pm 0.002$ & 78.84\% & 21.31 \\
+Strong   & $0.821 \pm 0.005$ & $0.807 \pm 0.004$ & 82.13\% & 37.75 \\
+Ours     & $0.879 \pm 0.005$ & $0.866 \pm 0.003$ & 87.91\% & 16.91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice C-Index and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.743) and Ablation (0.788).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on MIMIC-IV.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & C-Index & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.857 & +0.113 \\
+Stratum B & 0.866 & +0.122 \\
+Stratum C & 0.875 & +0.131 \\
+Stratum D & 0.884 & +0.140 \\
+Stratum E & 0.893 & +0.149 \\
+Stratum F & 0.902 & +0.158 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 30370 examples and 5 seeds, our model achieves
+0.879 C-Index and 0.866 IBS, outperforming Baseline by
++0.136 and Strong by +0.058 with
+$p = 3.37 \times 10^{-12}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

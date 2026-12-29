@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "name": "multiformat_ledger",
+  "created_at_utc": "2026-12-29T02:11:04+00:00",
+  "ledger_sha256": "70154df2a3a21c1d84341408a12fad678930c57b282e8cbc87c64814ddd9d3d4",
+  "provenance_counts": {
+    "REAL_DATA": 0,
+    "SYNTH_GT": 4,
+    "SIMULATED": 0
+  },
+  "entries": {
+    "dataset/n_eval": {
+      "key": "dataset/n_eval",
+      "value": 4500,
+      "dtype": "int",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.002202,
+        "recorded_at_utc": "2026-12-29T02:11:04+00:00",
+        "llm_env_isolated": true
+      },
+      "entry_hash": "0f52df792b90db65d072b110d635dc2d65589eb2a4d7ce4c7ad626d566c58399"
+    },
+    "derived/acc_x2": {
+      "key": "derived/acc_x2",
+      "value": 1.7884,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": null,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.002962,
+        "recorded_at_utc": "2026-12-29T02:11:04+00:00",
+        "llm_env_isolated": true,
+        "description": "Derived: `metrics/acc` * 2",
+        "derived_formula": "`metrics/acc` * 2",
+        "depends_on": [
+          "metrics/acc"
+        ]
+      },
+      "entry_hash": "3ba9f0503b4df2f282963aa8aa8808fdbb22dfceb5387717c8a85fab0e1dd600"
+    },
+    "metrics/acc": {
+      "key": "metrics/acc",
+      "value": 0.8942,
+      "dtype": "float",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.0041,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.000799,
+        "recorded_at_utc": "2026-12-29T02:11:04+00:00",
+        "llm_env_isolated": true
+      },
+      "entry_hash": "acd670c98e16f3f617d2271a13fd75b7264e78c282a016516dcbf7c5bf9fcda1"
+    },
+    "metrics/f1_pct": {
+      "key": "metrics/f1_pct",
+      "value": 0.8815,
+      "dtype": "pct",
+      "provenance": "SYNTH_GT",
+      "ci_half_width": 0.0035,
+      "metadata": {
+        "python": "3.12.16",
+        "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+        "libraries": {},
+        "wall_clock_sec": 0.001528,
+        "recorded_at_utc": "2026-12-29T02:11:04+00:00",
+        "llm_env_isolated": true
+      },
+      "entry_hash": "bf8431c32f69225e69467877fd359adfbd3837d77f63f48fd8358234b41e5469"
+    }
+  }
+}

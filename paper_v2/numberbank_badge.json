@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "label": "NumberBank",
+  "message": "Ledger-Verified (206/206 numerals)",
+  "color": "brightgreen",
+  "audit": {
+    "status": "VERIFIED",
+    "manuscript_path": "paper_v2/main.tex",
+    "manuscript_sha256": "664b48fa000647243c2ad1fbc72ed31af0accc7eec125048a6dc257ba94149dd",
+    "ledger_sha256": "c46277ebdc011aa38ae2b309c32cec2b0c19c372c0b8736066a1c888a879e36d",
+    "numerals_gated": 206,
+    "untraced_count": 0,
+    "structural_fault_count": 0,
+    "security_fault_count": 0,
+    "issued_at_utc": "2026-12-29T02:14:04+00:00",
+    "certificate_sha256": "3f704c1f780302c7e9ef3cf7a4c1bc7d9017c5a327e477c89ba8b2eb5cf317c6"
+  }
+}

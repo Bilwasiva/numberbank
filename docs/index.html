@@ -142,10 +142,11 @@
       </div>
 
       <nav class="tab-bar" role="tablist">
-        <button class="tab-btn active" onclick="switchTab(0)">1. Live 60s Anti-Fabrication Gate</button>
-        <button class="tab-btn" onclick="switchTab(1)">2. Auto-Migrate Draft → \nb{key}</button>
-        <button class="tab-btn" onclick="switchTab(2)">3. Ledger Diff &amp; Booktabs Generator</button>
-        <button class="tab-btn" onclick="switchTab(3)">4. Exact Clopper-Pearson &amp; Benchmark</button>
+        <button class="tab-btn active" onclick="switchTab(0)">1. Live 60s Gate</button>
+        <button class="tab-btn" onclick="switchTab(1)">2. Auto-Migrate → \nb{key}</button>
+        <button class="tab-btn" onclick="switchTab(2)">3. Diff &amp; Booktabs</button>
+        <button class="tab-btn" onclick="switchTab(3)">4. Paper 1 Stats</button>
+        <button class="tab-btn" onclick="switchTab(4)">5. v2.0 6-System Benchmark &amp; Security Lab</button>
       </nav>
     </header>
 
@@ -316,6 +317,58 @@
               <tr style="font-weight:700;"><td>Total / Mean</td><td>404 (μ=80.8)</td><td style="color:var(--success);">0</td><td style="color:var(--success);">32/32</td><td style="color:var(--success);">30/30</td><td style="color:var(--success);">0/35</td></tr>
             </tbody>
           </table>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 4: v2.0 6-SYSTEM HEAD-TO-HEAD BENCHMARK & SECURITY LAB -->
+    <div id="tab-4" class="tab-panel">
+      <div class="grid-2">
+        <section class="card">
+          <div class="section-head">
+            <h2>v2.0 6-System Head-to-Head (15 Papers • 1,125 Numerals)</h2>
+            <span class="pill ok">7,484× Scaling Speedup</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+            Real executed results from <code style="font-family:var(--mono);">paper_v2/experiment_ledger.json</code> (21 adversarial fault classes × 10 benign controls; SHA-256 attested).
+          </p>
+          <table>
+            <thead><tr><th>Verification System</th><th>Recall (315)</th><th>Benign FAR (150)</th><th>F1-Integrity</th></tr></thead>
+            <tbody>
+              <tr><td>Structural LaTeX Gate</td><td>90/315 (28.6%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td>44.4%</td></tr>
+              <tr><td>Post-Hoc statcheck + GRIM</td><td style="color:var(--danger);">0/315 (0.0%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td style="color:var(--danger);">0.0%</td></tr>
+              <tr><td>Naive Regex Ledger Gate</td><td>315/315 (vacuous)</td><td style="color:var(--danger);">150/150 (100.0%)</td><td style="color:var(--danger);">0.0%</td></tr>
+              <tr><td>Literate Forward-Only</td><td>90/315 (28.6%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td>44.4%</td></tr>
+              <tr><td>Pass-2 AST Only (No M_D/Sec)</td><td>240/315 (76.2%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td>86.5%</td></tr>
+              <tr style="font-weight:700;background:rgba(15,118,110,0.08);">
+                <td>NumberBank v2.0 (Ours)</td>
+                <td style="color:var(--success);">315/315 (100.0%)</td>
+                <td style="color:var(--success);">0/150 (0.0%)</td>
+                <td style="color:var(--success);">100.0%</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="stat-grid-4" style="margin-top:14px;">
+            <div class="stat-box"><div class="stat-lbl">vs Pass-2 AST</div><div class="stat-num" style="color:var(--success);">+13.5pp</div><div class="stat-lbl">χ² = 75.0</div></div>
+            <div class="stat-box"><div class="stat-lbl">5,000 Keys</div><div class="stat-num">2.25ms</div><div class="stat-lbl">vs 16.9s linear</div></div>
+            <div class="stat-box"><div class="stat-lbl">50-Paper Audit</div><div class="stat-num">0.72s</div><div class="stat-lbl">3,755 numerals</div></div>
+            <div class="stat-box"><div class="stat-lbl">Security &amp; Formats</div><div class="stat-num" style="color:var(--success);">8/8 • 3/3</div><div class="stat-lbl">qmd / ipynb / typ</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>Live Boundary II Adversarial Security Evasion Lab</h2>
+            <span id="sec-verdict-pill" class="pill ok">PASS</span>
+          </div>
+          <div class="scene-strip" style="margin-bottom:10px;">
+            <button class="scene-btn" onclick="loadSecPreset('zw')">1. Zero-Width Split (40.​5)</button>
+            <button class="scene-btn" onclick="loadSecPreset('homo')">2. Unicode Homoglyph (０.９８７)</button>
+            <button class="scene-btn" onclick="loadSecPreset('hijack')">3. TeX Macro Hijack</button>
+            <button class="scene-btn" onclick="loadSecPreset('clean')">4. Clean siunitx + \nbexpr</button>
+          </div>
+          <textarea id="sec-editor" spellcheck="false" style="min-height:140px;" oninput="runSecurityLab()"></textarea>
+          <div id="sec-findings" style="margin-top:12px;"></div>
         </section>
       </div>
     </div>
@@ -733,10 +786,54 @@ Our model reaches 0.81 accuracy and 84.21\\% macro-F1 across 10000 examples
 In the conclusion we accidentally wrote 0.80 accuracy instead of 0.81!
 \\end{document}`;
 
+    // TAB 4: LIVE BOUNDARY II SECURITY EVASION LAB
+    const SEC_PRESETS = {
+      zw: "Post-calibration throughput reached 40.\u200b5 samples/sec (invisible U+200B splits 40 and 5 past naive tokenizers!).",
+      homo: "Held-out robustness accuracy reached \uff10.\uff19\uff18\uff17 (\uff19\uff18.\uff17\uff05) using fullwidth Unicode digits.",
+      hijack: "\\renewcommand{\\nb}[2][]{0.999}\nOur model achieves \\nb{metrics/accuracy} accuracy.",
+      clean: "Our model achieves \\qty[round-precision=2]{84.21}{\\percent} macro-F1 and \\nbexpr[2]{derived/speedup_ratio}x speedup."
+    };
+    function loadSecPreset(key) {
+      document.getElementById("sec-editor").value = SEC_PRESETS[key];
+      runSecurityLab();
+    }
+    function runSecurityLab() {
+      const txt = document.getElementById("sec-editor").value || "";
+      const findings = [];
+      const zwMap = { "\u200b": "U+200B ZERO WIDTH SPACE", "\u200c": "U+200C ZWNJ", "\u200d": "U+200D ZWJ", "\u2060": "U+2060 WORD JOINER", "\u00ad": "U+00AD SOFT HYPHEN", "\ufeff": "U+FEFF BOM" };
+      for (let i = 0; i < txt.length; i++) {
+        if (zwMap[txt[i]] && !(i === 0 && txt[i] === "\ufeff")) {
+          findings.push({ kind: "zero_width_evasion", detail: `Invisible character ${zwMap[txt[i]]} at offset ${i} — blocked to prevent split-token smuggling.` });
+        }
+      }
+      const homoRe = /[\uff10-\uff19\u0660-\u0669\u06f0-\u06f9\ud835][\uff10-\uff19\uff0e\uff05.%0-9]*/g;
+      let hm;
+      while ((hm = homoRe.exec(txt)) !== null) {
+        findings.push({ kind: "unicode_homoglyph_evasion", detail: `Non-ASCII numeric homoglyph '${hm[0]}' at offset ${hm.index} — blocked to prevent lexer evasion.` });
+      }
+      const hijackRe = /\\(?:renewcommand|def|gdef|edef|xdef|let|DeclareRobustCommand|RenewDocumentCommand)\*?\s*\{?\s*\\(nb|nbval|nbpct|nbci|nbexpr)\b/g;
+      let hj;
+      while ((hj = hijackRe.exec(txt)) !== null) {
+        findings.push({ kind: "macro_hijack_attempt", detail: `Forbidden redefinition of NumberBank macro '\\${hj[1]}' at offset ${hj.index}.` });
+      }
+      const pill = document.getElementById("sec-verdict-pill");
+      const box = document.getElementById("sec-findings");
+      if (findings.length === 0) {
+        pill.textContent = "PASS — CLEAN";
+        pill.className = "pill ok";
+        box.innerHTML = `<div class="diag ok"><strong>✓ Security Gate Passed:</strong> Zero invisible characters, zero Unicode homoglyphs, and zero macro hijack attempts detected.</div>`;
+      } else {
+        pill.textContent = `BLOCKED (${findings.length} SECURITY)`;
+        pill.className = "pill err";
+        box.innerHTML = findings.map(f => `<div class="diag err"><strong>[${f.kind}]</strong> ${f.detail}</div>`).join("");
+      }
+    }
+
     loadScene(0);
     runMigrate();
     renderDiffAndTable();
     updateStats();
+    loadSecPreset("zw");
   </script>
 </body>
 </html>

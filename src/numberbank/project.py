@@ -68,6 +68,10 @@ class MultiFileGateReport:
         return sum(f.structural_fault_count for f in self.files)
 
     @property
+    def security_fault_count(self) -> int:
+        return sum(f.security_fault_count for f in self.files)
+
+    @property
     def blocks(self) -> bool:
         return any(f.blocks for f in self.files) or len(self.missing_includes) > 0
 
@@ -87,6 +91,7 @@ class MultiFileGateReport:
                 "numerals_gated": self.numerals_gated,
                 "untraced_count": self.untraced_count,
                 "structural_fault_count": self.structural_fault_count,
+                "security_fault_count": self.security_fault_count,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -100,6 +105,7 @@ class MultiFileGateReport:
             numerals_gated=self.numerals_gated,
             untraced_count=self.untraced_count,
             structural_fault_count=self.structural_fault_count,
+            security_fault_count=self.security_fault_count,
             issued_at_utc=issued,
             certificate_sha256=cert_hash,
         )
@@ -115,6 +121,7 @@ class MultiFileGateReport:
             "numerals_gated": self.numerals_gated,
             "untraced_count": self.untraced_count,
             "structural_fault_count": self.structural_fault_count,
+            "security_fault_count": self.security_fault_count,
             "missing_includes": [
                 {"source": src, "target": tgt} for src, tgt in self.missing_includes
             ],
@@ -138,19 +145,20 @@ class MultiFileGateReport:
             "",
             "| Metric | Value |",
             "| :--- | :--- |",
-            f"| Root Manuscript | `{self.root_manuscript}` ({len(self.files)} `.tex` files) |",
+            f"| Root Manuscript | `{self.root_manuscript}` ({len(self.files)} files) |",
             f"| Total Gated Numerals | `{self.numerals_gated}` |",
             f"| Untraced / Drifted Numerals | `{self.untraced_count}` |",
             f"| Structural LaTeX Faults | `{self.structural_fault_count}` |",
+            f"| Security / Evasion Faults | `{self.security_fault_count}` |",
             f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
             "",
-            "| File | Numerals | Untraced | Structural | Status |",
-            "| :--- | ---: | ---: | ---: | :--- |",
+            "| File | Numerals | Untraced | Structural | Security | Status |",
+            "| :--- | ---: | ---: | ---: | ---: | :--- |",
         ]
         for f in self.files:
             st = "PASS" if f.passed else "BLOCKED"
             lines.append(
-                f"| `{f.manuscript_path}` | `{f.numerals_gated}` | `{f.untraced_count}` | `{f.structural_fault_count}` | **{st}** |"
+                f"| `{f.manuscript_path}` | `{f.numerals_gated}` | `{f.untraced_count}` | `{f.structural_fault_count}` | `{f.security_fault_count}` | **{st}** |"
             )
         lines.append("")
         for f in self.files:
@@ -170,7 +178,7 @@ class MultiFileGateReport:
                     "tool": {
                         "driver": {
                             "name": "NumberBank",
-                            "version": "1.1.0",
+                            "version": "2.0.0",
                             "informationUri": "https://github.com/Bilwasiva/numberbank",
                         }
                     },
@@ -178,6 +186,29 @@ class MultiFileGateReport:
                 }
             ],
         }
+
+    def to_junit_xml(self) -> str:
+        """Emit aggregated JUnit XML across all checked files."""
+        if len(self.files) == 1 and not self.missing_includes:
+            return self.files[0].to_junit_xml()
+        from xml.sax.saxutils import escape as _xml_escape
+
+        parts = ['<?xml version="1.0" encoding="UTF-8"?>', "<testsuites>"]
+        for f in self.files:
+            inner = f.to_junit_xml().splitlines()[1:]
+            parts.extend(f"  {line}" for line in inner)
+        if self.missing_includes:
+            parts.append(
+                f'  <testsuite name="NumberBank:includes" tests="{len(self.missing_includes)}" failures="{len(self.missing_includes)}" errors="0">'
+            )
+            for src, tgt in self.missing_includes:
+                msg = _xml_escape(f"Included LaTeX file '{tgt}' not found from '{src}'.")
+                parts.append(f'    <testcase classname="numberbank.include" name="{_xml_escape(tgt)}">')
+                parts.append(f'      <failure type="missing_include" message="{msg}">{msg}</failure>')
+                parts.append("    </testcase>")
+            parts.append("  </testsuite>")
+        parts.append("</testsuites>")
+        return "\n".join(parts) + "\n"
 
 
 def _resolve_tex_target(current_file: Path, root_dir: Path, raw_target: str) -> Optional[Path]:
@@ -292,6 +323,17 @@ def gate_project(
     """Gate a single-file or multi-file LaTeX project with cross-file label/bib resolution."""
     active_gate = gate or NumberBankGate()
     root_input = Path(root_tex)
+    if root_input.suffix.lower() in (".md", ".qmd", ".ipynb", ".typ"):
+        from numberbank.formats import gate_multiformat_file
+
+        rep = gate_multiformat_file(root_input, ledger, gate=active_gate)
+        return MultiFileGateReport(
+            root_manuscript=str(root_input),
+            combined_sha256=rep.manuscript_sha256,
+            ledger_sha256=ledger.digest(),
+            files=(rep,),
+            missing_includes=(),
+        )
     graph = discover_project_files(root_input, extra_bib_paths=bib_paths, recursive=recursive)
     manifest = SourceMapManifest.load(sourcemap_path) if sourcemap_path is not None else None
 

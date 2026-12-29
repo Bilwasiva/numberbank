@@ -1,0 +1,658 @@
+{
+  "ledger_sha256": "c46277ebdc011aa38ae2b309c32cec2b0c19c372c0b8736066a1c888a879e36d",
+  "hash_chain": "de51590ed7d62a2e9c8275e15e7fa9bfe597d5492eb1680aa6423163697512a9",
+  "total_runtime_sec": 85.345,
+  "corpus": {
+    "n_papers": 15,
+    "total_numerals_gated": 1125,
+    "total_ledger_keys": 630,
+    "papers": [
+      {
+        "paper_id": "p01_llm_eval",
+        "dataset": "MMLU-Pro",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p02_vision_seg",
+        "dataset": "Cityscapes-C",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p03_tabular_gbdt",
+        "dataset": "HomeCredit",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p04_graph_gnn",
+        "dataset": "OGB-ArXiv",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p05_rl_control",
+        "dataset": "D4RL-MuJoCo",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p06_causal_ate",
+        "dataset": "IHDP-100",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p07_clinical_surv",
+        "dataset": "MIMIC-IV",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p08_diff_privacy",
+        "dataset": "CIFAR-10-DP",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p09_timeseries",
+        "dataset": "ETTh1-720",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p10_robotics",
+        "dataset": "RLBench-18",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p11_recsys",
+        "dataset": "KuaiRec",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p12_fed_learning",
+        "dataset": "FEMNIST",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p13_molecular",
+        "dataset": "QM9-U0",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p14_code_synth",
+        "dataset": "SWE-Mini",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      },
+      {
+        "paper_id": "p15_speech_asr",
+        "dataset": "LibriSpeech",
+        "numerals_gated": 75,
+        "ledger_keys": 42,
+        "bindings": 65
+      }
+    ]
+  },
+  "exp1": {
+    "n_papers": 5,
+    "total_numerals": 404,
+    "overall_caught": 62,
+    "overall_trials": 62,
+    "benign_fa": 0,
+    "benign_trials": 35,
+    "fisher_p": 1.0913312529928964e-18
+  },
+  "exp2": {
+    "n_papers": 15,
+    "total_numerals": 1125,
+    "n_fault_classes": 21,
+    "n_benign_classes": 10,
+    "scores": {
+      "structural_only": {
+        "baseline_id": "structural_only",
+        "label": "Structural LaTeX Gate",
+        "total_caught": 90,
+        "total_faults": 315,
+        "detection_rate": 0.285714,
+        "detection_ci": [
+          0.2365,
+          0.339
+        ],
+        "numeric_caught": 0,
+        "numeric_trials": 105,
+        "structural_caught": 90,
+        "structural_trials": 90,
+        "hard_caught": 0,
+        "hard_trials": 120,
+        "benign_false_alarms": 0,
+        "benign_trials": 150,
+        "false_alarm_rate": 0.0,
+        "specificity": 1.0,
+        "specificity_ci": [
+          0.9757,
+          1.0
+        ],
+        "f1_integrity": 0.444444,
+        "mcnemar_vs_nb_chi2": 225.0,
+        "mcnemar_vs_nb_p": 7.341932398625441e-51,
+        "fisher_vs_nb_p": 9.944954020228145e-97,
+        "uplift_vs_nb": 0.714286,
+        "uplift_ci": [
+          0.6607,
+          0.7614
+        ]
+      },
+      "posthoc_statcheck_grim": {
+        "baseline_id": "posthoc_statcheck_grim",
+        "label": "Post-Hoc statcheck + GRIM",
+        "total_caught": 0,
+        "total_faults": 315,
+        "detection_rate": 0.0,
+        "detection_ci": [
+          0.0,
+          0.0116
+        ],
+        "numeric_caught": 0,
+        "numeric_trials": 105,
+        "structural_caught": 0,
+        "structural_trials": 90,
+        "hard_caught": 0,
+        "hard_trials": 120,
+        "benign_false_alarms": 0,
+        "benign_trials": 150,
+        "false_alarm_rate": 0.0,
+        "specificity": 1.0,
+        "specificity_ci": [
+          0.9757,
+          1.0
+        ],
+        "f1_integrity": 0.0,
+        "mcnemar_vs_nb_chi2": 315.0,
+        "mcnemar_vs_nb_p": 1.778426605175552e-70,
+        "fisher_vs_nb_p": 1.412652295773565e-188,
+        "uplift_vs_nb": 1.0,
+        "uplift_ci": [
+          0.983,
+          1.0
+        ]
+      },
+      "naive_regex_gate": {
+        "baseline_id": "naive_regex_gate",
+        "label": "Naive Regex Ledger Gate",
+        "total_caught": 315,
+        "total_faults": 315,
+        "detection_rate": 1.0,
+        "detection_ci": [
+          0.9884,
+          1.0
+        ],
+        "numeric_caught": 105,
+        "numeric_trials": 105,
+        "structural_caught": 90,
+        "structural_trials": 90,
+        "hard_caught": 120,
+        "hard_trials": 120,
+        "benign_false_alarms": 150,
+        "benign_trials": 150,
+        "false_alarm_rate": 1.0,
+        "specificity": 0.0,
+        "specificity_ci": [
+          0.0,
+          0.0243
+        ],
+        "f1_integrity": 0.0,
+        "mcnemar_vs_nb_chi2": 0.0,
+        "mcnemar_vs_nb_p": 1.0,
+        "fisher_vs_nb_p": 1.0,
+        "uplift_vs_nb": 0.0,
+        "uplift_ci": [
+          -0.012,
+          0.012
+        ]
+      },
+      "literate_forward_only": {
+        "baseline_id": "literate_forward_only",
+        "label": "Literate Forward-Only",
+        "total_caught": 90,
+        "total_faults": 315,
+        "detection_rate": 0.285714,
+        "detection_ci": [
+          0.2365,
+          0.339
+        ],
+        "numeric_caught": 0,
+        "numeric_trials": 105,
+        "structural_caught": 90,
+        "structural_trials": 90,
+        "hard_caught": 0,
+        "hard_trials": 120,
+        "benign_false_alarms": 0,
+        "benign_trials": 150,
+        "false_alarm_rate": 0.0,
+        "specificity": 1.0,
+        "specificity_ci": [
+          0.9757,
+          1.0
+        ],
+        "f1_integrity": 0.444444,
+        "mcnemar_vs_nb_chi2": 225.0,
+        "mcnemar_vs_nb_p": 7.341932398625441e-51,
+        "fisher_vs_nb_p": 9.944954020228145e-97,
+        "uplift_vs_nb": 0.714286,
+        "uplift_ci": [
+          0.6607,
+          0.7614
+        ]
+      },
+      "ablation_pass2_only": {
+        "baseline_id": "ablation_pass2_only",
+        "label": "Pass-2 AST Only (No M_D/Sec)",
+        "total_caught": 240,
+        "total_faults": 315,
+        "detection_rate": 0.761905,
+        "detection_ci": [
+          0.7109,
+          0.8079
+        ],
+        "numeric_caught": 105,
+        "numeric_trials": 105,
+        "structural_caught": 90,
+        "structural_trials": 90,
+        "hard_caught": 45,
+        "hard_trials": 120,
+        "benign_false_alarms": 0,
+        "benign_trials": 150,
+        "false_alarm_rate": 0.0,
+        "specificity": 1.0,
+        "specificity_ci": [
+          0.9757,
+          1.0
+        ],
+        "f1_integrity": 0.864865,
+        "mcnemar_vs_nb_chi2": 75.0,
+        "mcnemar_vs_nb_p": 4.707140590140393e-18,
+        "fisher_vs_nb_p": 3.5295036706851814e-25,
+        "uplift_vs_nb": 0.238095,
+        "uplift_ci": [
+          0.1928,
+          0.2881
+        ]
+      },
+      "numberbank_v2": {
+        "baseline_id": "numberbank_v2",
+        "label": "NumberBank v2.0 (Ours)",
+        "total_caught": 315,
+        "total_faults": 315,
+        "detection_rate": 1.0,
+        "detection_ci": [
+          0.9884,
+          1.0
+        ],
+        "numeric_caught": 105,
+        "numeric_trials": 105,
+        "structural_caught": 90,
+        "structural_trials": 90,
+        "hard_caught": 120,
+        "hard_trials": 120,
+        "benign_false_alarms": 0,
+        "benign_trials": 150,
+        "false_alarm_rate": 0.0,
+        "specificity": 1.0,
+        "specificity_ci": [
+          0.9757,
+          1.0
+        ],
+        "f1_integrity": 1.0,
+        "mcnemar_vs_nb_chi2": 0.0,
+        "mcnemar_vs_nb_p": 1.0,
+        "fisher_vs_nb_p": 1.0,
+        "uplift_vs_nb": 0.0,
+        "uplift_ci": [
+          -0.012,
+          0.012
+        ]
+      }
+    },
+    "heatmap": {
+      "faults": [
+        "fabricated_integer",
+        "fabricated_decimal",
+        "fabricated_percentage",
+        "drift_fifty_percent",
+        "drift_one_last_digit",
+        "digit_transposition",
+        "sign_flip",
+        "unbalanced_brace",
+        "unclosed_inline_math",
+        "env_mismatch",
+        "missing_bib_key",
+        "undefined_ref",
+        "placeholder_text",
+        "ci_halfwidth_tamper",
+        "bound_span_value_collision",
+        "derived_arithmetic_drift",
+        "scientific_mantissa_drift",
+        "table_cell_row_swap",
+        "unicode_homoglyph_evasion",
+        "zero_width_evasion",
+        "macro_hijack_attempt"
+      ],
+      "baselines": [
+        "Structural LaTeX Gate",
+        "Post-Hoc statcheck + GRIM",
+        "Naive Regex Ledger Gate",
+        "Literate Forward-Only",
+        "Pass-2 AST Only (No M_D/Sec)",
+        "NumberBank v2.0 (Ours)"
+      ],
+      "matrix": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "exp3": {
+    "scaling_points": [
+      {
+        "n_keys": 10,
+        "n_queries": 400,
+        "build_ms": 0.066,
+        "indexed_ms": 1.661,
+        "linear_ms": 37.755,
+        "speedup": 22.73
+      },
+      {
+        "n_keys": 50,
+        "n_queries": 400,
+        "build_ms": 0.312,
+        "indexed_ms": 1.662,
+        "linear_ms": 173.3,
+        "speedup": 104.25
+      },
+      {
+        "n_keys": 100,
+        "n_queries": 400,
+        "build_ms": 0.698,
+        "indexed_ms": 1.574,
+        "linear_ms": 335.296,
+        "speedup": 212.98
+      },
+      {
+        "n_keys": 500,
+        "n_queries": 400,
+        "build_ms": 4.113,
+        "indexed_ms": 1.677,
+        "linear_ms": 1672.044,
+        "speedup": 997.11
+      },
+      {
+        "n_keys": 1000,
+        "n_queries": 400,
+        "build_ms": 6.634,
+        "indexed_ms": 2.851,
+        "linear_ms": 3223.09,
+        "speedup": 1130.36
+      },
+      {
+        "n_keys": 2500,
+        "n_queries": 400,
+        "build_ms": 19.52,
+        "indexed_ms": 1.907,
+        "linear_ms": 8572.304,
+        "speedup": 4495.46
+      },
+      {
+        "n_keys": 5000,
+        "n_queries": 400,
+        "build_ms": 51.039,
+        "indexed_ms": 2.254,
+        "linear_ms": 16871.24,
+        "speedup": 7484.29
+      }
+    ],
+    "exact_mismatches": 0,
+    "peak_speedup_5000": 7484.29,
+    "indexed_ms_5000": 2.254,
+    "linear_ms_5000": 16871.24,
+    "workspace_50": {
+      "papers_audited": 50,
+      "clean_papers": 45,
+      "blocked_papers": 5,
+      "total_numerals": 3755,
+      "total_untraced": 5,
+      "elapsed_sec": 0.715
+    }
+  },
+  "exp4_security": {
+    "total_attacks": 8,
+    "caught": 8,
+    "detection_rate": 1.0,
+    "checks": {
+      "ledger_value_tamper": true,
+      "ledger_root_digest_tamper": true,
+      "derived_formula_tamper": true,
+      "boundary1_script_tamper": true,
+      "boundary1_dataset_tamper": true,
+      "zero_width_smuggling": true,
+      "unicode_homoglyph_smuggling": true,
+      "tex_macro_hijack": true
+    }
+  },
+  "exp4_multiformat": {
+    "formats_tested": 3,
+    "clean_passed": 3,
+    "mutated_blocked": 3,
+    "details": {
+      "quarto_qmd": {
+        "clean_pass": true,
+        "gated": 4,
+        "mutated_blocked": true
+      },
+      "jupyter_ipynb": {
+        "clean_pass": true,
+        "gated": 4,
+        "mutated_blocked": true
+      },
+      "typst_typ": {
+        "clean_pass": true,
+        "gated": 5,
+        "mutated_blocked": true,
+        "security_caught": 1
+      }
+    }
+  },
+  "predicates": {
+    "predicates/exp1_exact_repro": true,
+    "predicates/exp2_dominates_all_baselines": true,
+    "predicates/exp2_nb_100pct_zero_far": true,
+    "predicates/exp3_zero_equiv_mismatches": true,
+    "predicates/exp4_all_security_and_formats": true
+  }
+}

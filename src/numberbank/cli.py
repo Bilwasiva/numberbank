@@ -310,6 +310,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     gate = NumberBankGate(
         d_min=d_min,
         check_structural=check_structural,
+        check_security=not args.no_security,
         extra_exempt_commands=extra_exempt,
     )
     multi = gate_project(
@@ -327,6 +328,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     if sarif_out:
         Path(sarif_out).parent.mkdir(parents=True, exist_ok=True)
         Path(sarif_out).write_text(json.dumps(multi.to_sarif(), indent=2) + "\n", encoding="utf-8")
+    if args.junit_out:
+        Path(args.junit_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.junit_out).write_text(multi.to_junit_xml(), encoding="utf-8")
     if args.markdown_out:
         Path(args.markdown_out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.markdown_out).write_text(multi.format_markdown_summary(), encoding="utf-8")
@@ -339,6 +343,8 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(json.dumps(payload, indent=2))
     elif args.format == "sarif":
         print(json.dumps(multi.to_sarif(), indent=2))
+    elif args.format == "junit":
+        print(multi.to_junit_xml(), end="")
     elif args.format == "github":
         ann = multi.format_github_annotations()
         if ann:
@@ -356,6 +362,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"  Numerals gated:     {multi.numerals_gated}")
         print(f"  Untraced numerals:  {multi.untraced_count}")
         print(f"  Structural faults:  {multi.structural_fault_count}")
+        print(f"  Security faults:    {multi.security_fault_count}")
         print(f"  Ledger SHA-256:     {multi.ledger_sha256[:16]}...")
         for src, tgt in multi.missing_includes:
             print(f"  [INCLUDE]  {src}: included LaTeX file '{tgt}' not found.")
@@ -369,6 +376,11 @@ def cmd_check(args: argparse.Namespace) -> int:
                 print(
                     f"  [STRUCT]   {rep.manuscript_path}:{sf.line}:{sf.column} "
                     f"({sf.fault_type}) — {sf.message}"
+                )
+            for sec in rep.security_faults:
+                print(
+                    f"  [SECURITY] {rep.manuscript_path}:{sec.line}:{sec.column} "
+                    f"({sec.fault_type}) — {sec.message}"
                 )
             for mk in rep.missing_macro_keys:
                 print(f"  [MACRO]    {rep.manuscript_path}: Missing ledger key \\nb{{{mk}}}")
@@ -710,6 +722,133 @@ def cmd_perf(args: argparse.Namespace) -> int:
     return 0 if indexed_hits == linear_hits else 1
 
 
+def cmd_derive(args: argparse.Namespace) -> int:
+    """Register a cryptographically verifiable derived algebraic metric in a ledger."""
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        entry = ledger.define_derived(
+            args.key,
+            args.formula,
+            dtype=args.dtype,
+            description=args.description,
+            allow_overwrite=args.overwrite,
+        )
+        ledger.save(args.ledger, sqlite_path=args.sqlite)
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    print(
+        f"Derived {entry.key} = {entry.value} ({entry.dtype.value}, {entry.provenance.value}) "
+        f"from {args.formula!r} [sha256={entry.entry_hash[:12]}...]"
+    )
+    return 0
+
+
+def cmd_compare_baselines(args: argparse.Namespace) -> int:
+    """Run the 6-system head-to-head evaluation (21 fault classes x 10 benign controls)."""
+    from numberbank.baselines import BASELINE_META, run_head_to_head_suite
+    from numberbank.plots import render_baseline_comparison_svg, render_fault_heatmap_svg
+
+    try:
+        report = run_head_to_head_suite(args.corpus, d_min=args.d_min)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.svg_out:
+        out_dir = Path(args.svg_out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        bar_rows = [
+            {
+                "label": report.scores[bid].label,
+                "detection_rate": report.scores[bid].detection_rate,
+                "detection_ci": (
+                    report.scores[bid].detection_ci.lower,
+                    report.scores[bid].detection_ci.upper,
+                ),
+                "specificity": report.scores[bid].specificity,
+                "specificity_ci": (
+                    report.scores[bid].specificity_ci.lower,
+                    report.scores[bid].specificity_ci.upper,
+                ),
+            }
+            for bid, _ in BASELINE_META
+        ]
+        render_baseline_comparison_svg(bar_rows, output_path=out_dir / "baseline_comparison.svg")
+        fnames, blabels, matrix = report.heatmap_matrix()
+        render_fault_heatmap_svg(fnames, blabels, matrix, output_path=out_dir / "fault_heatmap.svg")
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "n_papers": report.n_papers,
+                    "total_numerals_gated": report.total_numerals_gated,
+                    "n_fault_classes": report.n_fault_classes,
+                    "n_benign_classes": report.n_benign_classes,
+                    "scores": {bid: report.scores[bid].to_dict() for bid, _ in BASELINE_META},
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(report.format_report())
+        if args.svg_out:
+            print(f"Saved publication SVG figures -> {args.svg_out}")
+    return 0
+
+
+def cmd_plot(args: argparse.Namespace) -> int:
+    """Generate zero-dependency publication SVG figures from an experiment results JSON."""
+    from numberbank.plots import (
+        render_baseline_comparison_svg,
+        render_fault_heatmap_svg,
+        render_scaling_curve_svg,
+    )
+
+    src = Path(args.results_json)
+    if not src.exists():
+        print(f"ERROR: Results JSON not found: {src}", file=sys.stderr)
+        return 2
+    data = json.loads(src.read_text(encoding="utf-8"))
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    digest = str(data.get("ledger_sha256", ""))
+    generated: List[str] = []
+
+    if "exp2" in data and "scores" in data["exp2"]:
+        scores = data["exp2"]["scores"]
+        rows = [
+            {
+                "label": s["label"],
+                "detection_rate": s["detection_rate"],
+                "detection_ci": tuple(s["detection_ci"]),
+                "specificity": s["specificity"],
+                "specificity_ci": tuple(s["specificity_ci"]),
+            }
+            for s in scores.values()
+        ]
+        p1 = out_dir / "baseline_comparison.svg"
+        render_baseline_comparison_svg(rows, ledger_sha256=digest, output_path=p1)
+        generated.append(str(p1))
+        hm = data["exp2"].get("heatmap")
+        if hm:
+            p2 = out_dir / "fault_heatmap.svg"
+            render_fault_heatmap_svg(
+                hm["faults"], hm["baselines"], hm["matrix"], ledger_sha256=digest, output_path=p2
+            )
+            generated.append(str(p2))
+
+    if "exp3" in data and "scaling_points" in data["exp3"]:
+        p3 = out_dir / "scaling_curve.svg"
+        render_scaling_curve_svg(data["exp3"]["scaling_points"], ledger_sha256=digest, output_path=p3)
+        generated.append(str(p3))
+
+    for g in generated:
+        print(f"Generated SVG figure -> {g}")
+    return 0 if generated else 1
+
+
 def cmd_version(_args: argparse.Namespace) -> int:
     from numberbank import __version__
 
@@ -723,7 +862,7 @@ def cmd_version(_args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="numberbank",
-        description="NumberBank: Mechanised Integrity Gate & Anti-Fabrication Validator for LaTeX Papers.",
+        description="NumberBank v2.0: Cryptographic Integrity Gate for LaTeX, siunitx, Quarto, Jupyter, and Typst Papers.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -743,6 +882,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--sqlite", default=None, help="Optional companion SQLite path.")
     p_rec.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing key.")
     p_rec.set_defaults(func=cmd_record)
+
+    p_der = sub.add_parser("derive", help="Define a verified algebraic derived metric over existing ledger keys.")
+    p_der.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
+    p_der.add_argument("--key", required=True, help="Derived key name (e.g. derived/speedup).")
+    p_der.add_argument("--formula", required=True, help="Safe pure-math formula (e.g. \"`base/ms` / `ours/ms`\").")
+    p_der.add_argument("--dtype", default="float", choices=["int", "float", "pct"])
+    p_der.add_argument("--description", default="")
+    p_der.add_argument("--sqlite", default=None)
+    p_der.add_argument("--overwrite", action="store_true")
+    p_der.add_argument("--no-verify-ledger", action="store_true")
+    p_der.set_defaults(func=cmd_derive)
 
     p_imp = sub.add_parser("import", help="Import metrics from CSV/TSV/JSON/JSONL/HuggingFace logs.")
     p_imp.add_argument("source", help="Input .csv, .tsv, .json, or .jsonl metrics file.")
@@ -774,8 +924,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_ovl.add_argument("--no-verify-ledger", action="store_true")
     p_ovl.set_defaults(func=cmd_export_macros)
 
-    p_chk = sub.add_parser("check", help="Pass 2: verify every empirical numeral & structural integrity.")
-    p_chk.add_argument("manuscript", nargs="?", default=None, help="Root LaTeX file (.tex); optional if set in numberbank.toml.")
+    p_chk = sub.add_parser("check", help="Pass 2: verify every empirical numeral, structural, and security invariant.")
+    p_chk.add_argument("manuscript", nargs="?", default=None, help="Root manuscript (.tex, .md, .qmd, .ipynb, .typ); optional if set in numberbank.toml.")
     p_chk.add_argument("--ledger", default=None, help="Path to ledger.json or ledger.db.")
     p_chk.add_argument("--config", default=None, help="Explicit path to numberbank.toml.")
     p_chk.add_argument("--no-config", action="store_true", help="Ignore auto-discovered numberbank.toml.")
@@ -785,11 +935,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk.add_argument("--recursive", action="store_true", help="Recursively gate \\input/\\include files (default).")
     p_chk.add_argument("--no-recursive", action="store_true", help="Check only the single root file.")
     p_chk.add_argument("--no-structural", action="store_true")
+    p_chk.add_argument("--no-security", action="store_true", help="Disable Boundary II security evasion checks.")
     p_chk.add_argument("--structural-only", action="store_true")
     p_chk.add_argument("--no-verify-ledger", action="store_true")
-    p_chk.add_argument("--format", default="text", choices=["text", "json", "github", "sarif"])
+    p_chk.add_argument("--format", default="text", choices=["text", "json", "github", "sarif", "junit"])
     p_chk.add_argument("--badge", default=None)
     p_chk.add_argument("--sarif-out", default=None)
+    p_chk.add_argument("--junit-out", default=None, help="Optional output path for JUnit XML report.")
     p_chk.add_argument("--markdown-out", default=None)
     p_chk.set_defaults(func=cmd_check)
 
@@ -866,7 +1018,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--no-verify-ledger", action="store_true")
     p_diff.set_defaults(func=cmd_diff_ledger)
 
-    p_ver = sub.add_parser("verify-ledger", help="Verify cryptographic SHA-256 integrity of a ledger.")
+    p_ver = sub.add_parser("verify-ledger", help="Verify cryptographic SHA-256 & derived-formula integrity of a ledger.")
     p_ver.add_argument("ledger")
     p_ver.add_argument("--json", action="store_true")
     p_ver.set_defaults(func=cmd_verify_ledger)
@@ -886,6 +1038,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--output-ledger", default=None)
     p_bench.add_argument("--json", action="store_true")
     p_bench.set_defaults(func=cmd_benchmark)
+
+    p_cmp = sub.add_parser("compare-baselines", help="Run 6-system head-to-head benchmark (21 faults x 10 benign controls).")
+    p_cmp.add_argument("corpus", help="Corpus directory (e.g. examples/extended_corpus).")
+    p_cmp.add_argument("--d-min", type=int, default=1)
+    p_cmp.add_argument("--svg-out", default=None, help="Optional directory for publication SVG figures.")
+    p_cmp.add_argument("--json", action="store_true")
+    p_cmp.set_defaults(func=cmd_compare_baselines)
+
+    p_plt = sub.add_parser("plot", help="Render zero-dependency publication SVG figures from experiment results JSON.")
+    p_plt.add_argument("results_json", help="Input experiment_results.json.")
+    p_plt.add_argument("--out-dir", default="figures", help="Output directory for SVG figures.")
+    p_plt.set_defaults(func=cmd_plot)
 
     p_perf = sub.add_parser("perf", help="Run LedgerMatcherIndex throughput micro-benchmark.")
     p_perf.add_argument("--keys", type=int, default=1000)
