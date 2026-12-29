@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{siunitx}
+\usepackage{hyperref}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+
+\title{NumberBank~v3: Proof-Carrying Provenance, Visual Lie-Factor Gating, and Deterministic Semantic Claim Verification Across End-to-End Scientific Publishing Pipelines}
+\author{Bilwasiva Basu Mallick \\
+Fisher College of Business, The Ohio State University \\
+\texttt{basumallick.2@osu.edu} \\
+\url{https://github.com/Bilwasiva/numberbank}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Across machine-generated and LLM-assisted scientific manuscripts, peer review and probabilistic LLM judges consistently fail to intercept hallucinated numbers, misattributed table cells, exaggerated prose claims, deceptive chart scaling, and post-compilation PDF edits~\cite{paperrecon2026,hallucinatedcites2026,sciclaimeval2026,misvisagentbench2026,microperturb2026}. Even our own earlier two-pass provenance validator~\cite{mallick2026numberbank} left four critical attack surfaces unguarded: (i) vector plots (PGFPlots/SVG) with fabricated coordinates or deceptive visual scaling (Tufte's Lie Factor~\cite{tufte1983visual}); (ii) semantic contradictions where every individual numeral exists in the ledger yet prose asserts inverted improvements, false statistical significance ($p \ge \alpha$), or inconsistent inline arithmetic; (iii) selective-disclosure privacy when auditing proprietary experiments; and (iv) post-compilation binary PDF verification and deterministic repair. We present \textbf{NumberBank~v3}, a zero-dependency, end-to-end cryptographic integrity architecture uniting RFC-6962 domain-separated SHA-256 Merkle provenance receipts, PGFPlots/SVG vector-figure and geometric Lie-Factor verification, deterministic claim-level consistency gating, pure-Python FlateDecode rendered-PDF auditing, and ledger-backed auto-remediation. In an \nb{exp2/n_systems}-system head-to-head evaluation spanning \nb{exp2/n_papers} multi-domain manuscripts (\nb{exp2/total_numerals} gated numerals, \nb{exp2/n_fault_classes} adversarial fault classes across five threat categories, \nb{exp2/n_benign_classes} benign edit controls, \nb{exp2/total_evaluations} total gate executions), NumberBank~v3 intercepts \nb{exp2/numberbank_v3/caught}/\nb{exp2/numberbank_v3/trials} injected faults (\nbpct[1]{exp2/numberbank_v3/recall}) with \nb{exp2/numberbank_v3/benign_fa}/\nb{exp2/numberbank_v3/benign_trials} false alarms (\nbpct[1]{exp2/numberbank_v3/specificity} specificity, \nbpct[1]{exp2/numberbank_v3/f1_integrity} F1-Integrity), outperforming our own NumberBank~v2 (\nbpct[1]{exp2/numberbank_v2/f1_integrity}, McNemar $\chi^2 = \nb[1]{exp2/numberbank_v2/mcnemar_chi2}$), Pass-2 AST Only (\nbpct[1]{exp2/ablation_pass2_only/f1_integrity}), Fuzzy Tolerance (\nbpct[1]{exp2/fuzzy_tolerance_gate/f1_integrity}), structural and forward-only literate gates (\nbpct[1]{exp2/structural_only/f1_integrity}), post-hoc \texttt{statcheck}+GRIM (\nbpct[1]{exp2/posthoc_statcheck_grim/f1_integrity}), and naive regex gating (\nbpct[1]{exp2/naive_regex_gate/f1_integrity}). Crucially, activating NumberBank~v3 on our own frozen v2 corpus immediately caught \nb{exp5/self_discovery/v3_hidden_claim_papers}/\nb{exp5/self_discovery/v2_papers_total} pre-existing directional latency contradictions missed by v2. Every numeral, table cell, and companion SVG figure in this manuscript is compiled from and self-gated against our Merkle-committed experiment ledger.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Recent empirical audits establish an urgent crisis in automated and AI-assisted scientific publishing. Large-scale OpenReview analyses show that hallucinated citations survive peer review across top-tier ML venues with virtually zero penalty to reviewer ratings~\cite{hallucinatedcites2026}. Agentic discovery pipelines~\cite{lu2024aiscientist,yamada2025aiscientistv2,kon2025curie} suffer from a systemic verification gap~\cite{verificationgap2026} characterized by misattributed metrics~\cite{misattributed2026}, presentation hallucinations rewarded by automated reviewers~\cite{paperrecon2026}, subtle table--text inconsistencies~\cite{microperturb2026}, and scientific exaggeration~\cite{exaggeration2026}. Cross-modal benchmarks (\textsc{SciClaimEval}~\cite{sciclaimeval2026}, \textsc{ChartHal}~\cite{charthal2025}, \textsc{MisVisAgentBench}~\cite{misvisagentbench2026}) further prove that multimodal foundation models struggle to verify figures and suffer sharp decision degradation when exposed to deceptive visual scaling or truncated axes~\cite{tufte1983visual,misvisfix2026}.
+
+Classical statistical auditors---including \texttt{statcheck}~\cite{nuijten2016statcheck}, GRIM~\cite{brown2017grim}, GRIMMER~\cite{anaya2016grimmer}, and SPRITE~\cite{heathers2018sprite}---and ML checklists such as REFORMS~\cite{kapoor2024reforms,kapoor2023leakage} cannot deterministically verify continuous ML metrics, vector plot geometry, or post-compilation PDFs. Our predecessor system NumberBank~\cite{mallick2026numberbank} closed basic numeric fabrication and rounding drift via a cryptographic ledger and two-pass LaTeX AST gate, later hardened with derived algebraic expressions, multi-format AST adapters, and Boundary~II Unicode/macro security in NumberBank~v2. Yet even NumberBank~v2 remained blind to four realistic attack vectors:
+\begin{enumerate}
+  \item \textbf{Visual and Geometric Figure Fabrication:} Plotted PGFPlots coordinates inside exempted \texttt{tikzpicture} environments, truncated bar baselines (\texttt{ymin > 0}), tampered SVG bar labels, and \emph{Lie-Factor geometry lies} where bar pixel widths are distorted while text labels stay truthful.
+  \item \textbf{Ledger-Backed Semantic Contradictions:} Sentences in which \emph{every} numeral matches the ledger, yet prose asserts an inverted improvement (e.g., claiming a latency reduction when latency increased), false statistical significance ($p \ge \alpha$), inconsistent inline arithmetic deltas, or contradictory values across Abstract and Discussion.
+  \item \textbf{All-or-Nothing Audit Disclosure:} Labs evaluating proprietary ablations often cannot publish their entire internal ledger, yet still need reviewers to cryptographically verify every number published in the manuscript.
+  \item \textbf{Post-Compilation PDF Drift and Manual Repair Bottlenecks:} Late edits to Overleaf PDFs bypass source gates, and camera-ready re-runs still require tedious manual transcription repair.
+\end{enumerate}
+
+\textbf{Breakthrough Contributions.} NumberBank~v3 closes all four frontiers with zero third-party runtime dependencies:
+\begin{itemize}
+  \item \textbf{Proof-Carrying RFC-6962 Merkle Receipts (\texttt{merkle.py}):} Domain-separated SHA-256 binary Merkle trees (\texttt{0x00} leaf / \texttt{0x01} internal node) enable selective-disclosure audit receipts disclosing only published keys with $O(\log |L_D|)$ inclusion proofs verified in \nb[3]{exp3/scale_5000/merkle_verify_ms} ms even at five thousand keys (depth \nb{exp3/scale_5000/merkle_depth}).
+  \item \textbf{Deterministic Vector Figure and Tufte Lie-Factor Gate (\texttt{figure\_gate.py}):} Audits embedded PGFPlots \texttt{\textbackslash addplot} coordinates, blocks truncated bar axes, verifies SVG bar labels and embedded ledger hashes, and computes exact pairwise visual Lie Factors from SVG DOM geometries.
+  \item \textbf{Deterministic Claim-Level Semantic Verifier (\texttt{claims.py}):} Catches directional inversions, false significance assertions, inline delta/ratio contradictions, and cross-section metric conflicts with zero LLM non-determinism---uncovering \nb{exp5/self_discovery/v3_hidden_claim_papers} genuine pre-existing latency contradictions inside our own frozen v2 corpus.
+  \item \textbf{Pure-Python Rendered PDF Auditor and Deterministic Auto-Fixer (\texttt{pdf\_audit.py}, \texttt{autofix.py}, \texttt{integrations.py}):} Decompresses FlateDecode streams directly from compiled PDFs (verified on real published \texttt{arXiv:2612.08443v1.pdf}: \nb{exp5/real_pdf/decompressed_streams}/\nb{exp5/real_pdf/total_streams} streams, \nb{exp5/real_pdf/extracted_chars} chars, \nb{exp5/real_pdf/keys_verified}/\nb{exp5/real_pdf/keys_checked} headline keys verified), auto-repairs \nb{exp4/repair_reverified_pass}/\nb{exp4/repair_trials} (\nbpct[1]{exp4/repair_rate}) drifted manuscripts back to full PASS while safely refusing \nb{exp4/fabrication_safely_rejected}/\nb{exp4/fabrication_trials} unbacked fabrications, and ships drop-in W\&B, MLflow, PyTorch Lightning, and \texttt{LedgerSession} hooks.
+\end{itemize}
+
+\section{Formal Architecture of NumberBank~v3}\label{sec:architecture}
+
+\begin{definition}[Domain-Separated Merkle Ledger and Selective-Disclosure Receipt]\label{def:merkle}
+Let $L_D = \{e_k\}_{k \in K}$ be a canonically sorted cryptographic ledger with entry digests $h_k = \text{SHA256}(e_k)$. The RFC-6962 Merkle tree $T(L_D)$ assigns each leaf $u_k = \text{SHA256}(\texttt{0x00} \parallel k \parallel \texttt{":"} \parallel h_k)$ and each internal node $u_{\text{parent}} = \text{SHA256}(\texttt{0x01} \parallel u_L \parallel u_R)$, yielding commitment root $R(L_D)$. For any published subset $S \subseteq K$, a selective-disclosure receipt $\mathcal{R}_S = (R(L_D), |K|, \{(e_k, \pi_k)\}_{k \in S})$ proves inclusion of every $k \in S$ in $O(|S| \log |K|)$ hashes while revealing zero information about unpublished entries $K \setminus S$.
+\end{definition}
+
+\begin{definition}[Vector Figure Integrity and Exact Tufte Lie Factor]\label{def:figure}
+For an embedded PGFPlots \texttt{axis} environment or companion SVG vector figure $G$, the figure gate $\mathcal{F}(G, L_D)$ verifies: (i) every plotted coordinate or bar annotation matches $L_D$ under exact IEEE-754 \texttt{ROUND\_HALF\_EVEN}; (ii) bar-chart axes begin at zero baseline; (iii) any embedded ledger digest matches $H(L_D)$; and (iv) for every bar pair $(i, j)$ in a linear series with visual lengths $(g_i, g_j)$ and labeled values $(v_i, v_j)$, Tufte's Lie Factor $\text{LF}(i, j) = (g_i / g_j) / (v_i / v_j)$ remains within tolerance $\varepsilon_{\text{LF}}$ of unity.
+\end{definition}
+
+\begin{definition}[Deterministic Semantic Claim Gate and Unified Blocking Predicate]\label{def:claims}
+The deterministic claim gate $\mathcal{Q}(D)$ inspects uncommented manuscript prose for four syntactic-semantic invariants: (i) upward/downward transition monotonicity; (ii) statistical significance consistency ($p < \alpha$); (iii) inline arithmetic delta/ratio coherence within exact endpoint rounding ULP bounds; and (iv) cross-section attribution consistency for identical subject--metric pairs. The unified NumberBank~v3 gate blocks iff
+\[
+\text{blocks}(D, G, P) \iff \text{untraced}(D) > 0 \lor |\text{struct}(D)| > 0 \lor |\mathcal{S}(D)| > 0 \lor |\mathcal{Q}(D)| > 0 \lor |\mathcal{F}(D, G)| > 0 \lor \neg\text{valid}(P).
+\]
+\end{definition}
+
+\begin{theorem}[Cryptographic Selective-Disclosure Soundness and End-to-End Verification]\label{thm:soundness}
+Assuming SHA-256 collision resistance, no computationally bounded adversary can alter a disclosed value, provenance tag, or sibling hash in $\mathcal{R}_S$ without invalidating $R(L_D)$. Combined with Pass 1 context-anchored span binding $\mathcal{M}_D$, $O(1)$-bucketed exact IEEE-754 matching, Boundary~II security scanning, $\mathcal{Q}(D)$, $\mathcal{F}(D, G)$, and post-compilation PDF auditing, NumberBank~v3 deterministically blocks all \nb{exp2/n_fault_classes} threat classes across text, tables, figures, claims, receipts, and rendered PDFs while preserving zero false alarms on meaning-preserving structural edits.
+\end{theorem}
+
+\section{Experimental Protocol and Benchmark Results}\label{sec:results}
+All six reproducible experiments were executed via \texttt{scripts/run\_v3\_experiments.py}, producing our \texttt{paper\_v3/experiment\_ledger.json} ledger (Boundary~I attested in \texttt{paper\_v3/attestation.json}, selectively disclosed via \texttt{paper\_v3/merkle\_receipt.json}).
+
+\subsection{Experiment 1: Paper 1 Exact Reproduction}
+On the original \nb{exp1/n_papers}-manuscript corpus (\nb{exp1/total_numerals} numerals), NumberBank~v3 reproduces every invariant of~\cite{mallick2026numberbank}: \nb{exp1/overall_caught}/\nb{exp1/overall_trials} faults caught and \nb{exp1/benign_fa}/\nb{exp1/benign_trials} false alarms.
+
+\subsection{Experiment 2: Eight-System Head-to-Head Evaluation Across Thirty Fault Classes}
+On our strictly v3-verified \nb{exp2/n_papers}-paper multi-domain corpus (\nb{exp2/total_numerals} gated numerals, \nb{exp2/n_fault_classes} fault classes across five threat categories, \nb{exp2/n_benign_classes} benign edit controls, \nb{exp2/total_evaluations} total gate evaluations), Table~\ref{tab:v3head2head} compares all \nb{exp2/n_systems} executable systems. Ledger-generated vector figures (\texttt{figures/v3\_baseline\_comparison.svg} and \texttt{figures/v3\_fault\_heatmap.svg}) visualize the full comparison and per-fault matrix, and our bar chart itself passes \texttt{audit\_svg\_file} with zero faults.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Eight-system head-to-head evaluation across \nb{exp2/n_papers} multi-domain manuscripts (\nb{exp2/n_fault_classes} adversarial fault classes, \nb{exp2/n_benign_classes} benign controls, \nb{exp2/total_evaluations} total evaluations). Best scores in \textbf{bold}.}\label{tab:v3head2head}
+\begin{tabular}{lccccc}
+\toprule
+Verification System & Recall & Clopper-Pearson CI & Benign FAR & Specificity & F1-Integrity \\
+\midrule
+Structural LaTeX Gate & \nb{exp2/structural_only/caught}/\nb{exp2/structural_only/trials} (\nbpct[1]{exp2/structural_only/recall}) & [\nbpct[1]{exp2/structural_only/recall_ci_lo}, \nbpct[1]{exp2/structural_only/recall_ci_hi}] & \nb{exp2/structural_only/benign_fa}/\nb{exp2/structural_only/benign_trials} (\nbpct[1]{exp2/structural_only/far}) & \nbpct[1]{exp2/structural_only/specificity} & \nbpct[1]{exp2/structural_only/f1_integrity} \\
+Post-Hoc \texttt{statcheck}+GRIM & \nb{exp2/posthoc_statcheck_grim/caught}/\nb{exp2/posthoc_statcheck_grim/trials} (\nbpct[1]{exp2/posthoc_statcheck_grim/recall}) & [\nbpct[1]{exp2/posthoc_statcheck_grim/recall_ci_lo}, \nbpct[1]{exp2/posthoc_statcheck_grim/recall_ci_hi}] & \nb{exp2/posthoc_statcheck_grim/benign_fa}/\nb{exp2/posthoc_statcheck_grim/benign_trials} (\nbpct[1]{exp2/posthoc_statcheck_grim/far}) & \nbpct[1]{exp2/posthoc_statcheck_grim/specificity} & \nbpct[1]{exp2/posthoc_statcheck_grim/f1_integrity} \\
+Naive Regex Ledger Gate & \nb{exp2/naive_regex_gate/caught}/\nb{exp2/naive_regex_gate/trials} (\nbpct[1]{exp2/naive_regex_gate/recall}) & [\nbpct[1]{exp2/naive_regex_gate/recall_ci_lo}, \nbpct[1]{exp2/naive_regex_gate/recall_ci_hi}] & \nb{exp2/naive_regex_gate/benign_fa}/\nb{exp2/naive_regex_gate/benign_trials} (\nbpct[1]{exp2/naive_regex_gate/far}) & \nbpct[1]{exp2/naive_regex_gate/specificity} & \nbpct[1]{exp2/naive_regex_gate/f1_integrity} \\
+Literate Forward-Only & \nb{exp2/literate_forward_only/caught}/\nb{exp2/literate_forward_only/trials} (\nbpct[1]{exp2/literate_forward_only/recall}) & [\nbpct[1]{exp2/literate_forward_only/recall_ci_lo}, \nbpct[1]{exp2/literate_forward_only/recall_ci_hi}] & \nb{exp2/literate_forward_only/benign_fa}/\nb{exp2/literate_forward_only/benign_trials} (\nbpct[1]{exp2/literate_forward_only/far}) & \nbpct[1]{exp2/literate_forward_only/specificity} & \nbpct[1]{exp2/literate_forward_only/f1_integrity} \\
+Fuzzy Tolerance (approx.) & \nb{exp2/fuzzy_tolerance_gate/caught}/\nb{exp2/fuzzy_tolerance_gate/trials} (\nbpct[1]{exp2/fuzzy_tolerance_gate/recall}) & [\nbpct[1]{exp2/fuzzy_tolerance_gate/recall_ci_lo}, \nbpct[1]{exp2/fuzzy_tolerance_gate/recall_ci_hi}] & \nb{exp2/fuzzy_tolerance_gate/benign_fa}/\nb{exp2/fuzzy_tolerance_gate/benign_trials} (\nbpct[1]{exp2/fuzzy_tolerance_gate/far}) & \nbpct[1]{exp2/fuzzy_tolerance_gate/specificity} & \nbpct[1]{exp2/fuzzy_tolerance_gate/f1_integrity} \\
+Pass-2 AST Only & \nb{exp2/ablation_pass2_only/caught}/\nb{exp2/ablation_pass2_only/trials} (\nbpct[1]{exp2/ablation_pass2_only/recall}) & [\nbpct[1]{exp2/ablation_pass2_only/recall_ci_lo}, \nbpct[1]{exp2/ablation_pass2_only/recall_ci_hi}] & \nb{exp2/ablation_pass2_only/benign_fa}/\nb{exp2/ablation_pass2_only/benign_trials} (\nbpct[1]{exp2/ablation_pass2_only/far}) & \nbpct[1]{exp2/ablation_pass2_only/specificity} & \nbpct[1]{exp2/ablation_pass2_only/f1_integrity} \\
+NumberBank~v2 & \nb{exp2/numberbank_v2/caught}/\nb{exp2/numberbank_v2/trials} (\nbpct[1]{exp2/numberbank_v2/recall}) & [\nbpct[1]{exp2/numberbank_v2/recall_ci_lo}, \nbpct[1]{exp2/numberbank_v2/recall_ci_hi}] & \nb{exp2/numberbank_v2/benign_fa}/\nb{exp2/numberbank_v2/benign_trials} (\nbpct[1]{exp2/numberbank_v2/far}) & \nbpct[1]{exp2/numberbank_v2/specificity} & \nbpct[1]{exp2/numberbank_v2/f1_integrity} \\
+\textbf{NumberBank~v3 (Ours)} & \textbf{\nb{exp2/numberbank_v3/caught}/\nb{exp2/numberbank_v3/trials} (\nbpct[1]{exp2/numberbank_v3/recall})} & \textbf{[\nbpct[1]{exp2/numberbank_v3/recall_ci_lo}, \nbpct[1]{exp2/numberbank_v3/recall_ci_hi}]} & \textbf{\nb{exp2/numberbank_v3/benign_fa}/\nb{exp2/numberbank_v3/benign_trials} (\nbpct[1]{exp2/numberbank_v3/far})} & \textbf{\nbpct[1]{exp2/numberbank_v3/specificity}} & \textbf{\nbpct[1]{exp2/numberbank_v3/f1_integrity}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:v3head2head} reveals crisp, monotonic architectural gains across every layer: Fuzzy Tolerance improves over structural checks but collapses to \nbpct[1]{exp2/fuzzy_tolerance_gate/f1_integrity} F1-Integrity by missing single-ULP drift, narrow CI tampers, and semantic/visual lies (gain of NumberBank~v3: +\nbexpr[1]{exp2/f1_gain_over_fuzzy}, McNemar $\chi^2 = \nb[1]{exp2/fuzzy_tolerance_gate/mcnemar_chi2}$); Pass-2 AST Only reaches \nbpct[1]{exp2/ablation_pass2_only/f1_integrity} (McNemar $\chi^2 = \nb[1]{exp2/ablation_pass2_only/mcnemar_chi2}$); NumberBank~v2 reaches \nbpct[1]{exp2/numberbank_v2/f1_integrity} yet catches \nb{exp2/numberbank_v2/cat_visual_figures_4_caught}/\nb{exp2/numberbank_v2/cat_visual_figures_4_trials} visual figure attacks and \nb{exp2/numberbank_v2/cat_claims_artifacts_5_caught}/\nb{exp2/numberbank_v2/cat_claims_artifacts_5_trials} semantic/post-compile attacks. NumberBank~v3 closes every remaining category with +\nbexpr[1]{exp2/f1_gain_over_v2} F1-Integrity uplift over v2 (McNemar $\chi^2 = \nb[1]{exp2/numberbank_v2/mcnemar_chi2}$).
+
+\subsection{Experiment 3: Matcher Scaling, Merkle Proof Depth, and Workspace Hygiene}
+Across \nb{exp3/n_queries} mixed queries (Table~\ref{tab:v3scaling}, \texttt{figures/v3\_scaling\_curve.svg}), \texttt{LedgerMatcherIndex} maintains \nb{exp3/exact_mismatches} exact mismatches against linear scanning while reducing latency at five thousand keys from \nb[1]{exp3/scale_5000/linear_ms} ms to \nb[2]{exp3/scale_5000/indexed_ms} ms (\nb[1]{exp3/scale_5000/speedup}$\times$ speedup). RFC-6962 Merkle selective-disclosure verification scales logarithmically to depth \nb{exp3/scale_5000/merkle_depth} in \nb[3]{exp3/scale_5000/merkle_verify_ms} ms. Auditing \nb{exp3/ws50/papers_audited} manuscripts (\nb{exp3/ws50/total_numerals} numerals) completes in \nb[2]{exp3/ws50/elapsed_sec} s (\nbexpr[1]{exp3/ws50/ms_per_paper} ms/paper), cleanly separating all \nb{exp3/ws50/clean_papers} clean and \nb{exp3/ws50/blocked_papers} corrupted papers.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Scaling of exact Pass 2 matching (\nb{exp3/n_queries} queries) and RFC-6962 Merkle receipt verification (\nb{exp3/exact_mismatches} equivalence mismatches).}\label{tab:v3scaling}
+\begin{tabular}{lccccc}
+\toprule
+Ledger Size $|L_D|$ & Linear (ms) & Indexed (ms) & Speedup & Merkle Depth & Proof Verify (ms) \\
+\midrule
+Ten keys & \nb[2]{exp3/scale_10/linear_ms} & \nb[3]{exp3/scale_10/indexed_ms} & \nb[1]{exp3/scale_10/speedup}$\times$ & \nb{exp3/scale_10/merkle_depth} & \nb[3]{exp3/scale_10/merkle_verify_ms} \\
+One hundred keys & \nb[1]{exp3/scale_100/linear_ms} & \nb[3]{exp3/scale_100/indexed_ms} & \nb[1]{exp3/scale_100/speedup}$\times$ & \nb{exp3/scale_100/merkle_depth} & \nb[3]{exp3/scale_100/merkle_verify_ms} \\
+One thousand keys & \nb[1]{exp3/scale_1000/linear_ms} & \nb[3]{exp3/scale_1000/indexed_ms} & \nb[1]{exp3/scale_1000/speedup}$\times$ & \nb{exp3/scale_1000/merkle_depth} & \nb[3]{exp3/scale_1000/merkle_verify_ms} \\
+Five thousand keys & \nb[1]{exp3/scale_5000/linear_ms} & \nb[3]{exp3/scale_5000/indexed_ms} & \textbf{\nb[1]{exp3/scale_5000/speedup}$\times$} & \textbf{\nb{exp3/scale_5000/merkle_depth}} & \textbf{\nb[3]{exp3/scale_5000/merkle_verify_ms}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Auto-Fix, Real arXiv PDF Audit, Self-Discovery, and Lie-Factor Sweep}
+\textbf{Deterministic Auto-Remediation and ML Ecosystem Hooks (Experiment 4).} Across \nb{exp4/repair_trials} injected drift trials (single-ULP rounding, digit transpositions, sign flips, and bound-span collisions), \texttt{numberbank fix} deterministically repaired \nb{exp4/repair_reverified_pass}/\nb{exp4/repair_trials} (\nbpct[1]{exp4/repair_rate}) back to full gate PASS in \nb[1]{exp4/autofix_total_ms} ms total, while safely refusing to hallucinate patches for \nb{exp4/fabrication_safely_rejected}/\nb{exp4/fabrication_trials} unbacked fabrications. All \nb{exp4/integrations_passed}/\nb{exp4/integrations_total} zero-dependency ML hooks (Weights \& Biases, MLflow, PyTorch Lightning CSV, and \texttt{LedgerSession}) verified end-to-end.
+
+\textbf{Real Published arXiv PDF Audit, Self-Discovery, and Merkle Privacy (Experiment 5).} Running our pure-Python PDF auditor directly on the real published binary \texttt{arXiv:2612.08443v1.pdf} decompressed \nb{exp5/real_pdf/decompressed_streams}/\nb{exp5/real_pdf/total_streams} streams, extracted \nb{exp5/real_pdf/extracted_chars} characters, and verified \nb{exp5/real_pdf/keys_verified}/\nb{exp5/real_pdf/keys_checked} headline metrics directly from the rendered PDF. Activating NumberBank~v3's semantic claim gate on our own frozen v2 corpus (\nb{exp5/self_discovery/v2_papers_total} papers that all passed NumberBank~v2) immediately caught \nb{exp5/self_discovery/v3_hidden_claim_papers} manuscripts containing real pre-existing directional latency contradictions (\nb{exp5/self_discovery/v3_hidden_claim_faults} total claim faults) where prose asserted a latency reduction despite higher measured latency. In our selective-disclosure study, disclosing only \nb{exp5/merkle/disclosed_keys}/\nb{exp5/merkle/total_keys} keys (hiding \nb{exp5/merkle/hidden_keys} unpublished keys) allowed complete offline verification while blocking \nb{exp5/merkle/forgeries_caught}/\nb{exp5/merkle/forgeries_total} cryptographic forgery attempts.
+
+\textbf{Visual Lie-Factor Sensitivity Sweep (Experiment 6).} Sweeping SVG bar-width shrinkage from zero to forty percent confirmed monotonic geometric sensitivity: honest rendering exhibited maximum Lie-Factor deviation \nb[4]{exp6/shrink_0/max_lf_dev} (PASS) and minor sub-threshold perturbation stayed at \nb[4]{exp6/shrink_3/max_lf_dev} (PASS), whereas distortions of eight percent (\nb[4]{exp6/shrink_8/max_lf_dev}), fifteen percent (\nb[4]{exp6/shrink_15/max_lf_dev}), twenty-five percent (\nb[4]{exp6/shrink_25/max_lf_dev}), and forty percent (\nb[4]{exp6/shrink_40/max_lf_dev}) were deterministically blocked. The complete six-experiment benchmark suite executed in \nb[2]{ledger/total_runtime_sec} s on standard CPU hardware.
+
+\section{Conclusion}\label{sec:conclusion}
+NumberBank~v3 extends deterministic, zero-dependency scientific verification across the entire lifecycle of modern research publishing---from ML experiment sessions and RFC-6962 selective-disclosure Merkle proofs, through LaTeX/\texttt{siunitx}/Quarto/Jupyter/Typst manuscripts, semantic claim consistency, and PGFPlots/SVG visual Lie-Factor geometry, to rendered binary PDFs and one-command deterministic drift repair. Achieving \nb{exp2/numberbank_v3/caught}/\nb{exp2/numberbank_v3/trials} (\nbpct[1]{exp2/numberbank_v3/recall}) detection across \nb{exp2/n_fault_classes} adversarial threat classes at \nbpct[1]{exp2/numberbank_v3/far} false alarms, NumberBank~v3 closes the presentation verification gap end-to-end.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

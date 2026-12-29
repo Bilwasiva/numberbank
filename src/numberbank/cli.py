@@ -1,12 +1,18 @@
-"""Frictionless CLI for NumberBank (`numberbank` / `nb`) v1.1.0.
+"""Frictionless CLI for NumberBank (`numberbank` / `nb`) v3.0.0 (28 commands).
 
 Commands:
   numberbank init                Scaffold ledger.json, numberbank.toml, Overleaf macros & GitHub Action
   numberbank record              Record a provenance-checked scalar measurement into a ledger
-  numberbank import              Import metrics from CSV/TSV/JSON/JSONL/HuggingFace logs
+  numberbank derive              Define a cryptographically verified derived algebraic metric
+  numberbank import              Import metrics from CSV/TSV/JSON/JSONL/W&B/MLflow/PyTorch Lightning
   numberbank compile             Pass 1: expand \\nb{k} macros and emit Source-Map Manifest M_D
   numberbank export-macros       Generate pure-LaTeX numberbank_macros.tex for Overleaf
-  numberbank check               Pass 2: gate single- or multi-file LaTeX manuscript (auto-loads numberbank.toml)
+  numberbank check               Pass 2: gate manuscript(s) (numerals, structural, security, claims, figures)
+  numberbank fix                 Deterministic quick-fix auto-remediator for drifted numerals & spans
+  numberbank check-figure        Audit SVG or PGFPlots figure against ledger & Tufte Lie Factor
+  numberbank check-pdf           Audit compiled binary PDF text directly against a ledger (pure Python)
+  numberbank merkle-prove        Emit RFC-6962 selective-disclosure Merkle provenance receipt
+  numberbank verify-proof        Verify an RFC-6962 selective-disclosure Merkle receipt offline
   numberbank watch               Live file watcher re-gating your paper on every save
   numberbank migrate             Rewrite hand-typed numerals in a draft into \\nb{k} macros + diff
   numberbank audit-repo          Stage I + II hygiene & equilibrium audit across a workspace of papers
@@ -18,6 +24,9 @@ Commands:
   numberbank verify-ledger       Verify SHA-256 cryptographic integrity of a ledger (Boundary I)
   numberbank demo                Run the 60-second live anti-fabrication & rounding-drift demo
   numberbank benchmark           Run the 13-fault + 7-benign adversarial mutation benchmark suite
+  numberbank compare-baselines   Run the 6-system v2 head-to-head benchmark (21 faults x 10 benign)
+  numberbank compare-v3          Run the 8-system v3 head-to-head benchmark (30 faults x 12 benign)
+  numberbank plot                Render zero-dependency publication SVG figures from results JSON
   numberbank perf                Run throughput micro-benchmark (AST + LedgerMatcherIndex speedup)
   numberbank version             Print package version and citation metadata
 """
@@ -33,12 +42,19 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from numberbank.attestation import create_attestation, diff_ledgers, verify_attestation
+from numberbank.autofix import autofix_manuscript
 from numberbank.benchmark import BenchmarkHarness
-from numberbank.compiler import CompilationError, NumberBankCompiler
+from numberbank.compiler import CompilationError, NumberBankCompiler, SourceMapManifest
 from numberbank.config import DEFAULT_CONFIG_TEMPLATE, load_config
 from numberbank.demo import run_demo
+from numberbank.figure_gate import audit_pgfplots_in_latex, audit_svg_file
 from numberbank.gate import NumberBankGate
 from numberbank.importers import import_csv_metrics, import_json_metrics
+from numberbank.integrations import (
+    import_lightning_csv,
+    import_mlflow_run,
+    import_wandb_summary,
+)
 from numberbank.ledger import (
     DType,
     Ledger,
@@ -47,7 +63,9 @@ from numberbank.ledger import (
     ProvenanceViolationError,
 )
 from numberbank.matcher import LedgerMatcherIndex, match_literal_to_entry, parse_numeric_token
+from numberbank.merkle import ledger_from_verified_receipt, verify_merkle_receipt
 from numberbank.migrate import audit_repository, migrate_manuscript
+from numberbank.pdf_audit import audit_pdf_against_ledger
 from numberbank.project import discover_project_files, gate_project
 from numberbank.tables import generate_booktabs_table, generate_provenance_table
 
@@ -118,7 +136,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Bilwasiva/numberbank@v1
+      - uses: Bilwasiva/numberbank@v3
         with:
           manuscript: paper.tex
           ledger: ledger.json
@@ -177,7 +195,34 @@ def cmd_import(args: argparse.Namespace) -> int:
 
     pct_keys = [k.strip() for k in (args.pct_keys or "").split(",") if k.strip()]
     try:
-        if src.suffix.lower() in (".csv", ".tsv"):
+        if args.mlflow or (src.is_dir() and (src / "metrics").is_dir()):
+            entries = import_mlflow_run(
+                src,
+                ledger,
+                args.provenance,
+                prefix=args.prefix or "mlflow",
+                pct_keys=pct_keys,
+                allow_overwrite=args.overwrite,
+            )
+        elif args.wandb or src.name == "wandb-summary.json":
+            entries = import_wandb_summary(
+                src,
+                ledger,
+                args.provenance,
+                prefix=args.prefix or "wandb",
+                pct_keys=pct_keys,
+                allow_overwrite=args.overwrite,
+            )
+        elif args.lightning:
+            entries = import_lightning_csv(
+                src,
+                ledger,
+                args.provenance,
+                prefix=args.prefix or "lightning",
+                pct_keys=pct_keys,
+                allow_overwrite=args.overwrite,
+            )
+        elif src.suffix.lower() in (".csv", ".tsv"):
             entries = import_csv_metrics(
                 src,
                 ledger,
@@ -294,16 +339,31 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
-    if not manuscript or not ledger_path:
+    if not manuscript or (not ledger_path and not args.merkle_receipt):
         print(
-            "ERROR: Both manuscript path and --ledger are required (or configure them in numberbank.toml).",
+            "ERROR: Both manuscript path and --ledger (or --merkle-receipt) are required "
+            "(or configure them in numberbank.toml).",
             file=sys.stderr,
         )
         return 2
 
     try:
-        ledger = Ledger.load(ledger_path, verify=not args.no_verify_ledger)
-    except (LedgerIntegrityError, FileNotFoundError) as exc:
+        if args.merkle_receipt and not args.ledger:
+            ledger = ledger_from_verified_receipt(
+                args.merkle_receipt,
+                expected_root=args.merkle_root,
+            )
+        else:
+            ledger = Ledger.load(ledger_path, verify=not args.no_verify_ledger)
+            if args.merkle_receipt:
+                v_res = verify_merkle_receipt(
+                    args.merkle_receipt,
+                    expected_root=args.merkle_root or ledger.merkle_root(),
+                )
+                if not v_res.valid:
+                    print(f"ERROR: {v_res.message}", file=sys.stderr)
+                    return 2
+    except (LedgerIntegrityError, FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
@@ -311,6 +371,8 @@ def cmd_check(args: argparse.Namespace) -> int:
         d_min=d_min,
         check_structural=check_structural,
         check_security=not args.no_security,
+        check_claims=not args.no_claims,
+        check_figures=not args.no_figures,
         extra_exempt_commands=extra_exempt,
     )
     multi = gate_project(
@@ -363,6 +425,8 @@ def cmd_check(args: argparse.Namespace) -> int:
         print(f"  Untraced numerals:  {multi.untraced_count}")
         print(f"  Structural faults:  {multi.structural_fault_count}")
         print(f"  Security faults:    {multi.security_fault_count}")
+        print(f"  Claim faults:       {multi.claim_fault_count}")
+        print(f"  Figure faults:      {multi.figure_fault_count}")
         print(f"  Ledger SHA-256:     {multi.ledger_sha256[:16]}...")
         for src, tgt in multi.missing_includes:
             print(f"  [INCLUDE]  {src}: included LaTeX file '{tgt}' not found.")
@@ -381,6 +445,16 @@ def cmd_check(args: argparse.Namespace) -> int:
                 print(
                     f"  [SECURITY] {rep.manuscript_path}:{sec.line}:{sec.column} "
                     f"({sec.fault_type}) — {sec.message}"
+                )
+            for cf in rep.claim_faults:
+                print(
+                    f"  [CLAIM]    {rep.manuscript_path}:{cf.line}:{cf.column} "
+                    f"({cf.fault_type}) — {cf.message}"
+                )
+            for ff in rep.figure_faults:
+                print(
+                    f"  [FIGURE]   {ff.source_path}:{ff.line} "
+                    f"({ff.fault_type}) — {ff.message}"
                 )
             for mk in rep.missing_macro_keys:
                 print(f"  [MACRO]    {rep.manuscript_path}: Missing ledger key \\nb{{{mk}}}")
@@ -849,6 +923,243 @@ def cmd_plot(args: argparse.Namespace) -> int:
     return 0 if generated else 1
 
 
+def cmd_merkle_prove(args: argparse.Namespace) -> int:
+    """Emit an RFC-6962 selective-disclosure Merkle provenance receipt for a ledger."""
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        keys = [k.strip() for k in args.keys.split(",") if k.strip()] if args.keys else None
+        bundle = ledger.create_merkle_receipt(keys=keys, output_path=args.output)
+    except (FileNotFoundError, LedgerIntegrityError, KeyError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(bundle.to_dict(), indent=2))
+    else:
+        hidden = bundle.total_leaf_count - bundle.disclosed_count
+        print(
+            f"Created Merkle selective-disclosure receipt "
+            f"({bundle.disclosed_count}/{bundle.total_leaf_count} keys disclosed, {hidden} hidden)"
+        )
+        print(f"  Merkle root:  {bundle.merkle_root}")
+        if args.output:
+            print(f"  Saved to:     {args.output}")
+    return 0
+
+
+def cmd_verify_proof(args: argparse.Namespace) -> int:
+    """Verify an RFC-6962 selective-disclosure Merkle receipt offline."""
+    try:
+        res = verify_merkle_receipt(args.receipt, expected_root=args.root)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "valid": res.valid,
+                    "merkle_root": res.merkle_root,
+                    "verified_keys": list(res.verified_keys),
+                    "failed_keys": list(res.failed_keys),
+                    "total_leaf_count": res.total_leaf_count,
+                    "hidden_leaf_count": res.hidden_leaf_count,
+                    "message": res.message,
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(res.message)
+    return 0 if res.valid else 1
+
+
+def cmd_check_figure(args: argparse.Namespace) -> int:
+    """Audit an SVG figure or LaTeX PGFPlots file against a ledger and Tufte Lie Factor."""
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        fig_path = Path(args.figure)
+        if not fig_path.exists():
+            raise FileNotFoundError(f"Figure file not found: {fig_path}")
+        if fig_path.suffix.lower() == ".svg":
+            report = audit_svg_file(
+                fig_path,
+                ledger,
+                d_min=args.d_min,
+                lie_factor_tol=args.lie_factor_tol,
+            )
+        else:
+            source = fig_path.read_text(encoding="utf-8", errors="replace")
+            report = audit_pgfplots_in_latex(
+                source,
+                ledger,
+                source_path=str(fig_path),
+                d_min=args.d_min,
+            )
+    except (FileNotFoundError, LedgerIntegrityError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        status = "PASS (Figure-Verified)" if report.passed else "BLOCKED (Figure Integrity Fault)"
+        print(f"NumberBank Figure Gate: {status}")
+        print(f"  Figure:              {report.source_path}")
+        print(f"  Plotted values:      {report.plotted_values_checked}")
+        print(f"  Bar pairs checked:   {report.bar_pairs_checked}")
+        print(f"  Max Lie-Factor dev:  {report.max_lie_factor_deviation:.4f}")
+        print(f"  Faults:              {len(report.faults)}")
+        for ff in report.faults:
+            print(f"  [FIGURE] {ff.source_path}:{ff.line} ({ff.fault_type}) — {ff.message}")
+    return 0 if report.passed else 1
+
+
+def cmd_check_pdf(args: argparse.Namespace) -> int:
+    """Audit a compiled binary PDF directly against a ledger using pure-Python extraction."""
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        exp_keys = (
+            [k.strip() for k in args.expected_keys.split(",") if k.strip()]
+            if args.expected_keys
+            else None
+        )
+        report = audit_pdf_against_ledger(
+            args.pdf,
+            ledger,
+            expected_keys=exp_keys,
+            d_min=args.d_min,
+            strict_untraced=not args.no_strict_untraced,
+        )
+    except (FileNotFoundError, LedgerIntegrityError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        status = "PASS (PDF-Verified)" if report.passed else "BLOCKED (PDF Integrity Fault)"
+        print(f"NumberBank PDF Audit: {status}")
+        print(f"  PDF file:              {report.pdf_path}")
+        print(f"  Extracted characters:  {report.extracted_chars}")
+        print(f"  Numerals found:        {report.numerals_found} ({report.matched_count} matched)")
+        print(f"  Untraced numerals:     {len(report.untraced_numerals)}")
+        print(f"  Expected keys OK:      {len(report.expected_keys_verified)}")
+        print(f"  Expected keys missing: {len(report.expected_keys_missing)}")
+        for mk in report.expected_keys_missing:
+            print(f"  [MISSING_KEY] {mk}")
+        for raw in report.untraced_numerals[:20]:
+            print(f"  [UNTRACED_PDF] literal={raw!r}")
+    return 0 if report.passed else 1
+
+
+def cmd_fix(args: argparse.Namespace) -> int:
+    """Deterministically auto-repair drifted numerals and Pass-1 bound spans."""
+    try:
+        ledger = Ledger.load(args.ledger, verify=not args.no_verify_ledger)
+        src_path = Path(args.manuscript)
+        source = src_path.read_text(encoding="utf-8")
+        manifest = SourceMapManifest.load(args.sourcemap) if args.sourcemap else None
+    except (FileNotFoundError, LedgerIntegrityError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    res = autofix_manuscript(
+        source,
+        ledger,
+        manuscript_path=str(src_path),
+        manifest=manifest,
+        d_min=args.d_min,
+        to_macro=args.to_macro,
+    )
+
+    out_target: Optional[Path] = None
+    if args.output:
+        out_target = Path(args.output)
+    elif args.apply and res.patches:
+        out_target = src_path
+
+    if out_target is not None:
+        out_target.parent.mkdir(parents=True, exist_ok=True)
+        out_target.write_text(res.fixed_source, encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2))
+    else:
+        print(res.format_summary())
+        if out_target is not None:
+            print(f"Wrote auto-repaired manuscript -> {out_target}")
+        if args.diff and res.unified_diff:
+            print("\n" + res.unified_diff)
+    return 0 if res.fully_resolved else 1
+
+
+def cmd_compare_v3(args: argparse.Namespace) -> int:
+    """Run the 8-system v3.0 head-to-head benchmark (30 fault classes x 12 benign controls)."""
+    from numberbank.benchmark_v3 import V3_BASELINE_META, run_v3_head_to_head_suite
+    from numberbank.plots import render_baseline_comparison_svg, render_fault_heatmap_svg
+
+    try:
+        report = run_v3_head_to_head_suite(args.corpus, d_min=args.d_min)
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
+    if args.svg_out:
+        out_dir = Path(args.svg_out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        bar_rows = [
+            {
+                "label": report.scores[bid].label,
+                "detection_rate": report.scores[bid].detection_rate,
+                "detection_ci": (
+                    report.scores[bid].detection_ci.lower,
+                    report.scores[bid].detection_ci.upper,
+                ),
+                "specificity": report.scores[bid].specificity,
+                "specificity_ci": (
+                    report.scores[bid].specificity_ci.lower,
+                    report.scores[bid].specificity_ci.upper,
+                ),
+            }
+            for bid, _ in V3_BASELINE_META
+        ]
+        render_baseline_comparison_svg(
+            bar_rows,
+            title="NumberBank v3.0 vs. 7 Verification Paradigms (30 Faults x 12 Benign)",
+            output_path=out_dir / "v3_baseline_comparison.svg",
+        )
+        fnames, blabels, matrix = report.heatmap_matrix()
+        render_fault_heatmap_svg(
+            fnames,
+            blabels,
+            matrix,
+            title="Per-Fault Detection Rate Across 30 Adversarial Classes (v3.0)",
+            output_path=out_dir / "v3_fault_heatmap.svg",
+        )
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "n_papers": report.n_papers,
+                    "total_numerals_gated": report.total_numerals_gated,
+                    "n_fault_classes": report.n_fault_classes,
+                    "n_benign_classes": report.n_benign_classes,
+                    "scores": {bid: report.scores[bid].to_dict() for bid, _ in V3_BASELINE_META},
+                    "category_breakdown": report.category_breakdown,
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(report.format_report())
+        if args.svg_out:
+            print(f"Saved v3.0 publication SVG figures -> {args.svg_out}")
+    return 0
+
+
 def cmd_version(_args: argparse.Namespace) -> int:
     from numberbank import __version__
 
@@ -862,7 +1173,7 @@ def cmd_version(_args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="numberbank",
-        description="NumberBank v2.0: Cryptographic Integrity Gate for LaTeX, siunitx, Quarto, Jupyter, and Typst Papers.",
+        description="NumberBank v3.0: Cryptographic, Semantic & Visual Integrity Gate for Scientific Papers.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -894,14 +1205,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_der.add_argument("--no-verify-ledger", action="store_true")
     p_der.set_defaults(func=cmd_derive)
 
-    p_imp = sub.add_parser("import", help="Import metrics from CSV/TSV/JSON/JSONL/HuggingFace logs.")
-    p_imp.add_argument("source", help="Input .csv, .tsv, .json, or .jsonl metrics file.")
+    p_imp = sub.add_parser("import", help="Import metrics from CSV/TSV/JSON/JSONL/W&B/MLflow/PyTorch Lightning.")
+    p_imp.add_argument("source", help="Input .csv, .tsv, .json, .jsonl file, wandb-summary.json, or MLflow run dir.")
     p_imp.add_argument("--ledger", required=True, help="Target ledger.json or ledger.db.")
     p_imp.add_argument("--provenance", required=True, help="REAL_DATA, SYNTH_GT, or SIMULATED.")
     p_imp.add_argument("--prefix", default="", help="Optional namespace prefix (e.g. eval or models).")
     p_imp.add_argument("--row-col", default=None, help="Identifier column name for wide CSV tables.")
     p_imp.add_argument("--pct-keys", default="", help="Comma-separated column/key names to tag as pct.")
     p_imp.add_argument("--aggregate-seeds", action="store_true", help="Aggregate repeated rows into mean +/- 95% CI.")
+    p_imp.add_argument("--wandb", action="store_true", help="Import a Weights & Biases wandb-summary.json file.")
+    p_imp.add_argument("--mlflow", action="store_true", help="Import an MLflow local run directory (metrics/ + params/).")
+    p_imp.add_argument("--lightning", action="store_true", help="Import a PyTorch Lightning CSVLogger metrics.csv file.")
     p_imp.add_argument("--sqlite", default=None, help="Optional companion SQLite path.")
     p_imp.add_argument("--overwrite", action="store_true")
     p_imp.set_defaults(func=cmd_import)
@@ -924,9 +1238,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ovl.add_argument("--no-verify-ledger", action="store_true")
     p_ovl.set_defaults(func=cmd_export_macros)
 
-    p_chk = sub.add_parser("check", help="Pass 2: verify every empirical numeral, structural, and security invariant.")
+    p_chk = sub.add_parser("check", help="Pass 2: verify numerals, structural, security, semantic claims, and figures.")
     p_chk.add_argument("manuscript", nargs="?", default=None, help="Root manuscript (.tex, .md, .qmd, .ipynb, .typ); optional if set in numberbank.toml.")
     p_chk.add_argument("--ledger", default=None, help="Path to ledger.json or ledger.db.")
+    p_chk.add_argument("--merkle-receipt", default=None, help="Optional RFC-6962 selective-disclosure merkle_receipt.json.")
+    p_chk.add_argument("--merkle-root", default=None, help="Optional expected hex Merkle root for --merkle-receipt.")
     p_chk.add_argument("--config", default=None, help="Explicit path to numberbank.toml.")
     p_chk.add_argument("--no-config", action="store_true", help="Ignore auto-discovered numberbank.toml.")
     p_chk.add_argument("--sourcemap", default=None)
@@ -936,6 +1252,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk.add_argument("--no-recursive", action="store_true", help="Check only the single root file.")
     p_chk.add_argument("--no-structural", action="store_true")
     p_chk.add_argument("--no-security", action="store_true", help="Disable Boundary II security evasion checks.")
+    p_chk.add_argument("--no-claims", action="store_true", help="Disable deterministic semantic claim verification.")
+    p_chk.add_argument("--no-figures", action="store_true", help="Disable PGFPlots figure coordinate & axis checks.")
     p_chk.add_argument("--structural-only", action="store_true")
     p_chk.add_argument("--no-verify-ledger", action="store_true")
     p_chk.add_argument("--format", default="text", choices=["text", "json", "github", "sarif", "junit"])
@@ -944,6 +1262,52 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk.add_argument("--junit-out", default=None, help="Optional output path for JUnit XML report.")
     p_chk.add_argument("--markdown-out", default=None)
     p_chk.set_defaults(func=cmd_check)
+
+    p_fix = sub.add_parser("fix", help="Deterministically auto-repair drifted numerals and bound spans.")
+    p_fix.add_argument("manuscript", help="Manuscript file (.tex) to auto-repair.")
+    p_fix.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
+    p_fix.add_argument("--sourcemap", default=None, help="Optional Pass 1 source_map.json.")
+    p_fix.add_argument("--d-min", type=int, default=1)
+    p_fix.add_argument("--to-macro", action="store_true", help="Replace drifted literals with \\nb{key} macros.")
+    p_fix.add_argument("--apply", action="store_true", help="Write repairs in-place to the manuscript file.")
+    p_fix.add_argument("-o", "--output", default=None, help="Write repaired manuscript to a new file.")
+    p_fix.add_argument("--diff", action="store_true", help="Print unified diff.")
+    p_fix.add_argument("--json", action="store_true")
+    p_fix.add_argument("--no-verify-ledger", action="store_true")
+    p_fix.set_defaults(func=cmd_fix)
+
+    p_fig = sub.add_parser("check-figure", help="Audit an SVG or LaTeX PGFPlots figure against ledger & Tufte Lie Factor.")
+    p_fig.add_argument("figure", help="Path to .svg or .tex figure file.")
+    p_fig.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
+    p_fig.add_argument("--lie-factor-tol", type=float, default=0.06, help="Max |LF - 1| deviation (default: 0.06).")
+    p_fig.add_argument("--d-min", type=int, default=1)
+    p_fig.add_argument("--json", action="store_true")
+    p_fig.add_argument("--no-verify-ledger", action="store_true")
+    p_fig.set_defaults(func=cmd_check_figure)
+
+    p_pdf = sub.add_parser("check-pdf", help="Audit a compiled binary PDF directly against a ledger (pure Python).")
+    p_pdf.add_argument("pdf", help="Path to compiled .pdf file.")
+    p_pdf.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
+    p_pdf.add_argument("--expected-keys", default="", help="Optional comma-separated ledger keys that must appear in the PDF.")
+    p_pdf.add_argument("--d-min", type=int, default=1)
+    p_pdf.add_argument("--no-strict-untraced", action="store_true", help="Only require expected keys instead of gating every PDF numeral.")
+    p_pdf.add_argument("--json", action="store_true")
+    p_pdf.add_argument("--no-verify-ledger", action="store_true")
+    p_pdf.set_defaults(func=cmd_check_pdf)
+
+    p_mp = sub.add_parser("merkle-prove", help="Emit an RFC-6962 selective-disclosure Merkle provenance receipt.")
+    p_mp.add_argument("--ledger", required=True, help="Path to ledger.json or ledger.db.")
+    p_mp.add_argument("--keys", default="", help="Comma-separated subset of ledger keys to disclose (default: all).")
+    p_mp.add_argument("-o", "--output", default=None, help="Output merkle_receipt.json path.")
+    p_mp.add_argument("--json", action="store_true")
+    p_mp.add_argument("--no-verify-ledger", action="store_true")
+    p_mp.set_defaults(func=cmd_merkle_prove)
+
+    p_vp = sub.add_parser("verify-proof", help="Verify an RFC-6962 selective-disclosure Merkle receipt offline.")
+    p_vp.add_argument("receipt", help="Path to merkle_receipt.json.")
+    p_vp.add_argument("--root", default=None, help="Optional expected hex Merkle root to enforce.")
+    p_vp.add_argument("--json", action="store_true")
+    p_vp.set_defaults(func=cmd_verify_proof)
 
     p_watch = sub.add_parser("watch", help="Live-watch a LaTeX project & ledger, re-gating on every save.")
     p_watch.add_argument("manuscript", help="Root LaTeX file (.tex).")
@@ -1039,12 +1403,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--json", action="store_true")
     p_bench.set_defaults(func=cmd_benchmark)
 
-    p_cmp = sub.add_parser("compare-baselines", help="Run 6-system head-to-head benchmark (21 faults x 10 benign controls).")
+    p_cmp = sub.add_parser("compare-baselines", help="Run 6-system v2 head-to-head benchmark (21 faults x 10 benign controls).")
     p_cmp.add_argument("corpus", help="Corpus directory (e.g. examples/extended_corpus).")
     p_cmp.add_argument("--d-min", type=int, default=1)
     p_cmp.add_argument("--svg-out", default=None, help="Optional directory for publication SVG figures.")
     p_cmp.add_argument("--json", action="store_true")
     p_cmp.set_defaults(func=cmd_compare_baselines)
+
+    p_cmp3 = sub.add_parser("compare-v3", help="Run 8-system v3.0 head-to-head benchmark (30 faults x 12 benign controls).")
+    p_cmp3.add_argument("corpus", help="Corpus directory (e.g. examples/v3_corpus).")
+    p_cmp3.add_argument("--d-min", type=int, default=1)
+    p_cmp3.add_argument("--svg-out", default=None, help="Optional directory for publication SVG figures.")
+    p_cmp3.add_argument("--json", action="store_true")
+    p_cmp3.set_defaults(func=cmd_compare_v3)
 
     p_plt = sub.add_parser("plot", help="Render zero-dependency publication SVG figures from experiment results JSON.")
     p_plt.add_argument("results_json", help="Input experiment_results.json.")

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "created_at_utc": "2026-12-29T04:41:52+00:00",
+  "command": "PYTHONPATH=src python3 scripts/run_v3_experiments.py",
+  "ledger": {
+    "path": "paper_v3/experiment_ledger.json",
+    "resolved_path": "/home/antigravity/numberbank/paper_v3/experiment_ledger.json",
+    "name": "numberbank_v3_master_experiments",
+    "entry_count": 276,
+    "ledger_sha256": "d12d97ff94d426ff2aeb08dfbcc58fdc7e4e3cdeee74fb041b052af9dcd1a405",
+    "file_sha256": "3f8e6bb8d0ae49dc60003782fd7909a132533ed1d56ab77c6d45d92cda7703d4",
+    "provenance_counts": {
+      "REAL_DATA": 49,
+      "SYNTH_GT": 226,
+      "SIMULATED": 1
+    }
+  },
+  "scripts": [
+    {
+      "path": "scripts/run_v3_experiments.py",
+      "resolved_path": "/home/antigravity/numberbank/scripts/run_v3_experiments.py",
+      "size_bytes": 50618,
+      "sha256": "fa363228db1c896043a5f6819e750288b88db8260afb9a94dbe44558667ca4b3"
+    }
+  ],
+  "datasets": [],
+  "git": {
+    "in_git_repo": true,
+    "commit_sha": "096685f64b21797f8423b6d92977818103994e50",
+    "branch": "main",
+    "working_tree_clean": false
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "libraries": {},
+    "wall_clock_sec": 0.0,
+    "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+    "llm_env_isolated": true
+  },
+  "attestation_sha256": "d20c8cc6ee903684aded301e429e5ea2930e35b487e81f2db5480f2f00a9f21f"
+}

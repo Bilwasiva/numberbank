@@ -2,6 +2,19 @@
 
 All notable changes to **NumberBank** are documented here.
 
+## [3.0.0] — 2026-12-29
+
+### Breakthrough Architecture, New Verification Boundaries & Benchmark Milestones
+- **RFC-6962 Binary Merkle Provenance & Selective-Disclosure Receipts (`merkle.py`, `numberbank merkle-prove`, `numberbank verify-proof`, `check --merkle-receipt`):** Adds domain-separated SHA-256 Merkle trees (`0x00` leaf / `0x01` internal) directly onto `Ledger`, enabling reviewers to verify disclosed paper keys offline (0.60 ms at depth 13 / 5,000 keys) while keeping unreleased or proprietary experiment keys hidden — rejecting 4/4 cryptographic forgery classes.
+- **Vector Figure & Tufte Lie-Factor Visual Distortion Gate (`figure_gate.py`, `numberbank check-figure`, integrated in `check` & Action `figures-glob`):** Audits LaTeX `PGFPlots` (`\addplot coordinates` / `table` + truncated `ybar`/`xbar` `ymin > 0` detection) and SVG vector figures (bar label ledger verification, embedded `Ledger SHA-256:` hash checking, and pairwise Tufte Lie-Factor geometry checking $\text{LF}(i,j) = (g_i/g_j)/(v_i/v_j)$ catching visual distortion even when text labels remain truthful).
+- **Deterministic Semantic Claim Verifier (`claims.py`, integrated in `NumberBankGate`):** Zero-LLM, zero-false-alarm detector for (1) directional inversions, (2) false statistical significance claims ($p \ge 0.05$ called significant or $p < 0.001$ denied), (3) inline delta/speedup arithmetic contradictions, and (4) cross-section metric contradictions. **Real self-discovery:** immediately caught 3 genuine pre-existing directional latency contradictions inside our own frozen `v2.0` benchmark corpus (`examples/extended_corpus/`).
+- **Zero-Dependency Pure-Python Compiled PDF Auditor (`pdf_audit.py`, `numberbank check-pdf`):** Extracts text directly from FlateDecode streams (`BT...ET`, `TJ` kerning arrays, `Tj`) using only stdlib `zlib` — decoded 85/86 streams (59,621 chars) from real published `arXiv:2612.08443v1.pdf` and verified 7/7 headline Paper 1 metrics directly from binary PDF.
+- **Deterministic Quick-Fix Auto-Remediator (`autofix.py`, `numberbank fix`):** Deterministically repairs Pass-1 bound-span mismatches, 1-ULP rounding drift, digit transpositions, and sign flips (60/60 = 100% re-verified PASS, with unified diff, `--apply`, and `--to-macro`), while safely refusing to guess fixes for 15/15 unbacked fabrications.
+- **ML Ecosystem Hooks (`integrations.py`, `LedgerSession`, `import --wandb/--mlflow/--lightning`):** Drop-in Python context manager with automatic runtime tracking, Overleaf macro export, Boundary I attestation, and Merkle receipt generation, plus zero-dependency importers for Weights & Biases, MLflow, and PyTorch Lightning CSVLogger.
+- **8-System × 30-Fault × 12-Benign Head-to-Head Evaluation (`benchmark_v3.py`, `numberbank compare-v3`, `examples/v3_corpus/`):** Across 5,040 evaluations (15 papers, 1,125 gated numerals), **NumberBank v3.0** achieves **450/450 (100.0%) fault recall, 0/180 (0.0%) benign FAR, and 100.0% F1-Integrity**, outperforming `NumberBank v2.0` (`82.4%`, McNemar $\chi^2 = 135.0$), `Pass-2 AST Only` (`69.6%`), `Fuzzy Tolerance ±2%` (`56.2%`), `Structural LaTeX` & `Literate Forward-Only` (`33.3%`), and `statcheck + GRIM` & `Naive Regex` (`0.0%`).
+- **Self-Gated Flagship v3.0 Manuscript (`paper_v3/`):** Compiled from 276-key `paper_v3/experiment_ledger.json` (attested + Merkle receipt + self-audited `v3_baseline_comparison.svg` at `max |LF - 1| = 0.0006`) and self-gated to **219/219 verified numerals, 0 untraced, 0 structural, 0 security, 0 claim, 0 figure faults**.
+- **6-Tab Live Interactive Web Workbench (`docs/index.html`):** Adds **Tab 6 ("v3.0 Claims, Lie-Factor & Merkle Lab")** with the 8-system leaderboard, interactive live SVG Tufte Lie-Factor distortion slider, live semantic claim contradiction tester, and interactive RFC-6962 Merkle receipt inspector.
+
 ## [2.0.0] — 2026-12-28
 
 ### Major Additions & Research Milestones

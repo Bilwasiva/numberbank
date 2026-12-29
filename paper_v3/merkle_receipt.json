@@ -1,0 +1,726 @@
+{
+  "schema_version": "3.0",
+  "protocol": "numberbank-merkle-rfc6962-sha256",
+  "ledger_name": "numberbank_v3_master_experiments",
+  "merkle_root": "0a141d432c6b2f08e8ac64d7f43d0125b51fa842dcf0efd89f0d85b898ffab15",
+  "total_leaf_count": 276,
+  "disclosed_count": 12,
+  "hidden_leaf_count": 264,
+  "created_at_utc": "2026-12-29T04:41:52+00:00",
+  "proofs": [
+    {
+      "entry": {
+        "key": "exp2/ablation_pass2_only/f1_integrity",
+        "value": 0.695652,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.141128,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "Pass-2 AST Only F1-Integrity"
+        },
+        "entry_hash": "c55c341bf23b9ef20a601a83299063d6e6e5417bbffa10f088b105d6f63c3f57"
+      },
+      "leaf_index": 19,
+      "leaf_hash": "89cf6cf40377379acc180e34fe2634aebe59d2ae196000e3be0e6390937e5b4c",
+      "path": [
+        {
+          "sibling_hash": "2b4de5e7e550e5c2a4c690a64c3d3d8c93d40b021d52ff7b6235897cc8ed11fc",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "1a6c52e4a87ec46c25769043126a64b0b5c3025bdf6963b9698f95100672f538",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "7bec1fe77db93112f99c8a2fe2e1c4c717d870140aad04548e0f6c8be0c66aba",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "c4d3f31782b0a568d2fc5e054c0f8dfcfa29dd491d35407f1a728fe7bee4f7b4",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "97b9370938b460ee393b889122878243fa78378cf79b8a6830c94cd4f909630d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "b91e734dc8fed415c44608ac826d74d7dabc2ffb65b77644e5dfafa5e6e2f553",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "a1f1ccaeb88f288de23a0b761ac56fb7a551ed399ca46c8b05a34f5748038839",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "12416614d4b7a154ead1b0915e7a336d7b0d352f4b177f62f6819dfe1c809038",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/f1_gain_over_v2",
+        "value": 0.176471,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.203641,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "F1-Integrity gain of NumberBank v3.0 over NumberBank v2.0",
+          "derived_formula": "`exp2/numberbank_v3/f1_integrity` - `exp2/numberbank_v2/f1_integrity`",
+          "depends_on": [
+            "exp2/numberbank_v2/f1_integrity",
+            "exp2/numberbank_v3/f1_integrity"
+          ]
+        },
+        "entry_hash": "2d52195654122459970b54bafd7828382c9afad855049c09cbba09ec79a094ba"
+      },
+      "leaf_index": 30,
+      "leaf_hash": "c466248b70b606e61e53473c553b1fe4bd2a4a9082ba264fa7414f50ebf39475",
+      "path": [
+        {
+          "sibling_hash": "a088f5da1abbe512096acbd31752480815e00f62188b3adeb2a4700c2c738ac7",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "bd0ec9f46803154ce67f28ad18ef06fb2eda65ac83319ffb3dc9cfde79c65400",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "0e3cb76448e1148eb80a35928e818539bfb1065d7c67b9d048dcecda9b887ed2",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "30f11f84217c5249bdaa45639c26109aa01c497ba62090b444395bbafc0ec615",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "97b9370938b460ee393b889122878243fa78378cf79b8a6830c94cd4f909630d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "b91e734dc8fed415c44608ac826d74d7dabc2ffb65b77644e5dfafa5e6e2f553",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "a1f1ccaeb88f288de23a0b761ac56fb7a551ed399ca46c8b05a34f5748038839",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "12416614d4b7a154ead1b0915e7a336d7b0d352f4b177f62f6819dfe1c809038",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/fuzzy_tolerance_gate/f1_integrity",
+        "value": 0.5623,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.112377,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "Fuzzy Tolerance (\u00b12%) F1-Integrity"
+        },
+        "entry_hash": "a2628eaf1a2ddc6616335f6ddee65e3355324c8064dcd0f3b5e9c98046992a06"
+      },
+      "leaf_index": 44,
+      "leaf_hash": "e14510866d6638d5004eb8c1f159cbace68a30d6322c5a8ef17550c3c572dde5",
+      "path": [
+        {
+          "sibling_hash": "788c0c97cf47e736c065333779b08d9a992cb88a63eafad92ac070bd7d9067f8",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "f6b6ccbc77b83a026b92beb6933d5f027a904f1a4baecd3dc634b96ca90b6bcc",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "5061ab1bade0a65283704071e6a38d7096478e472c2be9c6f99713e615cfbea4",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a786f615d5466531d21308dddd4a1cd2eb85c632894527eb288c372a90f3f71f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "233011d456b5aa26aed92189edec5594112693ae6d4f60af09043710a2e3e42a",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "25045aeebc33e44ffa6eb1fe0f5eda1a590bcef063d925eab48f3ab00a241714",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a1f1ccaeb88f288de23a0b761ac56fb7a551ed399ca46c8b05a34f5748038839",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "12416614d4b7a154ead1b0915e7a336d7b0d352f4b177f62f6819dfe1c809038",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v2/f1_integrity",
+        "value": 0.823529,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.164847,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "NumberBank v2.0 F1-Integrity"
+        },
+        "entry_hash": "5a2e3e9a44d7c64fbdc6416c627b92d7c6d42a823a477da0e3654e4b84f27155"
+      },
+      "leaf_index": 117,
+      "leaf_hash": "6729946af4a3c7ee64961a51d976d3c5bd85b46bcca0c41903bf04f4f36bd54d",
+      "path": [
+        {
+          "sibling_hash": "8479d3cc384fce2560fb609aff8b682155a7b58907bb0b875aa3cedd42c49e88",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d19a3fb61af4d01aaf489bc493b554182cae0b49fd609017dc794d8c88f03a36",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4940b1e62ef48cebdbadbac1e044622bf38188af19d8f8f1c1dd8f6259310074",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "e76f2c0934e939a858511d8760be379095d82aafadd9db723f753e327e9994f4",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "a63a5cd5ccf61309140b25b2fdaf6b0d337d9c65978b985ecf8df2469ec9d061",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "77486d760d3e973f718c6baebc783940d347f22456306841b1b2c1eb78c7e0a0",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "935bf95b35f3d14de8e7b1c65b3d354d5a906821ffce64d30f2ba069c34afcf4",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "12416614d4b7a154ead1b0915e7a336d7b0d352f4b177f62f6819dfe1c809038",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v3/f1_integrity",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.190221,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "NumberBank v3.0 (Ours) F1-Integrity"
+        },
+        "entry_hash": "cd38bf232f591577917c9970adae5d27e0cdfc9be8021c612233cc3fd5d0b3f9"
+      },
+      "leaf_index": 140,
+      "leaf_hash": "27d65d455acefcaa0aae35c525e68eeeaaa9b70fda5fa823feb1386e135611b6",
+      "path": [
+        {
+          "sibling_hash": "a531edee6bfe8ebf19bf4b3e00084de80c60d9ac921e13c3df54a06b08a23671",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "4371204257e0c36a0fe8a592b1da4f7d71857e593fe9647497b01f25533126a3",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "12fa80dfc556aeac34766c1896812dea8261a9aa601c9be456e6a5edfccff687",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "bba9970414e000fef8d09d138e4a9095ee24a5f314bd7c2dc679b5f9db129e14",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "687e962c45463792f1a09fcf81032e5402651d1a37548a141a3593d9e46dd7d8",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "7877dc920ee5418703f9c95d2a21e3e61d6ad43bf33100dc50604ccd43d76fbf",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d9dfb59bd03c9eaf7cfac7e46dcffb81117eb997d9afc5121ae7b244a13e7051",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v3/recall",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.182001,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "NumberBank v3.0 (Ours) overall detection recall"
+        },
+        "entry_hash": "d7186c9f72566b84696e51d4af01fdd9d4fe5cee35e6ed15a7a60da1937810b8"
+      },
+      "leaf_index": 142,
+      "leaf_hash": "3699caa39848de7efffbe7f2b91878fd2fbab9962736ccb806d7aff46a934eba",
+      "path": [
+        {
+          "sibling_hash": "fb9aad7a79647f825ef273f0f0df4054d0b2964ca3a71733dc652a4ee3fa48f8",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d6ec0d4dc0234ad0c1c137968809ea64a5e9b7381af852452f80231c401c5905",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "12fa80dfc556aeac34766c1896812dea8261a9aa601c9be456e6a5edfccff687",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "bba9970414e000fef8d09d138e4a9095ee24a5f314bd7c2dc679b5f9db129e14",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "687e962c45463792f1a09fcf81032e5402651d1a37548a141a3593d9e46dd7d8",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "7877dc920ee5418703f9c95d2a21e3e61d6ad43bf33100dc50604ccd43d76fbf",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d9dfb59bd03c9eaf7cfac7e46dcffb81117eb997d9afc5121ae7b244a13e7051",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp2/numberbank_v3/specificity",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.188827,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "NumberBank v3.0 (Ours) benign pass rate (specificity)"
+        },
+        "entry_hash": "0a737cc40c2565b4891e66fcead328bf0ac6cda1b8d43bbc3ce300ff48530483"
+      },
+      "leaf_index": 145,
+      "leaf_hash": "fec93a3e16891a0ac3d31c4715cb7f86d4fc690322f802068944c5a2da2c05dc",
+      "path": [
+        {
+          "sibling_hash": "8b68b7ca237bea8bae10e886e25e7eb7b815181686b04b472c7360e1caca9ec1",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "e08e18fb11daf4d26ef7b0ac996f8711eba4c92d6533adb1d8e17b2696055a01",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "e9cdd3a98a77c0ea5419c7ee23aecf6dd8748ecfa3c11cf549ad399c0185eb97",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d417b8b0118dc10199dbdab39bc63a357fa1e3c4c792ebd6efca583cbf81c212",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "84aa5d585e7834833825d9c0b69402ce1b7f5c8e0bea795ea70e978f94dd16ef",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "7877dc920ee5418703f9c95d2a21e3e61d6ad43bf33100dc50604ccd43d76fbf",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d9dfb59bd03c9eaf7cfac7e46dcffb81117eb997d9afc5121ae7b244a13e7051",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp3/scale_5000/merkle_depth",
+        "value": 13,
+        "dtype": "int",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.248287,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "1aa29f65e76074b2e1ba23f279188c80e27add3af89da4f7e1f9a38eeb4aeda2"
+      },
+      "leaf_index": 229,
+      "leaf_hash": "483691e41ed72a0597de05e6822fa4627b2dc380c338cd8aa0a7055b6ba18e90",
+      "path": [
+        {
+          "sibling_hash": "54d94f39e840927a10694e368e63a486501993e8c4dea3cee4c963db0e853b4c",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "333fe917630b9184936a0754ffac443cd82b9ca691f581645850a43714c815c6",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "02c4d5d28f485847265bd632c1980ea5bd38144814fb0f5c95cccfc5ec40445d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "65a55a6313e86e46229b1d2ba6278380018b461b2c5aa30086d1716bca351947",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "940f2b4caa549e649792a221287d287ed29e49b9f83c22a1a66972dd8452162d",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d20f978f3d02ae1c6f138ad3cd79b13b0366c8da90615165730f9f2632155576",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a3d2b9bbb4c43c108eead99036c378e4b9aa89558815691551954a3701ebea62",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp3/scale_5000/speedup",
+        "value": 7225.57,
+        "dtype": "float",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.247191,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "833a702b5769a03514d86d1a05b31e47dde4280ffa267c43c357a3b416cde55d"
+      },
+      "leaf_index": 231,
+      "leaf_hash": "1cc4ea05502d0b2920618e8a554f842f91b28a4cd2c40587bc45530dc558be71",
+      "path": [
+        {
+          "sibling_hash": "e35484758767b74932cb8c8319ec70b910a916e17104e3098b2a8cfd8285b5ff",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "8f600fac6c3a10234dce65b501e6541b2e820babf6da02e54141d821550622ba",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "02c4d5d28f485847265bd632c1980ea5bd38144814fb0f5c95cccfc5ec40445d",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "65a55a6313e86e46229b1d2ba6278380018b461b2c5aa30086d1716bca351947",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "940f2b4caa549e649792a221287d287ed29e49b9f83c22a1a66972dd8452162d",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d20f978f3d02ae1c6f138ad3cd79b13b0366c8da90615165730f9f2632155576",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a3d2b9bbb4c43c108eead99036c378e4b9aa89558815691551954a3701ebea62",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp4/repair_rate",
+        "value": 1.0,
+        "dtype": "pct",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.260333,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true,
+          "description": "Exact auto-fix repair rate",
+          "derived_formula": "`exp4/repair_reverified_pass` / `exp4/repair_trials`",
+          "depends_on": [
+            "exp4/repair_reverified_pass",
+            "exp4/repair_trials"
+          ]
+        },
+        "entry_hash": "5e7fe0856ae480cede35a19e49d4caddc21221286d464c5bbf33c1ccfee92e13"
+      },
+      "leaf_index": 243,
+      "leaf_hash": "b5c2f6a09aebe44d1b1fd7863d39b85b83b613a8277928600c1e1d4f2253941b",
+      "path": [
+        {
+          "sibling_hash": "18ddeb9064cf96542a95b1ea3ee59e7cc925c66879b1d101ae723a18839da4d4",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "cf026ee87b882319d2ed2f06a13e5855bca26e561956b261095cb507520d810f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "eb80d694de1b3322c5dfeae75cff3095bd3d26be5eacc481070cd8925b4f5a3b",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "d07f76f04b917c0d81667e3fe664c272bfa9679b34d23e970822881557141b14",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "aba8b9fd25e2ceef63c8d73af21bb1424d05d9b8a85ba0f6d4d16c05b4935f40",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d20f978f3d02ae1c6f138ad3cd79b13b0366c8da90615165730f9f2632155576",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a3d2b9bbb4c43c108eead99036c378e4b9aa89558815691551954a3701ebea62",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp5/merkle/forgeries_caught",
+        "value": 4,
+        "dtype": "int",
+        "provenance": "SYNTH_GT",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.276764,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "b0a923aeb3142d5ecffaee125451213ff51acaf2bab92131c66436fc54794115"
+      },
+      "leaf_index": 247,
+      "leaf_hash": "02e2fca9ec9f600ddbff8fef0fcf4b9fa44760cde8553e7c279ac3e840f64fd7",
+      "path": [
+        {
+          "sibling_hash": "f6c47fdc3e55b859d6a02c538b26ec35f1d89f53e57788b69f11ba6600989dfb",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "e1e5565a5aaf29d137c40ee68d17b13696539bbf4599358ac55f7796eb4e5ed7",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d6d1adede7d09f27e9c90c30db50f0490e14fc115f8d225d1ec3f979c57ad54e",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d07f76f04b917c0d81667e3fe664c272bfa9679b34d23e970822881557141b14",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "aba8b9fd25e2ceef63c8d73af21bb1424d05d9b8a85ba0f6d4d16c05b4935f40",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d20f978f3d02ae1c6f138ad3cd79b13b0366c8da90615165730f9f2632155576",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a3d2b9bbb4c43c108eead99036c378e4b9aa89558815691551954a3701ebea62",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    },
+    {
+      "entry": {
+        "key": "exp5/real_pdf/keys_verified",
+        "value": 7,
+        "dtype": "int",
+        "provenance": "REAL_DATA",
+        "ci_half_width": null,
+        "metadata": {
+          "python": "3.12.16",
+          "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+          "libraries": {},
+          "wall_clock_sec": 0.27222,
+          "recorded_at_utc": "2026-12-29T04:41:52+00:00",
+          "llm_env_isolated": true
+        },
+        "entry_hash": "a22770df9050ab981202b1a95e009274d2735eeb4c405bf43e280873ded264d9"
+      },
+      "leaf_index": 254,
+      "leaf_hash": "965fa7415f37caba295a1ff3a16e9b8b4b91cee09aecb2f97a8e3ff8fe864898",
+      "path": [
+        {
+          "sibling_hash": "3185ee33a404b6c0ce1168f358205af1100739b5b27510bea0e91ff44053cdad",
+          "position": "right"
+        },
+        {
+          "sibling_hash": "b8259de6c23ee3d67cbdaf7c5af2b447c86bfe16a68014748cc47f930b950bdc",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "e5a9f43a274756a795fe47972b746768682b09f2ce2af41aa9bd5f404c1a336f",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "e97e1c222c8cedd6b2a5b2e85a16847beab2d2e09867e36c6f17973d52ed51f5",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "aba8b9fd25e2ceef63c8d73af21bb1424d05d9b8a85ba0f6d4d16c05b4935f40",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "d20f978f3d02ae1c6f138ad3cd79b13b0366c8da90615165730f9f2632155576",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "a3d2b9bbb4c43c108eead99036c378e4b9aa89558815691551954a3701ebea62",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "91cfdd8d2d160835c636275f5b99d8acad3c2e35d077100e4623fa6ccc10b639",
+          "position": "left"
+        },
+        {
+          "sibling_hash": "84fa10e7d74291dfcf7aac6c1648e64b1f88f3f35ac51fd47d51c494a153f32b",
+          "position": "right"
+        }
+      ]
+    }
+  ]
+}

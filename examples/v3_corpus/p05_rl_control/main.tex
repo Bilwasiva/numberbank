@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Offline-to-Online Conservative Policy Optimization}
+\author{Benchmark Corpus Paper 5}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on D4RL-MuJoCo across 26550 total examples
+(18750 train, 3250 validation, and 4550 test)
+averaged over 5 random seeds.
+Our 33.0M-parameter model reaches 0.852 Norm-Return
+(85.19\%) and 0.840 Success, yielding a verified
+uplift of +0.129 over the baseline (0.723)
+and +0.054 over the strong baseline (0.798),
+with a latency speedup factor of 1.52 ($p = 2.75 \times 10^{-16}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 18750
+samples, tune hyperparameters on 3250 samples, and evaluate across 5
+seeds on 4550 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary D4RL-MuJoCo benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Norm-Return from
+\num[round-mode=places,round-precision=3]{0.723} to
+\num[round-mode=places,round-precision=3]{0.852}
+(\qty[round-mode=places,round-precision=2]{85.19}{\percent}) while reducing latency
+from 36.21 ms to 23.76 ms
+(speedup 1.52).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary D4RL-MuJoCo evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Norm-Return (CI) & Success (CI) & Norm-Return (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.723 \pm 0.004$ & $0.702 \pm 0.003$ & 72.27\% & 36.21 \\
+Ablation & $0.767 \pm 0.004$ & $0.750 \pm 0.002$ & 76.66\% & 33.02 \\
+Strong   & $0.798 \pm 0.004$ & $0.783 \pm 0.004$ & 79.84\% & 27.76 \\
+Ours     & $0.852 \pm 0.004$ & $0.840 \pm 0.002$ & 85.19\% & 23.76 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Norm-Return and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.723) and Ablation (0.767).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on D4RL-MuJoCo.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Norm-Return & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.831 & +0.109 \\
+Stratum B & 0.840 & +0.118 \\
+Stratum C & 0.849 & +0.127 \\
+Stratum D & 0.858 & +0.136 \\
+Stratum E & 0.867 & +0.145 \\
+Stratum F & 0.876 & +0.154 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 26550 examples and 5 seeds, our model achieves
+0.852 Norm-Return and 0.840 Success, outperforming Baseline by
++0.129 and Strong by +0.054 with
+$p = 2.75 \times 10^{-16}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

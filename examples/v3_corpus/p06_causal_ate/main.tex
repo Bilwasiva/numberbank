@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Doubly Robust Heterogeneous Treatment Estimation}
+\author{Benchmark Corpus Paper 6}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on IHDP-100 across 28460 total examples
+(20100 train, 3500 validation, and 4860 test)
+averaged over 5 random seeds.
+Our 36.7M-parameter model reaches 0.860 PEHE-Inv
+(86.03\%) and 0.850 Coverage, yielding a verified
+uplift of +0.139 over the baseline (0.722)
+and +0.056 over the strong baseline (0.805),
+with a latency speedup factor of 1.64 ($p = 3.06 \times 10^{-11}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 20100
+samples, tune hyperparameters on 3500 samples, and evaluate across 5
+seeds on 4860 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary IHDP-100 benchmark results with exact confidence
+intervals across 5 seeds. Our method improves PEHE-Inv from
+\num[round-mode=places,round-precision=3]{0.722} to
+\num[round-mode=places,round-precision=3]{0.860}
+(\qty[round-mode=places,round-precision=2]{86.03}{\percent}) while reducing latency
+from 35.84 ms to 21.79 ms
+(speedup 1.64).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary IHDP-100 evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & PEHE-Inv (CI) & Coverage (CI) & PEHE-Inv (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.722 \pm 0.005$ & $0.702 \pm 0.004$ & 72.17\% & 35.84 \\
+Ablation & $0.772 \pm 0.006$ & $0.753 \pm 0.005$ & 77.15\% & 32.68 \\
+Strong   & $0.805 \pm 0.003$ & $0.789 \pm 0.003$ & 80.46\% & 28.16 \\
+Ours     & $0.860 \pm 0.004$ & $0.850 \pm 0.003$ & 86.03\% & 21.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice PEHE-Inv and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.722) and Ablation (0.772).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on IHDP-100.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & PEHE-Inv & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.840 & +0.118 \\
+Stratum B & 0.848 & +0.127 \\
+Stratum C & 0.858 & +0.136 \\
+Stratum D & 0.866 & +0.145 \\
+Stratum E & 0.876 & +0.154 \\
+Stratum F & 0.884 & +0.163 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 28460 examples and 5 seeds, our model achieves
+0.860 PEHE-Inv and 0.850 Coverage, outperforming Baseline by
++0.139 and Strong by +0.056 with
+$p = 3.06 \times 10^{-11}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

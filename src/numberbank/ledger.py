@@ -488,6 +488,23 @@ class Ledger:
 
         return compute_ledger_hash_chain([(k, e.entry_hash) for k, e in self._entries.items()])
 
+    def merkle_root(self) -> str:
+        """Return RFC-6962 domain-separated SHA-256 Merkle root over all entries."""
+        from numberbank.merkle import LedgerMerkleTree
+
+        return LedgerMerkleTree.from_ledger(self).root
+
+    def create_merkle_receipt(
+        self,
+        keys: Optional[Iterable[str]] = None,
+        *,
+        output_path: Optional[Union[str, Path]] = None,
+    ):
+        """Create a selective-disclosure Merkle inclusion proof receipt for `keys`."""
+        from numberbank.merkle import LedgerMerkleTree
+
+        return LedgerMerkleTree.from_ledger(self).create_receipt(keys, output_path=output_path)
+
     def __contains__(self, key: str) -> bool:
         return key in self._entries
 

@@ -202,6 +202,8 @@ class RepoPaperAudit:
     structural_fault_count: int
     placeholder_count: int
     status: str  # CLEAN | BLOCKED | UNWIRED_CLEAN_SYNTAX | UNWIRED_HYGIENE_ISSUES
+    claim_fault_count: int = 0
+    figure_fault_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -247,6 +249,8 @@ class RepoAuditReport:
                     "numerals_found": p.numerals_found,
                     "untraced_count": p.untraced_count,
                     "structural_fault_count": p.structural_fault_count,
+                    "claim_fault_count": p.claim_fault_count,
+                    "figure_fault_count": p.figure_fault_count,
                     "placeholder_count": p.placeholder_count,
                     "status": p.status,
                 }
@@ -256,23 +260,24 @@ class RepoAuditReport:
 
     def format_report(self) -> str:
         lines = [
-            "==============================================================================",
+            "=======================================================================================",
             "  NumberBank Stage I + II Workspace Repository Audit",
-            "==============================================================================",
+            "=======================================================================================",
             f"  Workspace root:        {self.root_dir}",
             f"  Papers discovered:     {self.n_repo} ({self.n_wired} wired to NumberBank, {self.n_repo - self.n_wired} unwired)",
             f"  Wired equilibrium:     {self.n_wired_clean} clean, {self.n_wired_blocked} blocked",
             f"  Total numerals found:  {self.total_numerals}",
             "",
-            f"  {'Paper':<18} {'Wired':<6} {'Numerals':>8} {'Untraced':>9} {'Struct':>7} {'TODOs':>6}  Status",
+            f"  {'Paper':<18} {'Wired':<6} {'Numerals':>8} {'Untraced':>8} {'Struct':>6} {'Claims':>6} {'Figs':>5} {'TODOs':>5}  Status",
         ]
         for p in self.papers:
             u_str = str(p.untraced_count) if p.untraced_count is not None else "--"
             lines.append(
                 f"  {p.paper_id:<18} {('yes' if p.wired else 'no'):<6} {p.numerals_found:>8} "
-                f"{u_str:>9} {p.structural_fault_count:>7} {p.placeholder_count:>6}  {p.status}"
+                f"{u_str:>8} {p.structural_fault_count:>6} {p.claim_fault_count:>6} "
+                f"{p.figure_fault_count:>5} {p.placeholder_count:>5}  {p.status}"
             )
-        lines.append("==============================================================================")
+        lines.append("=======================================================================================")
         return "\n".join(lines)
 
 
@@ -338,6 +343,8 @@ def audit_repository(root_dir: Union[str, Path], *, d_min: int = 1) -> RepoAudit
                     structural_fault_count=rep.structural_fault_count,
                     placeholder_count=placeholders,
                     status="CLEAN" if rep.passed else "BLOCKED",
+                    claim_fault_count=rep.claim_fault_count,
+                    figure_fault_count=rep.figure_fault_count,
                 )
             )
         else:

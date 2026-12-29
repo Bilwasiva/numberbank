@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Oversquashing-Resilient Graph Transformers}
+\author{Benchmark Corpus Paper 4}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on OGB-ArXiv across 24640 total examples
+(17400 train, 3000 validation, and 4240 test)
+averaged over 5 random seeds.
+Our 29.3M-parameter model reaches 0.835 Test-Acc
+(83.52\%) and 0.823 Macro-F1, yielding a verified
+uplift of +0.136 over the baseline (0.699)
+and +0.053 over the strong baseline (0.782),
+with a latency speedup factor of 1.78 ($p = 2.44 \times 10^{-15}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 17400
+samples, tune hyperparameters on 3000 samples, and evaluate across 5
+seeds on 4240 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary OGB-ArXiv benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Test-Acc from
+\num[round-mode=places,round-precision=3]{0.699} to
+\num[round-mode=places,round-precision=3]{0.835}
+(\qty[round-mode=places,round-precision=2]{83.52}{\percent}) while reducing latency
+from 33.43 ms to 18.77 ms
+(speedup 1.78).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary OGB-ArXiv evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Test-Acc (CI) & Macro-F1 (CI) & Test-Acc (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.699 \pm 0.002$ & $0.681 \pm 0.003$ & 69.94\% & 33.43 \\
+Ablation & $0.751 \pm 0.005$ & $0.733 \pm 0.004$ & 75.09\% & 28.19 \\
+Strong   & $0.782 \pm 0.002$ & $0.770 \pm 0.002$ & 78.23\% & 27.06 \\
+Ours     & $0.835 \pm 0.003$ & $0.823 \pm 0.004$ & 83.52\% & 18.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Test-Acc and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.699) and Ablation (0.751).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on OGB-ArXiv.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Test-Acc & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.813 & +0.111 \\
+Stratum B & 0.822 & +0.120 \\
+Stratum C & 0.831 & +0.129 \\
+Stratum D & 0.840 & +0.138 \\
+Stratum E & 0.849 & +0.147 \\
+Stratum F & 0.858 & +0.156 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 24640 examples and 5 seeds, our model achieves
+0.835 Test-Acc and 0.823 Macro-F1, outperforming Baseline by
++0.136 and Strong by +0.053 with
+$p = 2.44 \times 10^{-15}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

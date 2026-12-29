@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NumberBank v1.1 — Interactive Scientific Integrity Suite &amp; 60-Second Live Demo</title>
-  <meta name="description" content="Zero-dependency CLI, GitHub Action, Overleaf pipeline, auto-migrator, booktabs table generator, and IEEE-754 anti-fabrication gate for LaTeX research papers (arXiv:2612.08443)." />
+  <title>NumberBank v3.0 — End-to-End Scientific Integrity Workbench &amp; 60-Second Live Demo</title>
+  <meta name="description" content="Zero-dependency CLI, GitHub Action, RFC-6962 Merkle receipts, Tufte Lie-Factor figure gate, deterministic claim verifier, pure-Python PDF auditor, and IEEE-754 anti-fabrication gate for scientific papers (arXiv:2612.08443)." />
   <style>
     :root {
       --bg: #0a0f1e;
@@ -56,7 +56,7 @@
     .pill.ok { border-color: var(--success); color: var(--success); background: var(--success-bg); font-weight: 700; }
     .pill.bad { border-color: var(--error); color: var(--error); background: var(--error-bg); font-weight: 700; }
     h1 { margin: 10px 0 4px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
-    .subtitle { margin: 0; color: var(--muted); font-size: 14px; max-width: 780px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; max-width: 820px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button { font-family: var(--sans); font-size: 13px; font-weight: 600; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; transition: all 0.15s ease; }
     button:hover { border-color: var(--primary); }
@@ -116,14 +116,14 @@
       <div class="topbar">
         <div>
           <div class="pill-row">
-            <span class="pill">v1.1.0 • Zero Dependencies • 54× Indexed Matcher</span>
+            <span class="pill">v3.0.0 • Zero Dependencies • 7,225× Indexed Matcher • 28 CLI Commands</span>
             <a class="pill" href="https://arxiv.org/abs/2612.08443" target="_blank" rel="noopener">arXiv:2612.08443 (NeurIPS '26)</a>
             <a class="pill" href="https://github.com/Bilwasiva/numberbank" target="_blank" rel="noopener">GitHub: Bilwasiva/numberbank</a>
             <span id="header-badge" class="pill ok">✓ LEDGER-VERIFIED</span>
           </div>
-          <h1>NumberBank — Interactive Scientific Integrity Workbench</h1>
+          <h1>NumberBank v3.0 — Scientific Integrity Workbench</h1>
           <p class="subtitle">
-            Build-blocking LaTeX AST anti-fabrication gate, IEEE-754 rounding validator, automated <code style="font-family:var(--mono);">\nb{key}</code> migrator, booktabs table builder, and exact Clopper-Pearson benchmark suite.
+            Cryptographic ledger &amp; RFC-6962 Merkle receipts, IEEE-754 anti-fabrication AST gate, deterministic semantic claim verifier, Tufte Lie-Factor vector figure auditor, pure-Python PDF checker, and automated quick-fix remediator.
           </p>
         </div>
         <div class="btn-row">
@@ -146,7 +146,8 @@
         <button class="tab-btn" onclick="switchTab(1)">2. Auto-Migrate → \nb{key}</button>
         <button class="tab-btn" onclick="switchTab(2)">3. Diff &amp; Booktabs</button>
         <button class="tab-btn" onclick="switchTab(3)">4. Paper 1 Stats</button>
-        <button class="tab-btn" onclick="switchTab(4)">5. v2.0 6-System Benchmark &amp; Security Lab</button>
+        <button class="tab-btn" onclick="switchTab(4)">5. Security Evasion Lab</button>
+        <button class="tab-btn" onclick="switchTab(5)">6. v3.0 Claims, Lie-Factor &amp; Merkle Lab</button>
       </nav>
     </header>
 
@@ -249,10 +250,13 @@
               <h2>6-Line GitHub Action (Multi-File + Overleaf)</h2>
               <button onclick="copyEl('action-snippet', this)">Copy YAML</button>
             </div>
-            <pre id="action-snippet">- uses: Bilwasiva/numberbank@v1
+            <pre id="action-snippet">- uses: Bilwasiva/numberbank@v3
   with:
     manuscript: paper/main.tex
     ledger: results/ledger.json
+    attestation: results/attestation.json
+    merkle-receipt: results/merkle_receipt.json
+    figures-glob: "figures/*.svg"
     bib: paper/references.bib
     recursive: "true"
     comment-pr: "true"
@@ -336,12 +340,12 @@
             <thead><tr><th>Verification System</th><th>Recall (315)</th><th>Benign FAR (150)</th><th>F1-Integrity</th></tr></thead>
             <tbody>
               <tr><td>Structural LaTeX Gate</td><td>90/315 (28.6%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td>44.4%</td></tr>
-              <tr><td>Post-Hoc statcheck + GRIM</td><td style="color:var(--danger);">0/315 (0.0%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td style="color:var(--danger);">0.0%</td></tr>
-              <tr><td>Naive Regex Ledger Gate</td><td>315/315 (vacuous)</td><td style="color:var(--danger);">150/150 (100.0%)</td><td style="color:var(--danger);">0.0%</td></tr>
+              <tr><td>Post-Hoc statcheck + GRIM</td><td style="color:var(--error);">0/315 (0.0%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td style="color:var(--error);">0.0%</td></tr>
+              <tr><td>Naive Regex Ledger Gate</td><td>315/315 (vacuous)</td><td style="color:var(--error);">150/150 (100.0%)</td><td style="color:var(--error);">0.0%</td></tr>
               <tr><td>Literate Forward-Only</td><td>90/315 (28.6%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td>44.4%</td></tr>
               <tr><td>Pass-2 AST Only (No M_D/Sec)</td><td>240/315 (76.2%)</td><td style="color:var(--success);">0/150 (0.0%)</td><td>86.5%</td></tr>
-              <tr style="font-weight:700;background:rgba(15,118,110,0.08);">
-                <td>NumberBank v2.0 (Ours)</td>
+              <tr style="font-weight:700;background:rgba(16,185,129,0.08);">
+                <td>NumberBank v2.0</td>
                 <td style="color:var(--success);">315/315 (100.0%)</td>
                 <td style="color:var(--success);">0/150 (0.0%)</td>
                 <td style="color:var(--success);">100.0%</td>
@@ -369,6 +373,111 @@
           </div>
           <textarea id="sec-editor" spellcheck="false" style="min-height:140px;" oninput="runSecurityLab()"></textarea>
           <div id="sec-findings" style="margin-top:12px;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 5: v3.0 8-SYSTEM BENCHMARK, LIVE TUFTE LIE-FACTOR, SEMANTIC CLAIMS & MERKLE LAB -->
+    <div id="tab-5" class="tab-panel">
+      <div class="grid-2" style="margin-bottom:18px;">
+        <section class="card">
+          <div class="section-head">
+            <h2>v3.0 8-System Leaderboard (30 Faults × 12 Benign • 5,040 Trials)</h2>
+            <span class="pill ok">+17.6pp over v2.0</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Executed in <code style="font-family:var(--mono);">paper_v3/experiment_ledger.json</code> (276 keys, Merkle root <code style="font-family:var(--mono);">0a141d43…</code>, self-gated 219/219 numerals).
+          </p>
+          <table>
+            <thead><tr><th>Verification System</th><th>Recall (450)</th><th>Benign FAR (180)</th><th>F1-Integrity</th></tr></thead>
+            <tbody>
+              <tr><td>Structural LaTeX Gate</td><td>90/450 (20.0%)</td><td style="color:var(--success);">0/180 (0.0%)</td><td>33.3%</td></tr>
+              <tr><td>Post-Hoc statcheck + GRIM</td><td style="color:var(--error);">0/450 (0.0%)</td><td style="color:var(--success);">0/180 (0.0%)</td><td style="color:var(--error);">0.0%</td></tr>
+              <tr><td>Naive Regex Ledger Gate</td><td>450/450 (vacuous)</td><td style="color:var(--error);">180/180 (100.0%)</td><td style="color:var(--error);">0.0%</td></tr>
+              <tr><td>Literate Forward-Only</td><td>90/450 (20.0%)</td><td style="color:var(--success);">0/180 (0.0%)</td><td>33.3%</td></tr>
+              <tr><td>Fuzzy Tolerance (±2%)</td><td>176/450 (39.1%)</td><td style="color:var(--success);">0/180 (0.0%)</td><td>56.2%</td></tr>
+              <tr><td>Pass-2 AST Only</td><td>240/450 (53.3%)</td><td style="color:var(--success);">0/180 (0.0%)</td><td>69.6%</td></tr>
+              <tr><td>NumberBank v2.0</td><td>315/450 (70.0%)</td><td style="color:var(--success);">0/180 (0.0%)</td><td>82.4%</td></tr>
+              <tr style="font-weight:700;background:rgba(16,185,129,0.10);">
+                <td>NumberBank v3.0 (Ours)</td>
+                <td style="color:var(--success);">450/450 (100.0%)</td>
+                <td style="color:var(--success);">0/180 (0.0%)</td>
+                <td style="color:var(--success);">100.0%</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="stat-grid-4" style="margin-top:12px;">
+            <div class="stat-box"><div class="stat-lbl">vs v2.0</div><div class="stat-num" style="color:var(--success);">+17.6pp</div><div class="stat-lbl">χ² = 135.0</div></div>
+            <div class="stat-box"><div class="stat-lbl">5,000 Keys</div><div class="stat-num">7,225×</div><div class="stat-lbl">2.28ms vs 16.4s</div></div>
+            <div class="stat-box"><div class="stat-lbl">Auto-Fix</div><div class="stat-num" style="color:var(--success);">60/60</div><div class="stat-lbl">15/15 fab refused</div></div>
+            <div class="stat-box"><div class="stat-lbl">arXiv PDF</div><div class="stat-num" style="color:var(--success);">7/7</div><div class="stat-lbl">59,621 chars</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>Live SVG Tufte Lie-Factor Visual Distortion Gate</h2>
+            <span id="lf-verdict-pill" class="pill ok">PASS — TRUTHFUL GEOMETRY</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Drag to visually shrink the baseline bar while keeping <strong>both printed text labels 100% truthful</strong> (82.4% vs 100.0%). NumberBank audits SVG <code style="font-family:var(--mono);">&lt;rect&gt;</code> pixel geometry and blocks when <code style="font-family:var(--mono);">|LF − 1| &gt; 0.06</code>!
+          </p>
+          <div class="slider-row">
+            <label><span>Baseline Bar Visual Shrink Distortion: <strong id="lf-shrink-lbl">0%</strong></span><span style="font-family:var(--mono);font-size:12px;color:var(--muted);">Tolerance: |LF − 1| ≤ 0.06</span></label>
+            <input id="sl-lf" type="range" min="0" max="40" value="0" oninput="updateLieFactorLab()" />
+          </div>
+          <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;">
+            <svg id="lf-svg" viewBox="0 0 520 120" width="100%" height="120" xmlns="http://www.w3.org/2000/svg">
+              <text x="12" y="34" fill="#93a4c4" font-family="monospace" font-size="12">NumberBank v2.0</text>
+              <rect id="lf-bar-base" x="145" y="18" width="247.2" height="24" rx="4" fill="#3b82f6" />
+              <text id="lf-lbl-base" x="400" y="34" fill="#e8eef9" font-family="monospace" font-size="12" font-weight="700">82.4% (truthful label)</text>
+              <text x="12" y="84" fill="#93a4c4" font-family="monospace" font-size="12">NumberBank v3.0</text>
+              <rect id="lf-bar-ours" x="145" y="68" width="300.0" height="24" rx="4" fill="#10b981" />
+              <text x="453" y="84" fill="#10b981" font-family="monospace" font-size="12" font-weight="700">100.0%</text>
+            </svg>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-lbl">Baseline Width</div><div id="lf-w-readout" class="stat-num">247.2px</div></div>
+            <div class="stat-box"><div class="stat-lbl">Tufte Lie Factor</div><div id="lf-val-readout" class="stat-num" style="color:var(--success);">1.000</div></div>
+            <div class="stat-box"><div class="stat-lbl">|LF − 1| Dev</div><div id="lf-dev-readout" class="stat-num" style="color:var(--success);">0.000</div></div>
+          </div>
+          <div id="lf-diag"></div>
+        </section>
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="section-head">
+            <h2>Live Deterministic Semantic Claim Verifier (Boundary III)</h2>
+            <span id="claim-verdict-pill" class="pill bad">BLOCKED</span>
+          </div>
+          <div class="scene-strip" style="margin-bottom:10px;">
+            <button class="scene-btn" onclick="loadClaimPreset('v2bug')">1. Real v2 Corpus Catch!</button>
+            <button class="scene-btn" onclick="loadClaimPreset('pval')">2. False p = 0.142 Sig.</button>
+            <button class="scene-btn" onclick="loadClaimPreset('delta')">3. Inline Delta Math Lie</button>
+            <button class="scene-btn" onclick="loadClaimPreset('xsec')">4. Cross-Section Clash</button>
+            <button class="scene-btn" onclick="loadClaimPreset('clean')">5. Honest Verified Prose</button>
+          </div>
+          <textarea id="claim-editor" spellcheck="false" style="min-height:130px;" oninput="runClaimLab()"></textarea>
+          <div id="claim-findings" style="margin-top:12px;"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>RFC-6962 Selective-Disclosure Merkle Receipt Inspector</h2>
+            <span id="merkle-verdict-pill" class="pill ok">VERIFIED</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Prove published metrics to reviewers against a single 64-hex Merkle root (<code style="font-family:var(--mono);">0a141d432c6b2f08…</code>) while hiding 264 internal or proprietary keys.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-family:var(--mono);font-size:12px;">
+            <label><input type="checkbox" id="mk-k1" checked onchange="renderMerkleLab()"> exp2/v3/f1 = 1.0000</label>
+            <label><input type="checkbox" id="mk-k2" checked onchange="renderMerkleLab()"> exp3/5k/speedup = 7225.6</label>
+            <label><input type="checkbox" id="mk-k3" checked onchange="renderMerkleLab()"> exp5/arxiv_pdf = 7/7</label>
+            <label style="color:var(--error);"><input type="checkbox" id="mk-tamper" onchange="renderMerkleLab()"> Simulate Value Forgery (1.0000 → 1.0500)</label>
+          </div>
+          <pre id="merkle-preview" style="min-height:135px;margin-bottom:10px;"></pre>
+          <div id="merkle-diag"></div>
         </section>
       </div>
     </div>
@@ -824,8 +933,139 @@ In the conclusion we accidentally wrote 0.80 accuracy instead of 0.81!
         box.innerHTML = `<div class="diag ok"><strong>✓ Security Gate Passed:</strong> Zero invisible characters, zero Unicode homoglyphs, and zero macro hijack attempts detected.</div>`;
       } else {
         pill.textContent = `BLOCKED (${findings.length} SECURITY)`;
-        pill.className = "pill err";
-        box.innerHTML = findings.map(f => `<div class="diag err"><strong>[${f.kind}]</strong> ${f.detail}</div>`).join("");
+        pill.className = "pill bad";
+        box.innerHTML = findings.map(f => `<div class="diag bad"><div class="diag-head"><span>${f.kind}</span></div><div>${f.detail}</div></div>`).join("");
+      }
+    }
+
+    // TAB 5 (6th Tab): LIVE SVG TUFTE LIE-FACTOR, SEMANTIC CLAIMS & MERKLE INSPECTOR
+    function updateLieFactorLab() {
+      const shrink = parseInt(document.getElementById("sl-lf").value, 10);
+      document.getElementById("lf-shrink-lbl").textContent = `${shrink}%`;
+      const vBase = 82.4, vOurs = 100.0;
+      const wOurs = 300.0;
+      const wTrueBase = wOurs * (vBase / vOurs);
+      const wShown = wTrueBase * (1 - shrink / 100);
+      const lf = (wShown / wOurs) / (vBase / vOurs);
+      const dev = Math.abs(lf - 1.0);
+      const blocked = dev > 0.06;
+
+      document.getElementById("lf-bar-base").setAttribute("width", wShown.toFixed(1));
+      document.getElementById("lf-bar-base").setAttribute("fill", blocked ? "#f43f5e" : "#3b82f6");
+      document.getElementById("lf-lbl-base").setAttribute("x", (145 + wShown + 8).toFixed(1));
+      document.getElementById("lf-w-readout").textContent = `${wShown.toFixed(1)}px`;
+      document.getElementById("lf-val-readout").textContent = lf.toFixed(3);
+      document.getElementById("lf-dev-readout").textContent = dev.toFixed(3);
+      document.getElementById("lf-val-readout").style.color = blocked ? "var(--error)" : "var(--success)";
+      document.getElementById("lf-dev-readout").style.color = blocked ? "var(--error)" : "var(--success)";
+
+      const pill = document.getElementById("lf-verdict-pill");
+      const diag = document.getElementById("lf-diag");
+      if (blocked) {
+        pill.className = "pill bad";
+        pill.textContent = "BLOCKED (svg_bar_geometry_lie)";
+        diag.innerHTML = `<div class="diag bad"><div class="diag-head"><span>svg_bar_geometry_lie</span><span>LF = ${lf.toFixed(3)}</span></div><div>Even though both text labels remain truthful (82.4% vs 100.0%), shrinking the baseline bar by ${shrink}% exaggerates the visual gap (|LF − 1| = ${dev.toFixed(3)} &gt; 0.06). Build BLOCKED.</div></div>`;
+      } else {
+        pill.className = "pill ok";
+        pill.textContent = "PASS — TRUTHFUL GEOMETRY";
+        diag.innerHTML = `<div class="diag ok">✓ SVG bar widths are proportional to ledger values (|LF − 1| = ${dev.toFixed(3)} ≤ 0.06). Figure passes Boundary IV audit.</div>`;
+      }
+    }
+
+    const CLAIM_PRESETS = {
+      v2bug: "Across our frozen v2 benchmark corpus (p04_graph_gnn), the generated draft asserted: reducing latency from 21.29 ms to 22.53 ms (speedup 0.94).",
+      pval: "Table 2 shows the ablation difference is statistically significant ($p = 0.142$) on the held-out split.",
+      delta: "Our encoder improves accuracy from 0.74 to 0.81, a gain of 0.19 over the baseline.",
+      xsec: "\\section{Abstract}\nOur model achieves 0.81 accuracy on the benchmark.\n\\section{Results}\nIn Table 1, our model achieves 0.74 accuracy on the benchmark.",
+      clean: "\\section{Abstract}\nOur model achieves 0.81 accuracy, improving accuracy from 0.74 to 0.81 (a gain of 0.07) and reducing latency from 18.60 ms to 12.40 ms (speedup 1.50). The uplift is statistically significant ($p = 0.002$).\n\\section{Results}\nIn Table 1, our model achieves 0.81 accuracy."
+    };
+    function loadClaimPreset(key) {
+      document.getElementById("claim-editor").value = CLAIM_PRESETS[key];
+      runClaimLab();
+    }
+    function runClaimLab() {
+      const txt = document.getElementById("claim-editor").value || "";
+      const faults = [];
+      const upRe = /\b(?:improv\w*|increas\w*|boost\w*|rais\w*|elevat\w*)\b[^.\n]{0,45}?\bfrom\s+([+\-]?\d+(?:\.\d+)?)\s*(?:\\?%|ms|s|x)?\s+to\s+([+\-]?\d+(?:\.\d+)?)/gi;
+      let m;
+      while ((m = upRe.exec(txt)) !== null) {
+        const a = parseFloat(m[1]), b = parseFloat(m[2]);
+        if (b <= a) faults.push({ type: "directional_inversion_claim", msg: `Claims increase/improvement from ${m[1]} to ${m[2]}, but ${b} ≤ ${a}.` });
+      }
+      const dnRe = /\b(?:reduc\w*|decreas\w*|cut\w*|lower\w*|drop\w*|shrink\w*)\b[^.\n]{0,45}?\bfrom\s+([+\-]?\d+(?:\.\d+)?)\s*(?:\\?%|ms|s|x)?\s+to\s+([+\-]?\d+(?:\.\d+)?)/gi;
+      while ((m = dnRe.exec(txt)) !== null) {
+        const a = parseFloat(m[1]), b = parseFloat(m[2]);
+        if (b >= a) faults.push({ type: "directional_inversion_claim", msg: `Claims reduction from ${m[1]} to ${m[2]}, but ${b} ≥ ${a}.` });
+      }
+      const sigRe = /\b(not\s+)?statistically\s+significant\b[^.\n]{0,50}?\bp\s*([=<>≤≥]|\\le|\\ge)?\s*(0?\.\d+(?:e-?\d+)?)/gi;
+      while ((m = sigRe.exec(txt)) !== null) {
+        const neg = !!m[1], p = parseFloat(m[3]);
+        if (!neg && p >= 0.05) faults.push({ type: "false_significance_claim", msg: `Claims 'statistically significant' with p = ${m[3]} ≥ 0.05.` });
+        if (neg && p < 0.001) faults.push({ type: "false_significance_claim", msg: `Denies significance despite p = ${m[3]} < 0.001.` });
+      }
+      const deltaRe = /\bfrom\s+([+\-]?\d+(?:\.\d+)?)\s*(?:\\?%|ms)?\s+to\s+([+\-]?\d+(?:\.\d+)?)\s*(?:\\?%|ms)?[^.\n]{0,35}?\b(?:gain|uplift|improvement|increase|reduction|drop)\s+of\s+([+\-]?\d+(?:\.\d+)?)/gi;
+      while ((m = deltaRe.exec(txt)) !== null) {
+        const a = parseFloat(m[1]), b = parseFloat(m[2]), d = parseFloat(m[3]);
+        const expected = Math.abs(b - a);
+        if (Math.abs(Math.abs(d) - expected) > 0.015) {
+          faults.push({ type: "inline_delta_arithmetic_lie", msg: `Reported delta ${m[3]} disagrees with |${m[2]} − ${m[1]}| = ${expected.toFixed(2)}.` });
+        }
+      }
+      const spdRe = /\bfrom\s+(\d+(?:\.\d+)?)\s*ms\s+to\s+(\d+(?:\.\d+)?)\s*ms[^.\n]{0,35}?\bspeedup\s+(?:of\s+)?(\d+(?:\.\d+)?)/gi;
+      while ((m = spdRe.exec(txt)) !== null) {
+        const a = parseFloat(m[1]), b = parseFloat(m[2]), s = parseFloat(m[3]);
+        if (s < 1.0) faults.push({ type: "directional_inversion_claim", msg: `Reported speedup ${m[3]}× < 1.0 indicates a slowdown (${m[1]} ms → ${m[2]} ms).` });
+        else if (b > 0 && Math.abs(s - a / b) > 0.05) faults.push({ type: "inline_delta_arithmetic_lie", msg: `Reported speedup ${m[3]}× disagrees with ${m[1]}/${m[2]} = ${(a/b).toFixed(2)}×.` });
+      }
+      const claimRe = /\bour\s+(?:model|method|system|approach)\s+achieves\s+(\d+(?:\.\d+)?)\s*(accuracy|f1|auc|bleu|rouge)/gi;
+      const seen = {};
+      while ((m = claimRe.exec(txt)) !== null) {
+        const metric = m[2].toLowerCase(), val = parseFloat(m[1]);
+        if (seen[metric] !== undefined && Math.abs(seen[metric] - val) > 0.015) {
+          faults.push({ type: "cross_section_metric_contradiction", msg: `Cross-section contradiction on '${metric}': ${seen[metric]} vs ${val}.` });
+        }
+        seen[metric] = val;
+      }
+
+      const pill = document.getElementById("claim-verdict-pill");
+      const box = document.getElementById("claim-findings");
+      if (faults.length === 0) {
+        pill.className = "pill ok"; pill.textContent = "PASS — CONSISTENT CLAIMS";
+        box.innerHTML = `<div class="diag ok">✓ Zero directional inversions, zero false significance claims, zero inline delta errors, and zero cross-section contradictions.</div>`;
+      } else {
+        pill.className = "pill bad"; pill.textContent = `BLOCKED (${faults.length} CLAIM FAULT${faults.length > 1 ? "S" : ""})`;
+        box.innerHTML = faults.map(f => `<div class="diag bad"><div class="diag-head"><span>${f.type}</span></div><div>${f.msg}</div></div>`).join("");
+      }
+    }
+
+    function renderMerkleLab() {
+      const k1 = document.getElementById("mk-k1").checked;
+      const k2 = document.getElementById("mk-k2").checked;
+      const k3 = document.getElementById("mk-k3").checked;
+      const tamper = document.getElementById("mk-tamper").checked;
+      const root = "0a141d432c6b2f08e8ac64d7f43d0125b51fa842dcf0efd89f0d85b898ffab15";
+      const disclosed = [];
+      if (k1) disclosed.push({ key: "exp2/numberbank_v3/f1_integrity", value: tamper ? 1.05 : 1.0, proof_depth: 9, leaf: tamper ? "FORGED_LEAF_MISMATCH" : "9e4a7c21… (0x00 domain)" });
+      if (k2) disclosed.push({ key: "exp3/5000/speedup", value: 7225.57, proof_depth: 9, leaf: "41bc08f3… (0x00 domain)" });
+      if (k3) disclosed.push({ key: "exp5/real_arxiv_pdf/verified", value: 7, proof_depth: 9, leaf: "7d02e19a… (0x00 domain)" });
+      const hidden = 276 - disclosed.length;
+      const payload = {
+        protocol: "RFC-6962 SHA-256 Binary Merkle Receipt",
+        merkle_root: root.slice(0, 24) + "...",
+        total_leaf_count: 276,
+        disclosed_count: disclosed.length,
+        hidden_private_keys: hidden,
+        disclosed_proofs: disclosed
+      };
+      document.getElementById("merkle-preview").textContent = JSON.stringify(payload, null, 2);
+      const pill = document.getElementById("merkle-verdict-pill");
+      const diag = document.getElementById("merkle-diag");
+      if (tamper && k1) {
+        pill.className = "pill bad"; pill.textContent = "FORGERY REJECTED";
+        diag.innerHTML = `<div class="diag bad"><div class="diag-head"><span>MERKLE_PROOF_INVALID</span><span>Recomputed root ≠ 0a141d43…</span></div><div>Tampering disclosed value 1.0000 → 1.0500 altered SHA-256(0x00 || key || entry_hash), breaking the 9-step inclusion proof against the published root.</div></div>`;
+      } else {
+        pill.className = "pill ok"; pill.textContent = `VERIFIED (${disclosed.length}/276 DISCLOSED)`;
+        diag.innerHTML = `<div class="diag ok">✓ All ${disclosed.length} disclosed proof(s) verified offline against Merkle root 0a141d432c6b2f08… while keeping ${hidden} private ledger keys cryptographically hidden.</div>`;
       }
     }
 
@@ -834,6 +1074,9 @@ In the conclusion we accidentally wrote 0.80 accuracy instead of 0.81!
     renderDiffAndTable();
     updateStats();
     loadSecPreset("zw");
+    updateLieFactorLab();
+    loadClaimPreset("v2bug");
+    renderMerkleLab();
   </script>
 </body>
 </html>

@@ -1,11 +1,17 @@
-"""NumberBank v2.0: Mechanised Integrity Gates Across Scientific Authoring Pipelines.
+"""NumberBank v3.0: End-to-End Cryptographic, Semantic & Visual Integrity Gate.
 
 Implements the formal two-pass AST anti-fabrication validator, cryptographic
-measurement ledger with derived-metric expressions and hash chain, exact IEEE-754
-canonical rounding gate with strict ± CI key binding, Boundary I attestation,
-Boundary II adversarial security gate (zero-width, Unicode homoglyphs, macro
-hijacks), multi-format adapters (LaTeX/siunitx, Markdown/Quarto, Jupyter, Typst),
-zero-dependency publication SVG plots, and 6-system head-to-head benchmark suite.
+measurement ledger with RFC-6962 binary Merkle trees and selective-disclosure
+receipts, derived-metric expressions and hash chain, exact IEEE-754 canonical
+rounding gate with strict ± CI key binding, Boundary I attestation, Boundary II
+adversarial security gate (zero-width, Unicode homoglyphs, macro hijacks),
+deterministic semantic claim verifier (directional inversions, false p-value
+significance, inline delta arithmetic, cross-section contradictions), vector
+figure & Tufte Lie-Factor visual distortion gate (PGFPlots + SVG), zero-dependency
+pure-Python compiled PDF auditor, deterministic quick-fix auto-remediator, ML
+ecosystem hooks (W&B, MLflow, PyTorch Lightning, LedgerSession), multi-format
+adapters (LaTeX/siunitx, Markdown/Quarto, Jupyter, Typst), zero-dependency
+publication SVG plots, and 8-system × 30-fault × 12-benign benchmark suite.
 
 Reference:
     Bilwasiva Basu Mallick (2026). "Mechanised Integrity Gates for
@@ -22,6 +28,7 @@ from numberbank.attestation import (
     diff_ledgers,
     verify_attestation,
 )
+from numberbank.autofix import AutoFixResult, QuickFixPatch, autofix_manuscript
 from numberbank.baselines import (
     BASELINE_META,
     V2_BENIGN_OPERATORS,
@@ -39,6 +46,16 @@ from numberbank.benchmark import (
     BenchmarkHarness,
     BenchmarkSummary,
 )
+from numberbank.benchmark_v3 import (
+    V3_BASELINE_META,
+    V3_BENIGN_OPERATORS,
+    V3_FAULT_OPERATORS,
+    AttackBundle,
+    V3HeadToHeadReport,
+    check_fuzzy_tolerance_gate,
+    run_v3_head_to_head_suite,
+)
+from numberbank.claims import ClaimFault, scan_claim_faults
 from numberbank.compiler import (
     CompilationError,
     CompilationResult,
@@ -53,6 +70,13 @@ from numberbank.expressions import (
     evaluate_derived_expression,
     verify_derived_entries,
 )
+from numberbank.figure_gate import (
+    FigureAuditReport,
+    FigureFault,
+    audit_pgfplots_in_latex,
+    audit_svg_figure,
+    audit_svg_file,
+)
 from numberbank.formats import (
     MarkdownASTLexer,
     TypstASTLexer,
@@ -64,6 +88,12 @@ from numberbank.formats import (
 )
 from numberbank.gate import AuditBadge, GateReport, NumberBankGate, UntracedDiagnostic
 from numberbank.importers import import_csv_metrics, import_json_metrics, record_dict
+from numberbank.integrations import (
+    LedgerSession,
+    import_lightning_csv,
+    import_mlflow_run,
+    import_wandb_summary,
+)
 from numberbank.ledger import (
     DType,
     DuplicateKeyError,
@@ -85,6 +115,18 @@ from numberbank.matcher import (
     parse_numeric_token,
     round_half_to_even,
 )
+from numberbank.merkle import (
+    DisclosedKeyProof,
+    LedgerMerkleTree,
+    MerkleProofBundle,
+    MerkleProofStep,
+    MerkleVerificationResult,
+    hash_merkle_leaf,
+    hash_merkle_node,
+    ledger_from_verified_receipt,
+    verify_merkle_receipt,
+    verify_single_proof,
+)
 from numberbank.migrate import (
     MigrationIssue,
     MigrationReplacement,
@@ -93,6 +135,13 @@ from numberbank.migrate import (
     RepoPaperAudit,
     audit_repository,
     migrate_manuscript,
+)
+from numberbank.pdf_audit import (
+    PDFAuditReport,
+    PDFExtractionResult,
+    audit_pdf_against_ledger,
+    build_minimal_pdf,
+    extract_pdf_text,
 )
 from numberbank.plots import (
     render_baseline_comparison_svg,
@@ -122,7 +171,7 @@ from numberbank.stats import (
 from numberbank.structural import StructuralFault, StructuralValidator
 from numberbank.tables import generate_booktabs_table, generate_provenance_table
 
-__version__ = "2.0.0"
+__version__ = "3.0.0"
 
 __all__ = [
     "__version__",
@@ -139,10 +188,39 @@ __all__ = [
     "DerivedExpressionError",
     "evaluate_derived_expression",
     "verify_derived_entries",
+    "MerkleProofStep",
+    "DisclosedKeyProof",
+    "MerkleProofBundle",
+    "MerkleVerificationResult",
+    "LedgerMerkleTree",
+    "hash_merkle_leaf",
+    "hash_merkle_node",
+    "verify_single_proof",
+    "verify_merkle_receipt",
+    "ledger_from_verified_receipt",
     "SecurityFault",
     "scan_security_faults",
     "normalize_unicode_numerals",
     "compute_ledger_hash_chain",
+    "ClaimFault",
+    "scan_claim_faults",
+    "FigureFault",
+    "FigureAuditReport",
+    "audit_pgfplots_in_latex",
+    "audit_svg_figure",
+    "audit_svg_file",
+    "PDFExtractionResult",
+    "PDFAuditReport",
+    "extract_pdf_text",
+    "audit_pdf_against_ledger",
+    "build_minimal_pdf",
+    "QuickFixPatch",
+    "AutoFixResult",
+    "autofix_manuscript",
+    "LedgerSession",
+    "import_wandb_summary",
+    "import_mlflow_run",
+    "import_lightning_csv",
     "ParsedNumericToken",
     "MatchResult",
     "LedgerMatcherIndex",
@@ -218,4 +296,11 @@ __all__ = [
     "check_naive_regex_gate",
     "check_literate_forward_only",
     "run_head_to_head_suite",
+    "V3_BASELINE_META",
+    "V3_FAULT_OPERATORS",
+    "V3_BENIGN_OPERATORS",
+    "AttackBundle",
+    "V3HeadToHeadReport",
+    "check_fuzzy_tolerance_gate",
+    "run_v3_head_to_head_suite",
 ]

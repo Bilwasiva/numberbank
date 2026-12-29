@@ -25,6 +25,8 @@ from numberbank.matcher import (
     match_ci_to_entry,
     match_literal_to_entry,
 )
+from numberbank.claims import ClaimFault, scan_claim_faults
+from numberbank.figure_gate import FigureFault, audit_pgfplots_in_latex
 from numberbank.security import SecurityFault, scan_security_faults
 from numberbank.structural import StructuralFault, StructuralValidator
 from xml.sax.saxutils import escape as _xml_escape
@@ -74,6 +76,8 @@ class AuditBadge:
     issued_at_utc: str
     certificate_sha256: str
     security_fault_count: int = 0
+    claim_fault_count: int = 0
+    figure_fault_count: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         block_parts = [
@@ -82,6 +86,10 @@ class AuditBadge:
         ]
         if self.security_fault_count > 0:
             block_parts.append(f"{self.security_fault_count} security")
+        if self.claim_fault_count > 0:
+            block_parts.append(f"{self.claim_fault_count} claims")
+        if self.figure_fault_count > 0:
+            block_parts.append(f"{self.figure_fault_count} figures")
         return {
             "schemaVersion": 1,
             "label": "NumberBank",
@@ -100,6 +108,8 @@ class AuditBadge:
                 "untraced_count": self.untraced_count,
                 "structural_fault_count": self.structural_fault_count,
                 "security_fault_count": self.security_fault_count,
+                "claim_fault_count": self.claim_fault_count,
+                "figure_fault_count": self.figure_fault_count,
                 "issued_at_utc": self.issued_at_utc,
                 "certificate_sha256": self.certificate_sha256,
             },
@@ -129,6 +139,10 @@ class GateReport:
     verified_bindings: Tuple[Tuple[str, str], ...]  # (raw_literal, matched_ledger_key)
     security_faults: Tuple[SecurityFault, ...] = ()
     security_fault_count: int = 0
+    claim_faults: Tuple[ClaimFault, ...] = ()
+    claim_fault_count: int = 0
+    figure_faults: Tuple[FigureFault, ...] = ()
+    figure_fault_count: int = 0
 
     @property
     def passed(self) -> bool:
@@ -146,6 +160,8 @@ class GateReport:
                 "untraced_count": self.untraced_count,
                 "structural_fault_count": self.structural_fault_count,
                 "security_fault_count": self.security_fault_count,
+                "claim_fault_count": self.claim_fault_count,
+                "figure_fault_count": self.figure_fault_count,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -160,6 +176,8 @@ class GateReport:
             untraced_count=self.untraced_count,
             structural_fault_count=self.structural_fault_count,
             security_fault_count=self.security_fault_count,
+            claim_fault_count=self.claim_fault_count,
+            figure_fault_count=self.figure_fault_count,
             issued_at_utc=issued,
             certificate_sha256=cert_hash,
         )
@@ -175,10 +193,14 @@ class GateReport:
             "untraced_count": self.untraced_count,
             "structural_fault_count": self.structural_fault_count,
             "security_fault_count": self.security_fault_count,
+            "claim_fault_count": self.claim_fault_count,
+            "figure_fault_count": self.figure_fault_count,
             "missing_macro_keys": list(self.missing_macro_keys),
             "untraced": [u.to_dict() for u in self.untraced],
             "structural_faults": [f.to_dict() for f in self.structural_faults],
             "security_faults": [sf.to_dict() for sf in self.security_faults],
+            "claim_faults": [cf.to_dict() for cf in self.claim_faults],
+            "figure_faults": [ff.to_dict() for ff in self.figure_faults],
         }
 
     def format_github_annotations(self) -> str:
@@ -200,6 +222,16 @@ class GateReport:
             lines.append(
                 f"::error file={file_ref},line={sec.line},col={sec.column},title=NumberBank Security Fault::{msg}"
             )
+        for cf in self.claim_faults:
+            msg = f"[{cf.fault_type}] {cf.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={cf.line},col={cf.column},title=NumberBank Claim Consistency Fault::{msg}"
+            )
+        for ff in self.figure_faults:
+            msg = f"[{ff.fault_type}] {ff.message}".replace("\n", " ")
+            lines.append(
+                f"::error file={file_ref},line={ff.line},title=NumberBank Figure Integrity Fault::{msg}"
+            )
         for mk in self.missing_macro_keys:
             lines.append(
                 f"::error file={file_ref},title=NumberBank Missing Macro Key::Template references unknown ledger key '{mk}'"
@@ -219,6 +251,8 @@ class GateReport:
             f"| Untraced / Drifted Numerals | `{self.untraced_count}` |",
             f"| Structural LaTeX Faults | `{self.structural_fault_count}` |",
             f"| Security / Evasion Faults | `{self.security_fault_count}` |",
+            f"| Semantic Claim Faults | `{self.claim_fault_count}` |",
+            f"| Vector Figure / Lie-Factor Faults | `{self.figure_fault_count}` |",
             f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
             f"| Manuscript SHA-256 | `{self.manuscript_sha256[:16]}...` |",
             "",
@@ -254,6 +288,22 @@ class GateReport:
             for sec in self.security_faults:
                 lines.append(f"| `{sec.line}:{sec.column}` | `{sec.fault_type}` | {sec.message} |")
             lines.append("")
+        if self.claim_faults:
+            lines.append("#### Semantic & Statistical Claim Consistency Faults")
+            lines.append("")
+            lines.append("| Line:Col | Claim Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for cf in self.claim_faults:
+                lines.append(f"| `{cf.line}:{cf.column}` | `{cf.fault_type}` | {cf.message} |")
+            lines.append("")
+        if self.figure_faults:
+            lines.append("#### Vector Figure & Lie-Factor Integrity Faults")
+            lines.append("")
+            lines.append("| Line | Figure Fault Class | Details |")
+            lines.append("| :--- | :--- | :--- |")
+            for ff in self.figure_faults:
+                lines.append(f"| `{ff.line}` | `{ff.fault_type}` | {ff.message} |")
+            lines.append("")
         return "\n".join(lines)
 
     def to_sarif(self) -> Dict[str, Any]:
@@ -269,10 +319,7 @@ class GateReport:
                         {
                             "physicalLocation": {
                                 "artifactLocation": {"uri": self.manuscript_path},
-                                "region": {
-                                    "startLine": u.line,
-                                    "startColumn": u.column,
-                                },
+                                "region": {"startLine": u.line, "startColumn": u.column},
                             }
                         }
                     ],
@@ -288,10 +335,7 @@ class GateReport:
                         {
                             "physicalLocation": {
                                 "artifactLocation": {"uri": self.manuscript_path},
-                                "region": {
-                                    "startLine": sf.line,
-                                    "startColumn": sf.column,
-                                },
+                                "region": {"startLine": sf.line, "startColumn": sf.column},
                             }
                         }
                     ],
@@ -307,10 +351,39 @@ class GateReport:
                         {
                             "physicalLocation": {
                                 "artifactLocation": {"uri": self.manuscript_path},
-                                "region": {
-                                    "startLine": sec.line,
-                                    "startColumn": sec.column,
-                                },
+                                "region": {"startLine": sec.line, "startColumn": sec.column},
+                            }
+                        }
+                    ],
+                }
+            )
+        for cf in self.claim_faults:
+            results.append(
+                {
+                    "ruleId": f"numberbank/{cf.fault_type}",
+                    "level": "error",
+                    "message": {"text": cf.message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": self.manuscript_path},
+                                "region": {"startLine": cf.line, "startColumn": cf.column},
+                            }
+                        }
+                    ],
+                }
+            )
+        for ff in self.figure_faults:
+            results.append(
+                {
+                    "ruleId": f"numberbank/{ff.fault_type}",
+                    "level": "error",
+                    "message": {"text": ff.message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": self.manuscript_path},
+                                "region": {"startLine": ff.line, "startColumn": 1},
                             }
                         }
                     ],
@@ -324,7 +397,7 @@ class GateReport:
                     "tool": {
                         "driver": {
                             "name": "NumberBank",
-                            "version": "2.0.0",
+                            "version": "3.0.0",
                             "informationUri": "https://github.com/Bilwasiva/numberbank",
                         }
                     },
@@ -339,6 +412,8 @@ class GateReport:
             len(self.untraced)
             + len(self.structural_faults)
             + len(self.security_faults)
+            + len(self.claim_faults)
+            + len(self.figure_faults)
             + len(self.missing_macro_keys)
         )
         tests = max(1, self.numerals_gated + failures)
@@ -369,6 +444,18 @@ class GateReport:
             lines.append(f'  <testcase classname="numberbank.security" name="{name}">')
             lines.append(f'    <failure type="{_xml_escape(sec.fault_type)}" message="{msg}">{msg}</failure>')
             lines.append("  </testcase>")
+        for cf in self.claim_faults:
+            name = _xml_escape(f"{self.manuscript_path}:{cf.line}:{cf.column} [{cf.fault_type}]")
+            msg = _xml_escape(cf.message)
+            lines.append(f'  <testcase classname="numberbank.claim" name="{name}">')
+            lines.append(f'    <failure type="{_xml_escape(cf.fault_type)}" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
+        for ff in self.figure_faults:
+            name = _xml_escape(f"{self.manuscript_path}:{ff.line} [{ff.fault_type}]")
+            msg = _xml_escape(ff.message)
+            lines.append(f'  <testcase classname="numberbank.figure" name="{name}">')
+            lines.append(f'    <failure type="{_xml_escape(ff.fault_type)}" message="{msg}">{msg}</failure>')
+            lines.append("  </testcase>")
         for mk in self.missing_macro_keys:
             name = _xml_escape(f"{self.manuscript_path} [missing_macro_key] {mk}")
             msg = _xml_escape(f"Unknown ledger key referenced by macro: {mk}")
@@ -380,7 +467,7 @@ class GateReport:
 
 
 class NumberBankGate:
-    """Unified Pass 2 AST + IEEE-754 + Structural + Security Verification Gate."""
+    """Unified Pass 2 AST + IEEE-754 + Structural + Security + Claim + Figure Gate."""
 
     def __init__(
         self,
@@ -388,11 +475,15 @@ class NumberBankGate:
         d_min: int = 1,
         check_structural: bool = True,
         check_security: bool = True,
+        check_claims: bool = True,
+        check_figures: bool = True,
         extra_exempt_commands: Optional[Iterable[str]] = None,
     ) -> None:
         self.d_min = d_min
         self.check_structural = check_structural
         self.check_security = check_security
+        self.check_claims = check_claims
+        self.check_figures = check_figures
         self.lexer = LatexASTLexer(
             extra_exempt_commands=set(extra_exempt_commands or ())
         )
@@ -455,12 +546,27 @@ class NumberBankGate:
                 verified_bindings=(),
                 security_faults=(),
                 security_fault_count=0,
+                claim_faults=(),
+                claim_fault_count=0,
+                figure_faults=(),
+                figure_fault_count=0,
             )
 
         # 1b. Security & adversarial evasion gate (zero-width, Unicode homoglyphs, macro hijacks)
         security_faults: List[SecurityFault] = []
         if self.check_security:
             security_faults = scan_security_faults(source, is_latex=is_latex)
+
+        # 1c. Claim-level semantic & statistical consistency verifier
+        claim_faults: List[ClaimFault] = []
+        if self.check_claims:
+            claim_faults = scan_claim_faults(source, is_latex=is_latex)
+
+        # 1d. Embedded PGFPlots vector figure coordinate & axis-truncation gate
+        figure_faults: List[FigureFault] = []
+        if is_latex and self.check_figures and r"\begin{axis}" in source:
+            fig_rep = audit_pgfplots_in_latex(source, ledger, source_path=manuscript_path, d_min=self.d_min)
+            figure_faults = list(fig_rep.faults)
 
         # 2. Verify any unexpanded Overleaf \nb{key} or {{nb:key}} references directly against ledger
         if custom_macro_keys is not None:
@@ -615,7 +721,13 @@ class NumberBankGate:
         verified_macros = len(macro_keys_all) - len(missing_macros)
         total_gated = len(occurrences) + verified_macros
         untraced_total = len(untraced) + len(missing_macros)
-        blocks = (untraced_total > 0) or (len(structural_faults) > 0) or (len(security_faults) > 0)
+        blocks = (
+            (untraced_total > 0)
+            or (len(structural_faults) > 0)
+            or (len(security_faults) > 0)
+            or (len(claim_faults) > 0)
+            or (len(figure_faults) > 0)
+        )
 
         return GateReport(
             manuscript_path=manuscript_path,
@@ -631,6 +743,10 @@ class NumberBankGate:
             verified_bindings=tuple(verified_bindings),
             security_faults=tuple(security_faults),
             security_fault_count=len(security_faults),
+            claim_faults=tuple(claim_faults),
+            claim_fault_count=len(claim_faults),
+            figure_faults=tuple(figure_faults),
+            figure_fault_count=len(figure_faults),
         )
 
     def check_file(

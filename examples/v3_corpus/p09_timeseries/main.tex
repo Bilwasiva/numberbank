@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Spectral Patch Transformers for Long-Horizon Forecasting}
+\author{Benchmark Corpus Paper 9}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on ETTh1-720 across 34190 total examples
+(24150 train, 4250 validation, and 5790 test)
+averaged over 5 random seeds.
+Our 47.8M-parameter model reaches 0.882 R2-Score
+(88.16\%) and 0.869 Coverage, yielding a verified
+uplift of +0.135 over the baseline (0.747)
+and +0.053 over the strong baseline (0.828),
+with a latency speedup factor of 1.66 ($p = 3.99 \times 10^{-14}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 24150
+samples, tune hyperparameters on 4250 samples, and evaluate across 5
+seeds on 5790 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary ETTh1-720 benchmark results with exact confidence
+intervals across 5 seeds. Our method improves R2-Score from
+\num[round-mode=places,round-precision=3]{0.747} to
+\num[round-mode=places,round-precision=3]{0.882}
+(\qty[round-mode=places,round-precision=2]{88.16}{\percent}) while reducing latency
+from 39.88 ms to 24.03 ms
+(speedup 1.66).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary ETTh1-720 evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & R2-Score (CI) & Coverage (CI) & R2-Score (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.747 \pm 0.004$ & $0.725 \pm 0.005$ & 74.65\% & 39.88 \\
+Ablation & $0.793 \pm 0.005$ & $0.773 \pm 0.005$ & 79.28\% & 34.61 \\
+Strong   & $0.828 \pm 0.002$ & $0.812 \pm 0.005$ & 82.82\% & 32.01 \\
+Ours     & $0.882 \pm 0.005$ & $0.869 \pm 0.004$ & 88.16\% & 24.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice R2-Score and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.747) and Ablation (0.793).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on ETTh1-720.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & R2-Score & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.858 & +0.112 \\
+Stratum B & 0.868 & +0.121 \\
+Stratum C & 0.876 & +0.130 \\
+Stratum D & 0.886 & +0.139 \\
+Stratum E & 0.894 & +0.148 \\
+Stratum F & 0.904 & +0.157 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 34190 examples and 5 seeds, our model achieves
+0.882 R2-Score and 0.869 Coverage, outperforming Baseline by
++0.135 and Strong by +0.053 with
+$p = 3.99 \times 10^{-14}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

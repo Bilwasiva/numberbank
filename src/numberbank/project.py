@@ -72,6 +72,14 @@ class MultiFileGateReport:
         return sum(f.security_fault_count for f in self.files)
 
     @property
+    def claim_fault_count(self) -> int:
+        return sum(f.claim_fault_count for f in self.files)
+
+    @property
+    def figure_fault_count(self) -> int:
+        return sum(f.figure_fault_count for f in self.files)
+
+    @property
     def blocks(self) -> bool:
         return any(f.blocks for f in self.files) or len(self.missing_includes) > 0
 
@@ -92,6 +100,8 @@ class MultiFileGateReport:
                 "untraced_count": self.untraced_count,
                 "structural_fault_count": self.structural_fault_count,
                 "security_fault_count": self.security_fault_count,
+                "claim_fault_count": self.claim_fault_count,
+                "figure_fault_count": self.figure_fault_count,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -106,6 +116,8 @@ class MultiFileGateReport:
             untraced_count=self.untraced_count,
             structural_fault_count=self.structural_fault_count,
             security_fault_count=self.security_fault_count,
+            claim_fault_count=self.claim_fault_count,
+            figure_fault_count=self.figure_fault_count,
             issued_at_utc=issued,
             certificate_sha256=cert_hash,
         )
@@ -122,6 +134,8 @@ class MultiFileGateReport:
             "untraced_count": self.untraced_count,
             "structural_fault_count": self.structural_fault_count,
             "security_fault_count": self.security_fault_count,
+            "claim_fault_count": self.claim_fault_count,
+            "figure_fault_count": self.figure_fault_count,
             "missing_includes": [
                 {"source": src, "target": tgt} for src, tgt in self.missing_includes
             ],
@@ -150,15 +164,17 @@ class MultiFileGateReport:
             f"| Untraced / Drifted Numerals | `{self.untraced_count}` |",
             f"| Structural LaTeX Faults | `{self.structural_fault_count}` |",
             f"| Security / Evasion Faults | `{self.security_fault_count}` |",
+            f"| Semantic Claim Faults | `{self.claim_fault_count}` |",
+            f"| Vector Figure Faults | `{self.figure_fault_count}` |",
             f"| Ledger SHA-256 | `{self.ledger_sha256[:16]}...` |",
             "",
-            "| File | Numerals | Untraced | Structural | Security | Status |",
-            "| :--- | ---: | ---: | ---: | ---: | :--- |",
+            "| File | Numerals | Untraced | Structural | Security | Claims | Figures | Status |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
         ]
         for f in self.files:
             st = "PASS" if f.passed else "BLOCKED"
             lines.append(
-                f"| `{f.manuscript_path}` | `{f.numerals_gated}` | `{f.untraced_count}` | `{f.structural_fault_count}` | `{f.security_fault_count}` | **{st}** |"
+                f"| `{f.manuscript_path}` | `{f.numerals_gated}` | `{f.untraced_count}` | `{f.structural_fault_count}` | `{f.security_fault_count}` | `{f.claim_fault_count}` | `{f.figure_fault_count}` | **{st}** |"
             )
         lines.append("")
         for f in self.files:
@@ -178,7 +194,7 @@ class MultiFileGateReport:
                     "tool": {
                         "driver": {
                             "name": "NumberBank",
-                            "version": "2.0.0",
+                            "version": "3.0.0",
                             "informationUri": "https://github.com/Bilwasiva/numberbank",
                         }
                     },

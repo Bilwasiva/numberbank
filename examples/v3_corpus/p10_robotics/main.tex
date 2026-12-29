@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+\title{Visuomotor Diffusion Policies for Bimanual Manipulation}
+\author{Benchmark Corpus Paper 10}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate our approach on RLBench-18 across 36100 total examples
+(25500 train, 4500 validation, and 6100 test)
+averaged over 5 random seeds.
+Our 51.5M-parameter model reaches 0.904 Task-Rate
+(90.40\%) and 0.892 Grasp-Rate, yielding a verified
+uplift of +0.132 over the baseline (0.772)
+and +0.053 over the strong baseline (0.851),
+with a latency speedup factor of 1.69 ($p = 4.30 \times 10^{-15}$).
+\end{abstract}
+
+\section{Experimental Setup}\label{sec:setup}
+Prior statistical screening pipelines~\cite{nuijten2016statcheck, brown2017grim} check internal
+p-value consistency, whereas build-time provenance gating~\cite{mallick2026numberbank} binds
+every empirical numeral to a cryptographic ledger. In our protocol, we train on 25500
+samples, tune hyperparameters on 4500 samples, and evaluate across 5
+seeds on 6100 held-out instances. In a small human pilot study (N = 40),
+raters scored outputs at M = 4.05 (z = 2.58, p = 0.0099).
+
+\section{Main Results}\label{sec:results}
+Table~\ref{tab:main} summarizes the primary RLBench-18 benchmark results with exact confidence
+intervals across 5 seeds. Our method improves Task-Rate from
+\num[round-mode=places,round-precision=3]{0.772} to
+\num[round-mode=places,round-precision=3]{0.904}
+(\qty[round-mode=places,round-precision=2]{90.40}{\percent}) while reducing latency
+from 39.78 ms to 23.57 ms
+(speedup 1.69).
+
+\begin{table}[htbp]
+\centering
+\caption{Primary RLBench-18 evaluation results across 5 seeds.}\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Task-Rate (CI) & Grasp-Rate (CI) & Task-Rate (\%) & Latency (ms) \\
+\midrule
+Baseline & $0.772 \pm 0.003$ & $0.749 \pm 0.004$ & 77.21\% & 39.78 \\
+Ablation & $0.815 \pm 0.003$ & $0.799 \pm 0.004$ & 81.46\% & 33.98 \\
+Strong   & $0.851 \pm 0.004$ & $0.835 \pm 0.004$ & 85.05\% & 32.82 \\
+Ours     & $0.904 \pm 0.004$ & $0.892 \pm 0.002$ & 90.40\% & 23.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Subgroup Diagnostics}\label{sec:slices}
+Table~\ref{tab:slices} reports per-slice Task-Rate and uplift margins across all six evaluation strata.
+Consistent with Section~\ref{sec:results}, every subgroup maintains positive gain relative to
+Baseline (0.772) and Ablation (0.815).
+
+\begin{table}[htbp]
+\centering
+\caption{Subgroup breakdown on RLBench-18.}\label{tab:slices}
+\begin{tabular}{lcc}
+\toprule
+Stratum & Task-Rate & Gain ($\Delta$) \\
+\midrule
+Stratum A & 0.883 & +0.114 \\
+Stratum B & 0.892 & +0.123 \\
+Stratum C & 0.901 & +0.132 \\
+Stratum D & 0.910 & +0.141 \\
+Stratum E & 0.919 & +0.150 \\
+Stratum F & 0.928 & +0.159 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+Across all 36100 examples and 5 seeds, our model achieves
+0.904 Task-Rate and 0.892 Grasp-Rate, outperforming Baseline by
++0.132 and Strong by +0.053 with
+$p = 4.30 \times 10^{-15}$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
