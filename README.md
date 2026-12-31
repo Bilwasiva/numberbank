@@ -156,6 +156,35 @@ numberbank check-rebuttal rebuttal.md --ledger ledger.json --tex paper.tex
 
 ---
 
+## Reproducing Tests, Benchmarks & Self-Gates
+
+```bash
+# Install editable (zero runtime dependencies; Python 3.10–3.13 stdlib only)
+pip install -e .
+
+# 1. Run full unit & integration test suite (53 tests)
+python -m unittest discover -s tests -v
+
+# 2. Verify all committed paper_v4/ artifacts across Boundaries 0–V
+numberbank verify-ledger paper_v4/experiment_ledger.json
+numberbank verify-prereg paper_v4/prereg.json --ledger paper_v4/experiment_ledger.json --manuscript paper_v4/main.tex
+numberbank verify-attestation paper_v4/attestation.json
+numberbank verify-proof paper_v4/merkle_receipt.json
+numberbank check-figure paper_v4/figures/v4_baseline_comparison.svg --ledger paper_v4/experiment_ledger.json
+numberbank forensics paper_v4/main.tex
+numberbank check paper_v4/main.tex --ledger paper_v4/experiment_ledger.json --sourcemap paper_v4/source_map.json --prereg paper_v4/prereg.json --bib paper_v4/references.bib
+
+# 3. Re-execute the 7-experiment v4.0 benchmark harness (writes paper_v4/ artifacts; ~45s)
+PYTHONPATH=src python3 scripts/run_v4_experiments.py
+```
+
+*Notes for independent verification:*
+- `scripts/run_v4_experiments.py` checks an optional local copy of `2612.08443v1.pdf` (`REAL_PAPER1_PDF`, gracefully skipped with `"available": false` if absent). Anyone can download it from `https://arxiv.org/pdf/2612.08443v1.pdf` and audit it standalone via `numberbank forensics 2612.08443v1.pdf`.
+- `PRE_OPT_V3_SINGLE_MS` (`52.993 ms`) and `PRE_OPT_V3_15PAPER_MS` (`374.959 ms`) are reference constants measured on the pre-optimization `v3.0.0` baseline on the benchmark host (`Intel Xeon @ 2.30 GHz`, 4 vCPU, 15 GiB RAM, Python `3.12.16`, Linux `6.18.65`).
+- `paper_v4/experiment_results.json` records the committed run; wall-clock timings vary across hardware.
+
+---
+
 ## Documentation, Manuscripts & Strategy Guides
 - **Flagship v4.0 Self-Gated Manuscript:** [`paper_v4/main.tex`](paper_v4/main.tex) ([template](paper_v4/main.tmpl.tex), [403-key ledger](paper_v4/experiment_ledger.json), [Boundary 0 preregistration](paper_v4/prereg.json), [Boundary I attestation](paper_v4/attestation.json), [Merkle receipt](paper_v4/merkle_receipt.json), [Appendix A provenance](paper_v4/appendix_provenance.tex))
 - **Frozen v3.0 & v2.0 Manuscripts:** [`paper_v3/main.tex`](paper_v3/main.tex) • [`paper_v2/main.tex`](paper_v2/main.tex)
